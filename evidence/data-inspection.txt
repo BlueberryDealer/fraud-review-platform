@@ -1,0 +1,30 @@
+IEEE-CIS: INITIAL DATASET INSPECTION
+Run time (UTC): 2026-09-10T08:36:20+00:00
+Command: ./.venv/bin/python analytics/inspect_data.py
+Python: 3.13.7 | pandas: 3.0.5
+
+FILE SIZES
+train_transaction.csv: 683,351,067 bytes (683.35 MB)
+train_identity.csv: 26,529,680 bytes (26.53 MB)
+Combined extracted size: 709.88 MB
+
+DATASET COUNTS
+Transaction rows: 590,540
+Columns in transaction file: 394
+Identity rows: 144,233
+Columns in identity file: 41
+Repeated transaction IDs after first occurrence: 0
+Repeated identity IDs after first occurrence: 0
+Transactions with an identity match: 144,233
+
+FRAUD LABELS
+Labelled non-fraudulent: 569,877
+Labelled fraudulent: 20,663
+Missing or invalid labels: 0
+Fraud rate among valid labels: 3.50%
+
+MISSING VALUES IN THE FOUR SELECTED TRANSACTION COLUMNS
+TransactionID     0
+isFraud           0
+TransactionAmt    0
+TransactionDT     0

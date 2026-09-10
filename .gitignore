@@ -179,3 +179,15 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Local datasets
+/data/raw/
+/data/processed/
+
+# Python environment and local secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# macOS files
+.DS_Store
