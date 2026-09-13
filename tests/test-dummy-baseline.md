@@ -9,7 +9,7 @@ effectiveness of a learned fraud model or investigating agent.
 
 **Date (UTC):** 2026-09-13
 
-**Run by:** Mowli
+**Run by:** <Mowli>
 
 ## Setup and reproducible command
 

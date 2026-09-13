@@ -8,7 +8,7 @@ effectiveness are not evaluated here; those results are recorded separately in
 
 **Date (UTC):** 2026-09-13
 
-**Run by:** Mowli
+**Run by:** <Mowli>
 
 ## Environment and setup
 
