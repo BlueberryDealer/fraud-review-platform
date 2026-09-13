@@ -10,7 +10,7 @@ agent and does not report held-out test performance.
 
 **Date (UTC):** 2026-09-13
 
-**Run by:** <Mowli>
+**Run by:** Mowli
 
 **Environment:** Windows, Python 3.13.12, pandas 3.0.5 in the project `.venv`.
 

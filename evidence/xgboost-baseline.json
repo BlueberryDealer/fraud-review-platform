@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "run_time_utc": "2026-09-13T17:02:46+00:00",
+  "reproduction_command": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\.venv\\Scripts\\python.exe analytics/train_xgboost.py",
+  "environment": {
+    "python": "3.13.12",
+    "xgboost": "3.0.5",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  },
+  "implementation_sha256": {
+    "train_xgboost.py": "691b6d49958fab10ad24cf3ae228dcbc2e740266b576ecdb5b0a5c3c90abb139",
+    "train_logistic.py": "76cda29077cd291c55d41ea7ad8286862f0d9540643cffb78a950d9f50af1aeb",
+    "dummy_baseline.py": "f42c2d10fab14f9da91e7b4b3a860a8d0d037d7beba497570ad1cb995ebdab45",
+    "split_data.py": "056f013465176211542a7a28c2968a190b8d6ae22f1964a64f1f4216588e2669",
+    "inspect_data.py": "d3b166b0909426612e4358e0739ed6616586aae51e0f5ed60f1c673fa361a62a"
+  },
+  "evaluation_partition": "validation",
+  "test_performance_evaluated": false,
+  "limitations": [
+    "One prespecified configuration, not an exhaustive or equally budgeted tuning study.",
+    "Reuses the logistic transaction_v1 features and its rare-category pooling limits.",
+    "Encoded values are cast to float32 for XGBoost; logistic uses its existing numeric precision.",
+    "Dense batches preserve observed zeros; the quantized training matrix still occupies memory.",
+    "No validation early stopping, resampling, class weighting or probability calibration.",
+    "The 1% budget is offline whole-partition ranking, not an online daily capacity simulation.",
+    "Logistic metrics are copied from a verified compatible report, not a refitted logistic model.",
+    "Model superiority is conditional on this feature set, configuration and validation period.",
+    "Aggregate evidence only; no deployment model or transaction predictions are exported."
+  ],
+  "provenance": {
+    "source_files": [
+      {
+        "filename": "train_transaction.csv",
+        "size_bytes": 683351067,
+        "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+      },
+      {
+        "filename": "train_identity.csv",
+        "size_bytes": 26529680,
+        "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+      }
+    ],
+    "assignments": {
+      "filename": "split_assignments.csv",
+      "size_bytes": 8621904,
+      "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+    },
+    "split_report_sha256": "55c7107d3bd84831f9a7e0d20a2ccd163bbc45d3106d65203abda943f3f305a7",
+    "split_run_time_utc": "2026-09-13T07:44:35+00:00",
+    "fingerprints_and_partition_integrity": "PASS"
+  },
+  "feature_set": {
+    "name": "transaction_v1",
+    "raw_features": [
+      "TransactionAmt",
+      "ProductCD",
+      "card1",
+      "card2",
+      "card3",
+      "card4",
+      "card5",
+      "card6",
+      "addr1",
+      "addr2",
+      "P_emaildomain",
+      "R_emaildomain"
+    ],
+    "numeric_model_inputs": [
+      "log1p_TransactionAmt"
+    ],
+    "categorical_model_inputs": [
+      "ProductCD",
+      "card1",
+      "card2",
+      "card3",
+      "card4",
+      "card5",
+      "card6",
+      "addr1",
+      "addr2",
+      "P_emaildomain",
+      "R_emaildomain"
+    ]
+  },
+  "alert_policy": {
+    "fraction": 0.01,
+    "count_rule": "ceil(partition_rows * fraction)",
+    "ranking": "Score descending, SHA256('2006:' + TransactionID) ascending, ID ascending.",
+    "tie_seed": 2006,
+    "purpose": "Predeclared simulated offline review budget, not measured staffing capacity.",
+    "fixed_threshold": 0.5,
+    "threshold_rule": "score >= threshold"
+  },
+  "preprocessing": {
+    "fit_partition": "train",
+    "encoded_feature_count": 573,
+    "log_amount_imputation_median": 4.24778070111149,
+    "log_amount_scaler_mean": 4.384355105794133,
+    "log_amount_scaler_scale": 0.934574258737562,
+    "categorical_min_frequency": 25,
+    "categorical_max_categories": 128,
+    "unknown_category_policy": "Map to fitted infrequent group if present; otherwise all-zero encoding.",
+    "missing_category_token": "missing:",
+    "training_category_counts": {
+      "ProductCD": 5,
+      "card1": 12242,
+      "card2": 501,
+      "card3": 106,
+      "card4": 5,
+      "card5": 111,
+      "card6": 5,
+      "addr1": 319,
+      "addr2": 68,
+      "P_emaildomain": 60,
+      "R_emaildomain": 61
+    },
+    "validation_unseen_category_rows": {
+      "ProductCD": 0,
+      "card1": 967,
+      "card2": 0,
+      "card3": 4,
+      "card4": 0,
+      "card5": 9,
+      "card6": 0,
+      "addr1": 17,
+      "addr2": 5,
+      "P_emaildomain": 0,
+      "R_emaildomain": 0
+    },
+    "training_missing_amount_rows": 0,
+    "validation_missing_amount_rows": 0
+  },
+  "comparison_reference": {
+    "filename": "logistic-baseline.json",
+    "sha256": "467f66a8bb7fdba3044347c75089892428ff7569b73bfec4a32031008193e762",
+    "run_time_utc": "2026-09-13T13:32:21+00:00",
+    "compatibility_checks": "PASS"
+  },
+  "model": {
+    "name": "xgboost",
+    "fit_partition": "train",
+    "training_rows": 413378,
+    "training_fraud_rows": 14538,
+    "parameters": {
+      "objective": "binary:logistic",
+      "booster": "gbtree",
+      "tree_method": "hist",
+      "device": "cpu",
+      "max_depth": 4,
+      "eta": 0.05,
+      "min_child_weight": 5,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "lambda": 1.0,
+      "alpha": 0.0,
+      "gamma": 0.0,
+      "max_bin": 256,
+      "scale_pos_weight": 1.0,
+      "seed": 2006,
+      "nthread": 1,
+      "eval_metric": "logloss",
+      "validate_parameters": true,
+      "base_score": 0.03516878014795175
+    },
+    "boosting_rounds": 300,
+    "completed_rounds": 300,
+    "early_stopping": false,
+    "batch_rows": 8192,
+    "preprocessing_seconds": 3.37927020015195,
+    "matrix_and_fit_seconds": 61.48600640008226
+  },
+  "validation": {
+    "rows": 88581,
+    "fraud_rows": 3042,
+    "fraud_rate": 0.03434145019812375,
+    "xgboost": {
+      "average_precision": 0.21841320715553805,
+      "roc_auc": 0.7928645748317746,
+      "brier_score": 0.02978552127107845,
+      "log_loss": 0.12432592135014962,
+      "at_threshold_0_5": {
+        "alert_count": 44,
+        "accuracy": 0.9659294882649778,
+        "precision": 0.7727272727272727,
+        "recall": 0.011176857330703484,
+        "f1": 0.0220349967595593,
+        "confusion_matrix": {
+          "tn": 85529,
+          "fp": 10,
+          "fn": 3008,
+          "tp": 34
+        }
+      },
+      "at_top_1_percent": {
+        "alert_count": 886,
+        "accuracy": 0.9639426062022329,
+        "precision": 0.4142212189616253,
+        "recall": 0.12064431295200526,
+        "f1": 0.18686354378818737,
+        "confusion_matrix": {
+          "tn": 85020,
+          "fp": 519,
+          "fn": 2675,
+          "tp": 367
+        }
+      }
+    },
+    "logistic_from_reference": {
+      "average_precision": 0.19204900861867527,
+      "roc_auc": 0.7656271286922893,
+      "brier_score": 0.03025273396393543,
+      "log_loss": 0.1285570409024704,
+      "at_threshold_0_5": {
+        "alert_count": 103,
+        "accuracy": 0.9657601517255393,
+        "precision": 0.5436893203883495,
+        "recall": 0.018408941485864562,
+        "f1": 0.0356120826709062,
+        "confusion_matrix": {
+          "tn": 85492,
+          "fp": 47,
+          "fn": 2986,
+          "tp": 56
+        }
+      },
+      "at_top_1_percent": {
+        "alert_count": 886,
+        "accuracy": 0.96428127928111,
+        "precision": 0.43115124153498874,
+        "recall": 0.12557527942143326,
+        "f1": 0.1945010183299389,
+        "confusion_matrix": {
+          "tn": 85035,
+          "fp": 504,
+          "fn": 2660,
+          "tp": 382
+        }
+      }
+    },
+    "dummy_same_validation_and_alert_policy": {
+      "average_precision": 0.03434145019812375,
+      "roc_auc": 0.5,
+      "brier_score": 0.03316279947125941,
+      "log_loss": 0.14953391788834128,
+      "at_threshold_0_5": {
+        "alert_count": 0,
+        "accuracy": 0.9656585498018763,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "confusion_matrix": {
+          "tn": 85539,
+          "fp": 0,
+          "fn": 3042,
+          "tp": 0
+        }
+      },
+      "at_top_1_percent": {
+        "alert_count": 886,
+        "accuracy": 0.9563789074406476,
+        "precision": 0.03611738148984198,
+        "recall": 0.01051939513477975,
+        "f1": 0.016293279022403257,
+        "confusion_matrix": {
+          "tn": 84685,
+          "fp": 854,
+          "fn": 3010,
+          "tp": 32
+        }
+      }
+    },
+    "xgboost_minus_logistic_average_precision": 0.026364198536862782,
+    "xgboost_minus_logistic_budget_true_positives": -15
+  }
+}
