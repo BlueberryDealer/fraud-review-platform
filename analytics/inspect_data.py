@@ -41,7 +41,11 @@ matched_rows = int(transactions["TransactionID"].isin(identity_ids).sum())
 report = [
     "IEEE-CIS: INITIAL DATASET INSPECTION",
     f"Run time (UTC): {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
-    "Command: ./.venv/bin/python analytics/inspect_data.py",
+    (
+        r"Command: .\.venv\Scripts\python.exe analytics/inspect_data.py"
+        if platform.system() == "Windows"
+        else "Command: ./.venv/bin/python analytics/inspect_data.py"
+    ),
     f"Python: {platform.python_version()} | pandas: {pd.__version__}",
     "",
     "FILE SIZES",

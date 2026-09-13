@@ -1,7 +1,7 @@
 IEEE-CIS: INITIAL DATASET INSPECTION
-Run time (UTC): 2026-09-10T08:36:20+00:00
-Command: ./.venv/bin/python analytics/inspect_data.py
-Python: 3.13.7 | pandas: 3.0.5
+Run time (UTC): 2026-09-13T06:42:16+00:00
+Command: .\.venv\Scripts\python.exe analytics/inspect_data.py
+Python: 3.13.12 | pandas: 3.0.5
 
 FILE SIZES
 train_transaction.csv: 683,351,067 bytes (683.35 MB)
