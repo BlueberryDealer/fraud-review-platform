@@ -1,6 +1,7 @@
-# Data dictionary: transaction_v1
+# Data dictionary: fraud model experiments
 
-This documents the initial transaction-only model inputs and control fields.
+This documents the initial transaction-only model inputs, the audited expansion
+and control fields.
 It does not assign meanings to every IEEE-CIS feature. Source: the
 [competition data description](https://www.kaggle.com/competitions/ieee-fraud-detection/data).
 Blank CSV cells are missing values. Identifier/category text is preserved,
@@ -55,3 +56,73 @@ XGBoost must first be compared using the same source feature set. Comparing a
 richer XGBoost input set to this restricted logistic baseline would mix algorithm
 and feature differences. Expanded-feature experiments must be reported separately
 with matched inputs and training-only transformations.
+
+## Audited expansion: audited_expansion_v1
+
+The expansion retains all 12 initial source fields, adds the retained audit
+candidates and preserves unmatched identity rows. The supplied training audit
+retains 418 additional fields; the full source input count is therefore 430.
+The model report records the exact selected columns and generated feature count.
+The source roles below describe encoding and limits on interpretation, not a
+newly decoded feature dictionary.
+
+The 430 source fields expand to 2,061 encoded model inputs under the treatment
+below. The composition is recorded in `evidence/expanded-comparison.json`:
+
+| Component | Count |
+| --- | ---: |
+| Numeric values | 381 |
+| Numeric missingness indicators | 324 |
+| Identity-presence indicator | 1 |
+| One-hot categorical columns | 1,355 |
+| **Total encoded inputs** | **2,061** |
+
+Numeric missingness indicators are generated only for fields with missing values
+in training, so the indicator count is lower than the numeric field count.
+
+| Additional source fields | Broad description and interpretation limit | Treatment |
+| --- | --- | --- |
+| `C1` to `C14` | Masked counting features; do not invent a count's entity, event or time window. | Numerical. |
+| `D1` to `D15` | Masked time-delta group; individual reference events and units must not be inferred from the column number. | Numerical; valid negative source values are allowed. |
+| `V1` to `V339`, except `V107` | Vesta-engineered, masked numerical features; no individual business meanings assigned. | Numerical. V107 is excluded by the supplied training audit because it is complete and constant at 1. |
+| `dist1`, `dist2` | Distance-related masked attributes; do not claim a physical unit or route without documentation. | Numerical. |
+| `M1` to `M9` | Coded matching attributes; individual matching rules are not assigned here. | Categorical. |
+| `id_01` to `id_11` | Broad numerical identity/security/behaviour group; individual mappings are undisclosed. | Numerical; no interpretation as a specific device/IP/proxy rating or count. |
+| `id_12` to `id_38` | Coded identity fields; the encoding policy does not establish individual meanings. | Proposed categorical treatment, including numeric-looking codes. |
+| `DeviceType`, `DeviceInfo` | Supplied device type/information strings; neither proves a unique physical device or person. | Categorical. |
+
+For every numerical source field in the expansion, compute
+`sign(x) * log1p(abs(x))` in float64 and store float32. For a nonnegative amount
+this is the familiar `log1p` transform. Impute with the training median and scale
+using the training mean and population standard deviation after imputation.
+No calendar date, physical unit or individual masked-feature meaning is created
+by this transformation. Malformed nonmissing numeric tokens and infinities fail
+loading; they are not silently replaced with medians.
+
+Categorical text is stripped and converted to training-only sorted nominal codes
+before one-hot encoding. Code 0 denotes missingness and -1 denotes a category
+unseen in training. A literal source value such as `"0"` or `"missing:"` receives
+its own observed-category code, so it cannot collide with a reserved code.
+The numeric codes themselves are never given to either classifier. Pooling limits
+and the unseen-category policy are the same as the initial experiment.
+
+| Derived input | Definition | Interpretation limit |
+| --- | --- | --- |
+| Standardized signed-log numeric value | Compressed source value, imputed and standardized using training-only parameters. | A model representation, not a newly observed fact. |
+| Numeric missingness indicator | 1 when the original numeric value is missing, else 0. Generated only for fields with missing values in training. An absent identity row makes its numerical identity values missing. | Indicates absence of a value; it does not establish suspicious behaviour. |
+| Identity-record presence | 1 when a source identity record joins on the exact TransactionID, else 0. | Presence of a record, not verified identity, device ownership or account membership. |
+| One-hot categorical indicator | Membership in a training-fitted category or pooled infrequent group. | Preserve the source field's interpretation limits; pooled groups do not identify a single category. |
+
+High missingness alone does not exclude a field. An all-missing field or a
+complete constant is excluded according to the training audit. A constant
+observed numerical field with some missing values retains its missingness
+indicator; its imputed numeric component becomes constant. The audit is checked
+against current inputs before training. Exclusions describe this training period
+only.
+
+No transaction history, prior-fraud history, target encoding, calendar date,
+verified customer identifier or agent-generated judgement is introduced here.
+The investigation agent must use approved source facts and explicitly defined
+history tools; it must not convert masked column values or SHAP attributions
+into invented behavioural claims. Availability of all competition-supplied
+engineered features at a real scoring instant remains a limitation.

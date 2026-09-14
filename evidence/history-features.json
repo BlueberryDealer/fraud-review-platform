@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "run_time_utc": "2026-09-13T19:09:12+00:00",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/build_history.py",
+  "environment": {
+    "python": "3.13.12",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "implementation_sha256": {
+    "build_history.py": "13a1a96fb71280a91cedc2192477659b57cf223ad0456279786756af7e95d3ed",
+    "dummy_baseline.py": "f42c2d10fab14f9da91e7b4b3a860a8d0d037d7beba497570ad1cb995ebdab45",
+    "split_data.py": "056f013465176211542a7a28c2968a190b8d6ae22f1964a64f1f4216588e2669",
+    "inspect_data.py": "d3b166b0909426612e4358e0739ed6616586aae51e0f5ed60f1c673fa361a62a"
+  },
+  "feature_set": "card1_history_v1",
+  "model_fitted": false,
+  "test_performance_evaluated": false,
+  "output_file": {
+    "path": "data/processed/card1-history.csv",
+    "rows": 501959,
+    "columns": [
+      "TransactionID",
+      "split",
+      "TransactionDT",
+      "TransactionAmt",
+      "card1",
+      "card1_group_available",
+      "card1_prior_24h_count",
+      "card1_prior_24h_amount_sum",
+      "card1_prior_24h_amount_mean",
+      "card1_prior_24h_amount_max",
+      "history_window_within_observed_period",
+      "card1_prior_24h_first_DT",
+      "card1_prior_24h_last_DT"
+    ],
+    "size_bytes": 41030596,
+    "sha256": "3fcb1b4eaf00eb8093826e2cff644ea2eaf00f2ec078d52c3a946905dac810d5"
+  },
+  "policy": {
+    "output_partitions": [
+      "train",
+      "validation"
+    ],
+    "grouping": "Equal nonmissing stripped card1 strings; missing keys never pooled",
+    "entity_interpretation": "Shared card-related code; not a verified unique card, account or person",
+    "window_TransactionDT_units": 86400,
+    "window_bounds": "current_DT - 86400 <= prior_DT < current_DT",
+    "time_interpretation": "24-hour window under the TransactionDT seconds convention; no calendar dates inferred",
+    "same_timestamp_policy": "Every equal-time transaction is excluded from every other's history",
+    "current_transaction_excluded": true,
+    "labels_used_for_history": false,
+    "validation_context": "Training events and strictly earlier validation events; no validation labels",
+    "availability_assumption": "All strictly earlier supplied events are available at the current event time; ingestion delay is not modelled",
+    "observation_boundary": "No unseen pre-dataset history; flag windows whose lower bound precedes the earliest training event",
+    "missing_group": "group_available=0; count, sum, mean, max, first_DT and last_DT are missing",
+    "known_empty_window": "count=0 and sum=0; mean, max, first_DT and last_DT are missing",
+    "amount_arithmetic": "Decimal running sums with precision 50 and inexact-operation rejection; aggregate values serialized as float64",
+    "chunk_rows": 100000,
+    "model_feature_columns": [
+      "card1_group_available",
+      "card1_prior_24h_count",
+      "card1_prior_24h_amount_sum",
+      "card1_prior_24h_amount_mean",
+      "card1_prior_24h_amount_max"
+    ],
+    "context_columns": [
+      "history_window_within_observed_period",
+      "card1_prior_24h_first_DT",
+      "card1_prior_24h_last_DT"
+    ]
+  },
+  "limitations": [
+    "This validates history construction, not predictive usefulness, an agent implementation or fraud reasoning quality.",
+    "Shared card1 codes can combine unrelated transactions; absence of a matching event means none observed under this grouping and window.",
+    "The observation-period flag does not prove complete coverage of any person's or card's activity.",
+    "Earlier validation events may update feature state in this replay; model weights and preprocessing must still be fitted only on training data.",
+    "No prior-fraud rates, account histories, label propagation assumptions or model scores are used.",
+    "The integrity loader reads labels to verify the saved split; history source selection and calculations do not use labels.",
+    "Source bytes are fingerprinted in full; test rows are excluded from the history source and outputs.",
+    "The 100-row direct reference check is a sampled implementation check, not an exhaustive independent recomputation.",
+    "RUNNING or FAIL makes any older output CSV invalid for the attempted run; consumers must verify a PASS report and its output hash."
+  ],
+  "provenance": {
+    "source_files": [
+      {
+        "filename": "train_transaction.csv",
+        "size_bytes": 683351067,
+        "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+      },
+      {
+        "filename": "train_identity.csv",
+        "size_bytes": 26529680,
+        "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+      }
+    ],
+    "assignments": {
+      "filename": "split_assignments.csv",
+      "size_bytes": 8621904,
+      "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+    },
+    "split_report_sha256": "55c7107d3bd84831f9a7e0d20a2ccd163bbc45d3106d65203abda943f3f305a7",
+    "split_run_time_utc": "2026-09-13T07:44:35+00:00",
+    "fingerprints_and_partition_integrity": "PASS"
+  },
+  "integrity_checks": {
+    "every_development_id_preserved_once": true,
+    "history_strictly_precedes_current_time": true,
+    "history_within_inclusive_lower_boundary": true,
+    "missing_groups_have_unknown_history": true,
+    "known_empty_groups_have_zero_count_and_sum": true,
+    "empty_or_unknown_means_and_maxima_are_missing": true,
+    "nonempty_aggregates_are_finite": true,
+    "no_label_or_model_score_output": true,
+    "no_test_rows_output": true
+  },
+  "partitions": {
+    "train": {
+      "rows": 413378,
+      "missing_group_rows": 0,
+      "known_group_no_prior_rows_in_window": 87913,
+      "rows_with_prior_history": 325465,
+      "window_starts_before_observation_period": 5122,
+      "maximum_prior_count": 654
+    },
+    "validation": {
+      "rows": 88581,
+      "missing_group_rows": 0,
+      "known_group_no_prior_rows_in_window": 20167,
+      "rows_with_prior_history": 68414,
+      "window_starts_before_observation_period": 0,
+      "maximum_prior_count": 499
+    }
+  },
+  "group_count": 12917,
+  "observed_period_start_DT": 86400.0,
+  "validation_rows_using_prior_validation_events": 68016,
+  "reference_check": {
+    "status": "PASS",
+    "rows_checked": 100,
+    "method": "Direct same-code filtering with inclusive lower and exclusive upper time bounds; no labels",
+    "sample_policy": "Period endpoints, largest prior count, a missing group if available; fill by SHA256('2006:' + TransactionID), cap 100",
+    "selected_ids_sha256": "b07ef98ec2a631090c455a005a4b6000da439ffbf7547a2811281e6f8373da2c"
+  },
+  "elapsed_seconds": 18.709448300069198,
+  "finished_time_utc": "2026-09-13T19:09:31+00:00"
+}

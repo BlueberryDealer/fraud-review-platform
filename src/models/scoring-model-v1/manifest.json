@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "expanded_xgboost_scoring_bundle",
+  "status": "PASS",
+  "created_time_utc": "2026-09-14T14:29:03+00:00",
+  "model_version": "258583d029156356795b3a2eb5514d7f3f600aa396ffccd49ec6ea8198d007d3",
+  "files": {
+    "model.ubj": {
+      "size_bytes": 452777,
+      "sha256": "ea31bdada6db40bde520e1d2205aa1ad9fe9e532bfaa185a6fba0dca2da62c3e"
+    },
+    "preprocessing.json": {
+      "size_bytes": 438207,
+      "sha256": "bc37ef8ef5838d2b2b01b2b1c4f85024eb0d6f3b48eda80c0ae2c29771d2a6e5"
+    },
+    "synthetic-request.json": {
+      "size_bytes": 7779,
+      "sha256": "569910362a64aefe65f9ce7aaec858d6479e2aad413392aba0a895a3faa39675"
+    }
+  },
+  "runtime_sha256": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104",
+  "runtime_environment": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "xgboost": "3.0.5"
+  },
+  "boosting_rounds": 300,
+  "fit_partition": "train",
+  "feature_set": "audited_expansion_v1",
+  "expanded_reference_sha256": "a4b210384c730e96de36df12922eb0a7c78caa34ed0aa0feb2346522131cf1a5",
+  "score_kind": "uncalibrated_model_probability",
+  "alert_decision_included": false,
+  "verification": {
+    "status": "PASS",
+    "rows_checked": 88581,
+    "raw_input_encoding_equal": true,
+    "saved_and_reloaded_scores_exactly_equal": true,
+    "maximum_absolute_score_difference": 0.0,
+    "scope": "All validation rows in this export refit; original experiment predictions were not saved.",
+    "reference_metrics_match": "PASS"
+  }
+}
