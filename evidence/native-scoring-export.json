@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "kind": "native_scoring_export",
+  "status": "PASS",
+  "run_time_utc": "2026-09-15T03:23:08+00:00",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/export_native_scoring.py",
+  "arguments": {
+    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
+    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
+    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
+    "audit": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\feature-audit.json",
+    "expanded_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\expanded-comparison.json",
+    "promotion_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\scoring-promotion.json",
+    "search_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\model-search.json",
+    "bundle": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v2",
+    "categorical_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\categorical-search-v1",
+    "categorical_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\categorical-search.json",
+    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v3",
+    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\native-scoring-export.json"
+  },
+  "python": "3.13.12",
+  "model_fitted": false,
+  "preprocessing_refitted_for_verification": true,
+  "fit_partition": "train",
+  "evaluation_partition": "validation",
+  "test_performance_evaluated": false,
+  "alert_policy": {
+    "fraction": 0.01,
+    "count_rule": "ceil(partition_rows * fraction)",
+    "ranking": "Score descending, SHA256('2006:' + TransactionID) ascending, ID ascending.",
+    "tie_seed": 2006,
+    "fixed_threshold": 0.5,
+    "threshold_rule": "score >= threshold"
+  },
+  "implementation_sha256": "816d62b23e7f3ca5300d82f4765f2460116a9f069277f08295d84f6998ce623c",
+  "runtime_files": {
+    "fraud_scoring_native.py": "81ec17f3443bbb0e0e288fea5eada84c4e99f06913b4a516f9dc620f406e90c8",
+    "fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104"
+  },
+  "limitations": [
+    "Reuses the saved selected model; no classifier is retrained.",
+    "Preprocessing is refitted on training rows only to verify saved rules.",
+    "The validation period selected the model; this is not held-out confirmation.",
+    "Exact prediction parity applies to the saved categorical experiment.",
+    "Scores remain uncalibrated and contain no operational alert decision.",
+    "Standalone verification retains installed runtime dependencies.",
+    "This step does not implement a cloud endpoint or a V3 review queue."
+  ],
+  "selected_candidate": "native_pooled",
+  "provenance": {
+    "source_files": [
+      {
+        "filename": "train_transaction.csv",
+        "size_bytes": 683351067,
+        "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+      },
+      {
+        "filename": "train_identity.csv",
+        "size_bytes": 26529680,
+        "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+      }
+    ],
+    "assignments": {
+      "filename": "split_assignments.csv",
+      "size_bytes": 8621904,
+      "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+    },
+    "split_report_sha256": "55c7107d3bd84831f9a7e0d20a2ccd163bbc45d3106d65203abda943f3f305a7",
+    "split_run_time_utc": "2026-09-13T07:44:35+00:00",
+    "fingerprints_and_partition_integrity": "PASS"
+  },
+  "training_rows": 413378,
+  "source_feature_count": 430,
+  "encoded_feature_count": 755,
+  "completed_rounds": 600,
+  "reference": {
+    "filename": "categorical-search.json",
+    "sha256": "22208db7d1cc83c825a457ff672adc863138c99983abfe8bfa7f28bb3dfa9f4d"
+  },
+  "reference_compatibility": "PASS",
+  "reference_metrics_match": "PASS",
+  "round_trip": {
+    "status": "PASS",
+    "rows_checked": 88581,
+    "raw_input_encoding_equal": true,
+    "saved_and_reloaded_scores_exactly_equal": true,
+    "saved_search_predictions_exactly_equal": true,
+    "maximum_absolute_score_difference": 0.0
+  },
+  "fresh_process_synthetic_scoring": "PASS",
+  "validation": {
+    "rows": 88581,
+    "fraud_rows": 3042,
+    "metrics": {
+      "average_precision": 0.6036630866036258,
+      "roc_auc": 0.9231220117219485,
+      "brier_score": 0.019922889515583613,
+      "log_loss": 0.08195180725813997,
+      "at_threshold_0_5": {
+        "alert_count": 1315,
+        "accuracy": 0.9763493299917589,
+        "precision": 0.8600760456273764,
+        "recall": 0.3717948717948718,
+        "f1": 0.51916456277255,
+        "confusion_matrix": {
+          "tn": 85355,
+          "fp": 184,
+          "fn": 1911,
+          "tp": 1131
+        }
+      },
+      "at_top_1_percent": {
+        "alert_count": 886,
+        "accuracy": 0.9742156895948341,
+        "precision": 0.927765237020316,
+        "recall": 0.2702169625246548,
+        "f1": 0.4185336048879837,
+        "confusion_matrix": {
+          "tn": 85475,
+          "fp": 64,
+          "fn": 2220,
+          "tp": 822
+        }
+      }
+    }
+  },
+  "bundle": {
+    "path": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v3",
+    "model_version": "883794885dbf7487422772beeab8f6fb5078ddfc4186df0b84018c8b9712a71e",
+    "files": {
+      "model.ubj": {
+        "size_bytes": 4118778,
+        "sha256": "6a6a664b12cd0cb0eb4981016824b51b18ec39f28f3b22a83c48ea86b93d4193"
+      },
+      "preprocessing.json": {
+        "size_bytes": 446026,
+        "sha256": "ecb77200c8046bd0671e9fd003f81e6bac11d53ec3d0dd4d110b0c9185430f55"
+      },
+      "synthetic-request.json": {
+        "size_bytes": 7779,
+        "sha256": "569910362a64aefe65f9ce7aaec858d6479e2aad413392aba0a895a3faa39675"
+      }
+    },
+    "manifest_sha256": "ddecc6f158675e7a085cc9bb2815988c26bb2a99eccfc9cbb8be9e3d0a29d085"
+  },
+  "elapsed_seconds": 232.10928380000405,
+  "finished_time_utc": "2026-09-15T03:27:00+00:00"
+}
