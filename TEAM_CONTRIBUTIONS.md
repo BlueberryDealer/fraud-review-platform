@@ -1,4 +1,4 @@
-﻿# Team contributions
+# Team contributions
 
 | Member | Student ID | Role | Artefacts and commits | Test and evidence ownership |
 | --- | --- | --- | --- | --- |

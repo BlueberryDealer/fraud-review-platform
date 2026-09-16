@@ -1,4 +1,4 @@
-﻿# AI use declaration
+# AI use declaration
 
 ## Tools used
 

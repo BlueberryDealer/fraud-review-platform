@@ -1,4 +1,4 @@
-﻿# Data
+# Data
 
 Source: IEEE-CIS Fraud Detection (Vesta Corporation), Kaggle.
 Raw files are not redistributed. See DATA_DICTIONARY.md for field definitions
