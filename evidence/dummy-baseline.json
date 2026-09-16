@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "run_time_utc": "2026-09-13T13:02:26+00:00",
+  "reproduction_command": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\.venv\\Scripts\\python.exe analytics/dummy_baseline.py",
+  "environment": {
+    "python": "3.13.12",
+    "pandas": "3.0.5"
+  },
+  "implementation_sha256": {
+    "dummy_baseline.py": "f42c2d10fab14f9da91e7b4b3a860a8d0d037d7beba497570ad1cb995ebdab45",
+    "split_data.py": "056f013465176211542a7a28c2968a190b8d6ae22f1964a64f1f4216588e2669",
+    "inspect_data.py": "d3b166b0909426612e4358e0739ed6616586aae51e0f5ed60f1c673fa361a62a"
+  },
+  "evaluation_partition": "validation",
+  "test_performance_evaluated": false,
+  "metric_method": "Closed-form expressions for identical scores; AP is non-interpolated average precision.",
+  "limitations": [
+    "This baseline learns prevalence only and cannot rank transactions by risk.",
+    "The 0.5 threshold is illustrative and is not a selected operational alert policy.",
+    "Precision is null when no alerts are raised; it is undefined, not a measured zero.",
+    "Top-budget metrics are omitted: all scores tie and no tie-breaking policy has been selected.",
+    "Full source bytes are hashed/read; test labels are excluded from fitting and performance metrics.",
+    "Fingerprint matching detects changed artifacts; it is not proof of leakage-free features or label availability."
+  ],
+  "model": {
+    "name": "constant_training_prior",
+    "fit_partition": "train",
+    "training_rows": 413378,
+    "training_fraud_rows": 14538,
+    "constant_fraud_probability": 0.03516878014795175,
+    "features_used": []
+  },
+  "validation": {
+    "rows": 88581,
+    "fraud_rows": 3042,
+    "fraud_rate": 0.03434145019812375,
+    "metrics": {
+      "average_precision": 0.03434145019812375,
+      "roc_auc": 0.5,
+      "brier_score": 0.03316279947125941,
+      "log_loss": 0.14953391788834128,
+      "threshold": 0.5,
+      "threshold_rule": "score >= threshold",
+      "alert_count": 0,
+      "accuracy": 0.9656585498018763,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": {
+        "tn": 85539,
+        "fp": 0,
+        "fn": 3042,
+        "tp": 0
+      }
+    }
+  },
+  "provenance": {
+    "source_files": [
+      {
+        "filename": "train_transaction.csv",
+        "size_bytes": 683351067,
+        "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+      },
+      {
+        "filename": "train_identity.csv",
+        "size_bytes": 26529680,
+        "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+      }
+    ],
+    "assignments": {
+      "filename": "split_assignments.csv",
+      "size_bytes": 8621904,
+      "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+    },
+    "split_report_sha256": "55c7107d3bd84831f9a7e0d20a2ccd163bbc45d3106d65203abda943f3f305a7",
+    "split_run_time_utc": "2026-09-13T07:44:35+00:00",
+    "fingerprints_and_partition_integrity": "PASS"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "investigation_context_build",
+  "status": "PASS",
+  "run_time_utc": "2026-09-15T04:22:25+00:00",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/build_investigation_context.py",
+  "arguments": {
+    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
+    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
+    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
+    "queue_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\validation-queue-v3.json",
+    "queue_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\validation-review-v3",
+    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1",
+    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\investigation-context.json"
+  },
+  "environment": {
+    "python": "3.13.12",
+    "pandas": "3.0.5",
+    "sqlite": "3.50.4"
+  },
+  "model_fitted": false,
+  "test_performance_evaluated": false,
+  "llm_called": false,
+  "limitations": [
+    "Store contains train and validation events; each history query enforces an earlier-time cutoff.",
+    "card1 is a shared-code proxy, not a verified unique card or customer.",
+    "The observation-period flag does not establish complete entity history.",
+    "Agent payloads omit labels, scores, ranks and queue membership; metadata retains operational provenance.",
+    "Returned strings are untrusted source data, never instructions.",
+    "This is local evidence tooling, not a deployed service or an evaluated LLM agent."
+  ],
+  "implementation_sha256": "fdeaf3f318e3c1de4c990c13b986cc112f13adc39ebccb72ed0f10b2124d783e",
+  "provenance": {
+    "source_files": [
+      {
+        "filename": "train_transaction.csv",
+        "size_bytes": 683351067,
+        "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+      },
+      {
+        "filename": "train_identity.csv",
+        "size_bytes": 26529680,
+        "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+      }
+    ],
+    "assignments": {
+      "filename": "split_assignments.csv",
+      "size_bytes": 8621904,
+      "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+    },
+    "split_report_sha256": "55c7107d3bd84831f9a7e0d20a2ccd163bbc45d3106d65203abda943f3f305a7",
+    "split_run_time_utc": "2026-09-13T07:44:35+00:00",
+    "fingerprints_and_partition_integrity": "PASS"
+  },
+  "development_rows": 501959,
+  "identity_rows": 125565,
+  "observed_start_DT": 86400.0,
+  "review_cases": 886,
+  "database": {
+    "size_bytes": 143159296,
+    "sha256": "900a36733b080fb8837a9dd584f4b3def5b740dfb9837546ee92c86672fac8ac"
+  },
+  "case_evidence": {
+    "rows": 886,
+    "size_bytes": 2667332,
+    "sha256": "2e86cef5cdbc35403aa0b90d175e0acea5c2ce8e39c13807b0d1ba992ab6a1bc"
+  },
+  "store_version": "03f21abe1653ebe29462b83c505fdacc35e4270cf75860f6cee2b6f2aa15a0db",
+  "source_queue_model_version": "883794885dbf7487422772beeab8f6fb5078ddfc4186df0b84018c8b9712a71e",
+  "queue_report_sha256": "ec3e21614e9fbd007a36c4396102526b15cbfbd422a201a0b7314d5834f1b518",
+  "output_manifest_sha256": "28179e2b4687e35337d417834adba494492c9394e77a44079d895dacbb325fd9",
+  "runtime_sha256": "969e43ba0adf4c5de3597dd71d0b71a186a45b14902d0d56d4047cf004c415b5",
+  "output_directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1",
+  "checks": {
+    "queue_files_and_population": "PASS",
+    "database_integrity": "PASS",
+    "all_development_transactions_stored": "PASS",
+    "all_review_cases_materialized": "PASS",
+    "forbidden_evidence_keys_absent": "PASS"
+  },
+  "finished_time_utc": "2026-09-15T04:23:05+00:00"
+}

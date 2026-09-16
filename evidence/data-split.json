@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "run_time_utc": "2026-09-13T07:44:35+00:00",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/split_data.py",
+  "environment": {
+    "python": "3.13.12",
+    "pandas": "3.0.5"
+  },
+  "policy": {
+    "train_target_fraction": 0.7,
+    "validation_target_fraction": 0.15,
+    "test_target_fraction": 0.15,
+    "sort_columns": [
+      "TransactionDT",
+      "TransactionID"
+    ],
+    "boundary_method": "Nearest eligible timestamp-group end to each cumulative row target; earlier boundary wins ties.",
+    "equal_timestamps_kept_together": true,
+    "shuffle": false,
+    "stratify_by_label": false,
+    "label_use": "Counts after assignment only; labels never choose the boundaries.",
+    "gap_or_embargo": "None"
+  },
+  "inputs": [
+    {
+      "filename": "train_transaction.csv",
+      "size_bytes": 683351067,
+      "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642"
+    },
+    {
+      "filename": "train_identity.csv",
+      "size_bytes": 26529680,
+      "sha256": "b63c725d8377be90a995268d97f347c17d456b95db45807adcf9f59cd603c37c"
+    }
+  ],
+  "assignment_file": {
+    "path": "data/processed/split_assignments.csv",
+    "columns": [
+      "TransactionID",
+      "split"
+    ],
+    "rows": 590540,
+    "size_bytes": 8621904,
+    "sha256": "8db1f7d02be8dfb0766d190ff07e9efccbc76f939e73e52872cba843babd504e"
+  },
+  "limitations": [
+    "This verifies partition integrity, not model performance or absence of every form of leakage.",
+    "Preprocessing and feature selection must be fitted on training data only.",
+    "This is not an entity-disjoint split by card or device.",
+    "TransactionDT is reported in its original units; no calendar dates are inferred.",
+    "Rows with no identity match are preserved; identity features have not been merged yet.",
+    "Do not change the boundaries to favour model scores or to balance the held-out test labels."
+  ],
+  "input_validation": "PASS",
+  "total_transactions": 590540,
+  "distinct_timestamps": 573349,
+  "partitions": {
+    "train": {
+      "rows": 413378,
+      "row_fraction": 0.7,
+      "fraud_rows": 14538,
+      "non_fraud_rows": 398840,
+      "fraud_rate": 0.03516878014795175,
+      "TransactionDT_min": 86400.0,
+      "TransactionDT_max": 10437996.0
+    },
+    "validation": {
+      "rows": 88581,
+      "row_fraction": 0.15,
+      "fraud_rows": 3042,
+      "non_fraud_rows": 85539,
+      "fraud_rate": 0.03434145019812375,
+      "TransactionDT_min": 10438003.0,
+      "TransactionDT_max": 13151840.0
+    },
+    "test": {
+      "rows": 88581,
+      "row_fraction": 0.15,
+      "fraud_rows": 3083,
+      "non_fraud_rows": 85498,
+      "fraud_rate": 0.03480430340592226,
+      "TransactionDT_min": 13151880.0,
+      "TransactionDT_max": 15811131.0
+    }
+  },
+  "integrity_checks": {
+    "every_input_id_assigned_exactly_once": true,
+    "all_three_partitions_nonempty": true,
+    "strict_chronological_order": true,
+    "equal_timestamps_stay_together": true
+  }
+}

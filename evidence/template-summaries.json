@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "template_summary_build",
+  "status": "PASS",
+  "run_time_utc": "2026-09-15T10:41:51+00:00",
+  "environment": {
+    "python": "3.13.12"
+  },
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/build_template_summaries.py",
+  "arguments": {
+    "store": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1",
+    "context_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\investigation-context.json",
+    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\template-summaries-v1",
+    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\template-summaries.json"
+  },
+  "template_version": "evidence_template_v1",
+  "llm_called": false,
+  "model_fitted": false,
+  "test_performance_evaluated": false,
+  "limitations": [
+    "Fixed wording and a constant manual-review action; no independent risk assessment.",
+    "Checks verify deterministic template slots and citations, not arbitrary LLM prose entailment.",
+    "Validation queue cases are a development population, not a blinded evaluation sample.",
+    "No model scores, labels or ranks enter the summaries; operational provenance is in this report.",
+    "No human rating, LLM comparison or cloud deployment is performed."
+  ],
+  "review_cases": 886,
+  "evidence_replays": 886,
+  "citation_values_checked": 14303,
+  "checks": {
+    "recorded_evidence_matches_store": "PASS",
+    "fixed_template_and_citations": "PASS",
+    "case_population": "PASS",
+    "inputs_unchanged": "PASS"
+  },
+  "inputs": {
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\investigation-context.json": {
+      "size_bytes": 4010,
+      "sha256": "43775950f5a1d07ccfaaff05ada4b50d43937383fd0015a5210666751c11a2c5"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1\\manifest.json": {
+      "size_bytes": 1944,
+      "sha256": "28179e2b4687e35337d417834adba494492c9394e77a44079d895dacbb325fd9"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1\\context.sqlite": {
+      "size_bytes": 143159296,
+      "sha256": "900a36733b080fb8837a9dd584f4b3def5b740dfb9837546ee92c86672fac8ac"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1\\case-evidence.jsonl": {
+      "size_bytes": 2667332,
+      "sha256": "2e86cef5cdbc35403aa0b90d175e0acea5c2ce8e39c13807b0d1ba992ab6a1bc"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\analytics\\build_template_summaries.py": {
+      "size_bytes": 9383,
+      "sha256": "6940e75610d42b4960fb160954ac1e12c74775b88951dcf567f4c73b49290246"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\case_summary.py": {
+      "size_bytes": 9806,
+      "sha256": "79b66cb70a3b3b2b2da99d3ee4a6c7d8010818d9bc9aeb4a8058c25fd5dd48c1"
+    },
+    "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\investigation_tools.py": {
+      "size_bytes": 10217,
+      "sha256": "969e43ba0adf4c5de3597dd71d0b71a186a45b14902d0d56d4047cf004c415b5"
+    }
+  },
+  "files": {
+    "summaries.jsonl": {
+      "size_bytes": 2496053,
+      "sha256": "4254b4d4bfdae7d286dd2b2b9673be643258040a1caa61b35785c08697a47999"
+    }
+  },
+  "output_manifest_sha256": "15f398a9de24d1000ea1e6d3a4c51247662b25d0f0f5bd5a201964a0344107bf",
+  "output_directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\template-summaries-v1",
+  "finished_time_utc": "2026-09-15T10:41:51+00:00"
+}
