@@ -1,0 +1,45 @@
+project:
+  group_id: "Gxxx"
+  title: "Fraud review platform"
+  problem_statement: ""
+  cloud_provider: "AWS"
+  repository_commit: ""
+team:
+  members:
+    - name: "Mowli"
+      student_id: ""
+      role: "Fraud model, scoring, investigation agent, evaluation"
+    - name: "Derrick"
+      student_id: ""
+      role: "Ingestion, database, case APIs, reproducibility"
+    - name: "Daryl"
+      student_id: ""
+      role: "Analyst dashboard, monitoring, report assembly"
+    - name: "Russell"
+      student_id: ""
+      role: "Cloud deployment, security, scaling and resilience"
+architecture:
+  diagram: "evidence/architecture.png"
+  service_model: ""
+  deployment_model: ""
+  components: []
+evidence:
+  functional_test: "evidence/test-functional.md"
+  security_test: "evidence/test-security.md"
+  data_ai_test: "evidence/test-data-ai.md"
+  scale_resilience_test: "evidence/test-resilience.md"
+  monitoring: "evidence/monitoring.md"
+data_ai:
+  dataset: "data/README.md"
+  method: "Gradient-boosted trees with native categorical handling over 430 audited source features, with an LLM investigation agent over case-scoped evidence tools"
+  evaluation: "Chronological split; average precision and precision at a fixed 1% review budget against a constant-prior baseline"
+  reproducible_command: "python analytics/export_native_scoring.py"
+security:
+  threat_control_map: "evidence/threat-control-map.md"
+  secrets_handling: "API key held in AWS Secrets Manager and injected into the ECS task; never in source, image or repository"
+run:
+  prerequisites: []
+  commands: []
+declarations:
+  ai_use: "AI_USE_DECLARATION.md"
+  contributions: "TEAM_CONTRIBUTIONS.md"
