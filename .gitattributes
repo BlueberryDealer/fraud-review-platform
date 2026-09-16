@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Runtime modules hash their own bytes; never convert line endings.
+src/fraud_scoring.py -text
+src/fraud_scoring_native.py -text

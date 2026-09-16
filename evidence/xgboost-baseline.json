@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "PASS",
   "run_time_utc": "2026-09-13T17:02:46+00:00",
-  "reproduction_command": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\.venv\\Scripts\\python.exe analytics/train_xgboost.py",
+  "reproduction_command": ".venv/Scripts/python.exe analytics/train_xgboost.py",
   "environment": {
     "python": "3.13.12",
     "xgboost": "3.0.5",

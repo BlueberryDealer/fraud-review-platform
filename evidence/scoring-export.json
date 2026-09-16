@@ -3,7 +3,7 @@
   "kind": "scoring_export",
   "status": "PASS",
   "run_time_utc": "2026-09-14T14:22:20+00:00",
-  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/export_scoring_model.py",
+  "reproduction_command": "python analytics/export_scoring_model.py",
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",
@@ -2452,7 +2452,7 @@
   },
   "reference_metrics_match": "PASS",
   "bundle": {
-    "path": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\scoring-model-v1",
+    "path": "data/processed/scoring-model-v1",
     "model_version": "258583d029156356795b3a2eb5514d7f3f600aa396ffccd49ec6ea8198d007d3",
     "files": {
       "model.ubj": {

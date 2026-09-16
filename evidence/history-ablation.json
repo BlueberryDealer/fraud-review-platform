@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "PASS",
   "run_time_utc": "2026-09-14T02:16:21+00:00",
-  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/train_history_ablation.py",
+  "reproduction_command": "python analytics/train_history_ablation.py",
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",

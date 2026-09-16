@@ -101,7 +101,7 @@
       "sha256": "eb4c39ae2826c0b79526467dc29e2fe39f07cad4a35b3fa6c9dd102bdb5861c6"
     }
   },
-  "output_directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\validation-review-v1",
+  "output_directory": "data/processed/validation-review-v1",
   "output_manifest_sha256": "b8c780803df31961b2a873c2b68761d6190bc2dbdaee02a9c470ded4bd376bc2",
   "labels_in_csv": false,
   "finished_time_utc": "2026-09-14T15:24:05+00:00"

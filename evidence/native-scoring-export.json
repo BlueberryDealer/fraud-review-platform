@@ -2,21 +2,21 @@
   "schema_version": 1,
   "kind": "native_scoring_export",
   "status": "PASS",
-  "run_time_utc": "2026-09-15T03:23:08+00:00",
-  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/export_native_scoring.py",
+  "run_time_utc": "2026-09-16T09:43:52+00:00",
+  "reproduction_command": "python analytics/export_native_scoring.py",
   "arguments": {
-    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
-    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
-    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
-    "audit": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\feature-audit.json",
-    "expanded_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\expanded-comparison.json",
-    "promotion_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\scoring-promotion.json",
-    "search_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\model-search.json",
-    "bundle": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v2",
-    "categorical_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\categorical-search-v1",
-    "categorical_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\categorical-search.json",
-    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v3",
-    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\native-scoring-export.json"
+    "data_dir": "data/raw",
+    "assignments": "data/processed/split_assignments.csv",
+    "split_report": "evidence/data-split.json",
+    "audit": "evidence/feature-audit.json",
+    "expanded_report": "evidence/expanded-comparison.json",
+    "promotion_report": "evidence/scoring-promotion.json",
+    "search_report": "evidence/model-search.json",
+    "bundle": "src/models/scoring-model-v2",
+    "categorical_dir": "data/processed/categorical-search-v1",
+    "categorical_report": "evidence/categorical-search.json",
+    "output": "src/models/scoring-model-v3",
+    "report": "evidence/native-scoring-export.json"
   },
   "python": "3.13.12",
   "model_fitted": false,
@@ -34,7 +34,7 @@
   },
   "implementation_sha256": "816d62b23e7f3ca5300d82f4765f2460116a9f069277f08295d84f6998ce623c",
   "runtime_files": {
-    "fraud_scoring_native.py": "81ec17f3443bbb0e0e288fea5eada84c4e99f06913b4a516f9dc620f406e90c8",
+    "fraud_scoring_native.py": "51dfa21c64fcc2111f3c8e0279fe099b28ac4e0ae8f3a8ddb220b34757ffacc9",
     "fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104"
   },
   "limitations": [
@@ -125,8 +125,8 @@
     }
   },
   "bundle": {
-    "path": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v3",
-    "model_version": "883794885dbf7487422772beeab8f6fb5078ddfc4186df0b84018c8b9712a71e",
+    "path": "src/models/scoring-model-v3",
+    "model_version": "028dc629eae440430584e029fcb592858a007e696da5e2dda0fc9a14ace59f3b",
     "files": {
       "model.ubj": {
         "size_bytes": 4118778,
@@ -141,8 +141,8 @@
         "sha256": "569910362a64aefe65f9ce7aaec858d6479e2aad413392aba0a895a3faa39675"
       }
     },
-    "manifest_sha256": "ddecc6f158675e7a085cc9bb2815988c26bb2a99eccfc9cbb8be9e3d0a29d085"
+    "manifest_sha256": "1452bfd6ce22c9e495c0efe615e81d2498f16eed77d41585ac0d889f706bd292"
   },
-  "elapsed_seconds": 232.10928380000405,
-  "finished_time_utc": "2026-09-15T03:27:00+00:00"
+  "elapsed_seconds": 197.17194489995018,
+  "finished_time_utc": "2026-09-16T09:47:09+00:00"
 }

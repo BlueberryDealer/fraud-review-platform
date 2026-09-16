@@ -2744,7 +2744,7 @@
     }
   },
   "output": {
-    "directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\model-search-v1",
+    "directory": "data/processed/model-search-v1",
     "files": {
       "current_xgboost.ubj": {
         "size_bytes": 452777,

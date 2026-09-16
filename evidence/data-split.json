@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "PASS",
   "run_time_utc": "2026-09-13T07:44:35+00:00",
-  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/split_data.py",
+  "reproduction_command": "python analytics/split_data.py",
   "environment": {
     "python": "3.13.12",
     "pandas": "3.0.5"

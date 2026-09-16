@@ -3,18 +3,18 @@
   "kind": "categorical_representation_search",
   "status": "PASS",
   "run_time_utc": "2026-09-14T17:09:54+00:00",
-  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/train_categorical_search.py",
+  "reproduction_command": "python analytics/train_categorical_search.py",
   "arguments": {
-    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
-    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
-    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
-    "audit": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\feature-audit.json",
-    "expanded_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\expanded-comparison.json",
-    "promotion_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\scoring-promotion.json",
-    "search_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\model-search.json",
-    "bundle": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v2",
-    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\categorical-search-v1",
-    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\categorical-search.json"
+    "data_dir": "data/raw",
+    "assignments": "data/processed/split_assignments.csv",
+    "split_report": "evidence/data-split.json",
+    "audit": "evidence/feature-audit.json",
+    "expanded_report": "evidence/expanded-comparison.json",
+    "promotion_report": "evidence/scoring-promotion.json",
+    "search_report": "evidence/model-search.json",
+    "bundle": "src/models/scoring-model-v2",
+    "output": "data/processed/categorical-search-v1",
+    "report": "evidence/categorical-search.json"
   },
   "fit_partition": "train",
   "evaluation_partition": "validation",
@@ -3192,7 +3192,7 @@
     }
   },
   "output": {
-    "directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\categorical-search-v1",
+    "directory": "data/processed/categorical-search-v1",
     "files": {
       "native_pooled-preprocessing.json": {
         "size_bytes": 604073,

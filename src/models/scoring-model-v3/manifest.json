@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "native_categorical_scoring_bundle",
   "status": "PASS",
-  "created_time_utc": "2026-09-15T03:25:17+00:00",
+  "created_time_utc": "2026-09-16T09:45:42+00:00",
   "files": {
     "model.ubj": {
       "size_bytes": 4118778,
@@ -18,16 +18,16 @@
     }
   },
   "runtime_files": {
-    "fraud_scoring_native.py": "81ec17f3443bbb0e0e288fea5eada84c4e99f06913b4a516f9dc620f406e90c8",
+    "fraud_scoring_native.py": "51dfa21c64fcc2111f3c8e0279fe099b28ac4e0ae8f3a8ddb220b34757ffacc9",
     "fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104"
   },
-  "runtime_sha256": "dc0c0a72c2050c5ab9850fdd4f6eab5a5f1f31d5a80a487e38d82258b879b99f",
+  "runtime_sha256": "1d462dddf8189d9303a4775946b9df573d3abf90726deab642f69a7b1ed20495",
   "runtime_environment": {
     "numpy": "2.5.3",
     "pandas": "3.0.5",
     "xgboost": "3.0.5"
   },
-  "model_version": "883794885dbf7487422772beeab8f6fb5078ddfc4186df0b84018c8b9712a71e",
+  "model_version": "028dc629eae440430584e029fcb592858a007e696da5e2dda0fc9a14ace59f3b",
   "boosting_rounds": 600,
   "fit_partition": "train",
   "feature_set": "audited_expansion_v1",
