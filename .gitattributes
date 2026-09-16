@@ -1,4 +1,4 @@
-﻿# Default: normalise line endings in the repository.
+# Default: normalise line endings in the repository.
 * text=auto
 
 # Anything whose bytes are fingerprinted with SHA-256 must survive checkout
