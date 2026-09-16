@@ -3,15 +3,15 @@
   "kind": "investigation_context_build",
   "status": "PASS",
   "run_time_utc": "2026-09-15T04:22:25+00:00",
-  "reproduction_command": "python analytics/build_investigation_context.py",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/build_investigation_context.py",
   "arguments": {
-    "data_dir": "data/raw",
-    "assignments": "data/processed/split_assignments.csv",
-    "split_report": "evidence/data-split.json",
-    "queue_report": "evidence/validation-queue-v3.json",
-    "queue_dir": "data/processed/validation-review-v3",
-    "output": "data/processed/investigation-context-v1",
-    "report": "evidence/investigation-context.json"
+    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
+    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
+    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
+    "queue_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\validation-queue-v3.json",
+    "queue_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\validation-review-v3",
+    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1",
+    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\investigation-context.json"
   },
   "environment": {
     "python": "3.13.12",
@@ -70,7 +70,7 @@
   "queue_report_sha256": "ec3e21614e9fbd007a36c4396102526b15cbfbd422a201a0b7314d5834f1b518",
   "output_manifest_sha256": "28179e2b4687e35337d417834adba494492c9394e77a44079d895dacbb325fd9",
   "runtime_sha256": "969e43ba0adf4c5de3597dd71d0b71a186a45b14902d0d56d4047cf004c415b5",
-  "output_directory": "data/processed/investigation-context-v1",
+  "output_directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\investigation-context-v1",
   "checks": {
     "queue_files_and_population": "PASS",
     "database_integrity": "PASS",

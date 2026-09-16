@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "native_categorical_scoring_bundle",
   "status": "PASS",
-  "created_time_utc": "2026-09-16T09:45:42+00:00",
+  "created_time_utc": "2026-09-16T10:17:55+00:00",
   "files": {
     "model.ubj": {
       "size_bytes": 4118778,

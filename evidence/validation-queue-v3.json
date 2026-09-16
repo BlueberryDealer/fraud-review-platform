@@ -3,15 +3,15 @@
   "kind": "native_validation_review_queue",
   "status": "PASS",
   "run_time_utc": "2026-09-15T03:51:41+00:00",
-  "reproduction_command": "python analytics/build_native_validation_queue.py",
+  "reproduction_command": ".\\.venv\\Scripts\\python.exe analytics/build_native_validation_queue.py",
   "arguments": {
-    "data_dir": "data/raw",
-    "assignments": "data/processed/split_assignments.csv",
-    "split_report": "evidence/data-split.json",
-    "export_report": "evidence/native-scoring-export.json",
-    "bundle": "src/models/scoring-model-v3",
-    "output": "data/processed/validation-review-v3",
-    "report": "evidence/validation-queue-v3.json"
+    "data_dir": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\raw",
+    "assignments": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\split_assignments.csv",
+    "split_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\data-split.json",
+    "export_report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\native-scoring-export.json",
+    "bundle": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\src\\models\\scoring-model-v3",
+    "output": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\validation-review-v3",
+    "report": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\evidence\\validation-queue-v3.json"
   },
   "model_fitted": false,
   "test_performance_evaluated": false,
@@ -125,7 +125,7 @@
       "sha256": "a5a347396b00c5301df0ad946588e727966e935039a834ab78cf1f76dffcfd80"
     }
   },
-  "output_directory": "data/processed/validation-review-v3",
+  "output_directory": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\data\\processed\\validation-review-v3",
   "output_manifest_sha256": "3ee6faa6043b0b8c2d25e5197a1f66ed71206df0804f644ef325dd875d77ff54",
   "labels_in_csv": false,
   "finished_time_utc": "2026-09-15T03:52:55+00:00"

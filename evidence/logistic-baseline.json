@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "PASS",
   "run_time_utc": "2026-09-13T13:32:21+00:00",
-  "reproduction_command": ".venv/Scripts/python.exe analytics/train_logistic.py",
+  "reproduction_command": "C:\\Users\\Admin\\OneDrive\\Desktop\\INF2006\\fraud-review-platform\\.venv\\Scripts\\python.exe analytics/train_logistic.py",
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3",
