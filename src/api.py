@@ -8,6 +8,14 @@ import pandas as pd
 from database import init_db, update_case_review, get_case_review
 from investigation_tools import EvidenceStore
 
+# The integrated local workspace has its own app factory. It uses this backend's
+# database layer and the approved UI contract. The legacy development routes below
+# remain available to existing callers/tests but are not mounted in that workspace,
+# so their unversioned writes cannot bypass its review history.
+def create_workspace_app(**settings):
+    from analyst_workspace import create_workspace_app as factory
+    return factory(**settings)
+
 app = FastAPI(title="Fraud Review Platform API")
 
 # Paths defined in your project artifacts
