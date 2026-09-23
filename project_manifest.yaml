@@ -20,8 +20,8 @@ team:
       role: "Cloud deployment, security, scaling and resilience"
 architecture:
   diagram: "evidence/architecture.png"
-  service_model: "Microservice / RESTful API"
-  deployment_model: "Containerized service on AWS ECS Fargate"
+  service_model: "PaaS: containers on Amazon ECS Fargate, consuming SaaS: hosted LLM API"
+  deployment_model: "Public cloud (AWS), single region, multi-AZ"
   components:
     - "FastAPI Ingestion & Review Service (src/api.py)"
     - "SQLite Analyst Review Database (data/processed/analyst_reviews.sqlite)"

@@ -1,4 +1,4 @@
-﻿# threat-control-map
+# threat-control-map
 
 **Date (UTC):**
 
