@@ -1,6 +1,7 @@
 """FastAPI analyst workflow for one synthetic case; no live LLM or cloud access."""
 
 import asyncio
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
@@ -23,8 +24,11 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
     bundle = Path(bundle) if bundle else ROOT / "src/models/scoring-model-v3"
     db_path = Path(database_path) if database_path else ROOT / f"data/processed/analyst-workspace-{scoring}-v1/reviews.sqlite"
     require(db_path.suffix == ".sqlite", "Workspace database must have a .sqlite suffix.")
-    host = f"127.0.0.1:{port}"
-    origin = f"http://{host}"
+    local_host = f"127.0.0.1:{port}"
+    # Comma-separated. Behind a load balancer set ALLOWED_HOSTS to the ALB DNS
+    # name and ALLOWED_ORIGINS to its https:// origin; locally nothing changes.
+    hosts = {h.strip() for h in os.environ.get("ALLOWED_HOSTS", local_host).split(",") if h.strip()}
+    origins = {o.strip() for o in os.environ.get("ALLOWED_ORIGINS", f"http://{local_host}").split(",") if o.strip()}
 
     @asynccontextmanager
     async def lifespan(app):
@@ -48,13 +52,17 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
-        if request.headers.getlist("host") != [host]:
-            response = JSONResponse({"error": "Use the configured loopback address."}, status_code=400)
+        # Load balancer health checks address the task IP directly, so /health is
+        # exempt from the host check. It reports readiness only.
+        if request.url.path != "/health" and (
+            len(request.headers.getlist("host")) != 1 or request.headers.get("host") not in hosts
+        ):
+            response = JSONResponse({"error": "Host not allowed."}, status_code=400)
         elif request.method not in ("GET", "POST"):
             response = JSONResponse({"error": "Unsupported method."}, status_code=405)
         elif request.method == "POST" and (
             len(request.headers.getlist("origin")) > 1
-            or request.headers.get("origin") not in (None, origin)
+            or request.headers.get("origin") not in origins | {None}
             or request.headers.get("sec-fetch-site") == "cross-site"
         ):
             response = JSONResponse({"error": "Cross-origin writes are not allowed."}, status_code=403)
