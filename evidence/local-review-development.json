@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "local_review_demo",
+  "status": "PASS",
+  "run_time_utc": "2026-09-16T12:17:22+00:00",
+  "scoring_mode": "fixture",
+  "synthetic": true,
+  "llm_called": false,
+  "test_performance_evaluated": false,
+  "python": "3.12.14",
+  "arguments": {
+    "sample": "/workspace/scratch/80b377bd6d00/local-review-step/data/synthetic/local-review-case.json",
+    "bundle": "/workspace/scratch/80b377bd6d00/local-review-step/src/models/scoring-model-v3",
+    "state_dir": "/workspace/scratch/80b377bd6d00/local-review-first-check"
+  },
+  "limitations": [
+    "Local single-user demonstration, not cloud authentication or deployment.",
+    "Risk bands are illustrative, not a validated alert policy.",
+    "Fixture mode does not run XGBoost; template mode does not run an LLM.",
+    "The restart check does not simulate power loss or cloud failover."
+  ],
+  "checks": {
+    "http_case_read": "PASS",
+    "write_token_rejection": "PASS",
+    "review_saved": "PASS",
+    "duplicate_request_idempotency": "PASS",
+    "review_survives_server_restart": "PASS",
+    "scoring_and_evidence_unchanged": "PASS",
+    "template_citations": "PASS",
+    "review_revision": 1
+  },
+  "scoring": {
+    "TransactionID": "demo-transaction-001",
+    "fraud_score": 0.72,
+    "model_version": null,
+    "feature_set": null,
+    "score_kind": "illustrative_fixture_score",
+    "source": "synthetic_fixture",
+    "model_executed": false
+  },
+  "case_id": "demo-transaction-001",
+  "case_sha256": "70a330bba6ad58eeb7e475bfc0a507bd67eab0f65436a5460d0956c244c039da",
+  "input_sha256": "510b6e332309deeadd4898cad8b2305f179d13d9818a0923fa5ca30067625cc0",
+  "implementation_sha256": {
+    "local_review_demo.py": "1f391e67df678d4dd65bea15550c4df3baa6d745edb7323ffaa2fcfae4e19c83",
+    "case_summary.py": "79b66cb70a3b3b2b2da99d3ee4a6c7d8010818d9bc9aeb4a8058c25fd5dd48c1",
+    "investigation_tools.py": "969e43ba0adf4c5de3597dd71d0b71a186a45b14902d0d56d4047cf004c415b5",
+    "fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104",
+    "fraud_scoring_native.py": "51dfa21c64fcc2111f3c8e0279fe099b28ac4e0ae8f3a8ddb220b34757ffacc9",
+    "app.css": "e36e1c88d1f947e6f1a600f370bb703fc3b048ed8f58458cd1ef81da4c97b981",
+    "index.html": "fe06f2a7906ceab3050e0e78e870207af39865ea15af7a45a610fd0773b38816",
+    "app.js": "8f5097e99c2142fb47f5cdebc91cbe00b0345a7047e2e32b00888ee899309dbb"
+  },
+  "finished_time_utc": "2026-09-16T12:17:23+00:00"
+}
