@@ -1,6 +1,7 @@
 """Database and schema for analyst review notes and status updates."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -15,7 +16,8 @@ def get_db_connection():
 
 def init_db():
     """Initialize the schema for storing notes and status updates."""
-    with get_db_connection() as conn:
+    # The connection context commits/rolls back; closing releases the file handle.
+    with closing(get_db_connection()) as conn, conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS case_reviews (
                 transaction_id TEXT PRIMARY KEY,
@@ -29,7 +31,7 @@ def init_db():
 
 def update_case_review(transaction_id: str, status: str, reviewer_id: str, notes: str):
     """Upsert a review decision and note for a specific case."""
-    with get_db_connection() as conn:
+    with closing(get_db_connection()) as conn, conn:
         conn.execute("""
             INSERT INTO case_reviews (transaction_id, status, reviewer_id, notes, updated_at_utc)
             VALUES (?, ?, ?, ?, ?)
@@ -43,7 +45,7 @@ def update_case_review(transaction_id: str, status: str, reviewer_id: str, notes
 
 def get_case_review(transaction_id: str):
     """Retrieve the current review status and notes for a case."""
-    with get_db_connection() as conn:
+    with closing(get_db_connection()) as conn, conn:
         row = conn.execute(
             "SELECT * FROM case_reviews WHERE transaction_id = ?", 
             (transaction_id,)
