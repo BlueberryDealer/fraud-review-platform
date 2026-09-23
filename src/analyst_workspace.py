@@ -5,12 +5,12 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
-import sqlite3
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
+import database
 from local_review_demo import prepare_case, loads, require, Conflict, ASSETS, ROOT
 from workspace_store import WorkspaceStore, ACTOR
 
@@ -69,7 +69,7 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         else:
             try:
                 response = await call_next(request)
-            except sqlite3.OperationalError:
+            except database.STORAGE_UNAVAILABLE:
                 response = JSONResponse({"error": "Review storage is temporarily unavailable. Retry or reload."}, status_code=503)
             except Exception:
                 response = JSONResponse({"error": "The workspace could not complete this request."}, status_code=500)
@@ -86,7 +86,7 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         if not app.state.ready:
             return JSONResponse({"status": "not_ready"}, status_code=503)
         app.state.store.get_case(app.state.store.case_id)
-        return {"status": "ready", "backend": "fastapi", "storage": "sqlite", "scoring_mode": scoring}
+        return {"status": "ready", "backend": "fastapi", "storage": database.dialect(), "scoring_mode": scoring}
 
     @app.get("/")
     def index():

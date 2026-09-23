@@ -1,8 +1,7 @@
-"""Transactional analyst workspace storage built on the backend SQLite layer."""
+"""Transactional analyst workspace storage on the shared review database."""
 
 from contextlib import closing
 from pathlib import Path
-import sqlite3
 import uuid
 
 import database
@@ -20,14 +19,15 @@ class WorkspaceStore:
 
     def __init__(self, path, case):
         self.path = Path(path)
-        require(not self.path.is_symlink(), "Database cannot be a symlink.")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if database.dialect() == "sqlite":
+            require(not self.path.is_symlink(), "Database cannot be a symlink.")
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self.case_id = case["transaction_id"]
         encoded = canonical(case)
         fingerprint = hash_value(case)
         with closing(self.connect()) as conn, conn:
-            conn.execute("BEGIN IMMEDIATE")
-            tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            database.begin_write(conn)
+            tables = database.list_tables(conn)
             require(not tables or "workspace_meta" in tables,
                     "Existing database is not an analyst workspace. Choose a new database path.")
             conn.execute("CREATE TABLE IF NOT EXISTS workspace_meta (version INTEGER PRIMARY KEY)")
@@ -56,14 +56,16 @@ class WorkspaceStore:
 
     def connect(self):
         conn = database.get_db_connection(self.path)
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA trusted_schema=OFF")
+        if database.dialect() == "sqlite":
+            # PostgreSQL always enforces foreign keys and has no untrusted schema code.
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("PRAGMA trusted_schema=OFF")
         return conn
 
     def get_case(self, identifier):
         with closing(self.connect()) as conn, conn:
             # One read snapshot prevents mixing a new history with an old revision.
-            conn.execute("BEGIN")
+            database.begin_read(conn)
             row = conn.execute("SELECT * FROM workspace_cases WHERE id=?", (identifier,)).fetchone()
             if row is None:
                 raise KeyError("Unknown case.")
@@ -88,7 +90,7 @@ class WorkspaceStore:
         require(str(uuid.UUID(rid)) == rid, "Invalid request ID.")
         encoded = canonical(payload)
         with closing(self.connect()) as conn, conn:
-            conn.execute("BEGIN IMMEDIATE")
+            database.begin_write(conn)
             row = conn.execute("SELECT revision FROM workspace_cases WHERE id=?", (identifier,)).fetchone()
             if row is None:
                 raise KeyError("Unknown case.")
