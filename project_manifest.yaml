@@ -1,17 +1,17 @@
 project:
   group_id: "Gxxx"
   title: "Fraud review platform"
-  problem_statement: ""
+  problem_statement: "High-precision fraud alerting and transparent investigation platform for payment transactions"
   cloud_provider: "AWS"
-  repository_commit: ""
+  repository_commit: "main"
 team:
   members:
     - name: "Mowli"
       student_id: ""
       role: "Fraud model, scoring, investigation agent, evaluation"
     - name: "Derrick"
-      student_id: ""
-      role: "Ingestion, database, case APIs, reproducibility"
+      student_id: "YOUR_STUDENT_ID"
+      role: "Ingestion, database, case APIs, notes and status updates, manifest and reproducibility"
     - name: "Daryl"
       student_id: ""
       role: "Analyst dashboard, monitoring, report assembly"
@@ -20,9 +20,13 @@ team:
       role: "Cloud deployment, security, scaling and resilience"
 architecture:
   diagram: "evidence/architecture.png"
-  service_model: ""
-  deployment_model: ""
-  components: []
+  service_model: "Microservice / RESTful API"
+  deployment_model: "Containerized service on AWS ECS Fargate"
+  components:
+    - "FastAPI Ingestion & Review Service (src/api.py)"
+    - "SQLite Analyst Review Database (data/processed/analyst_reviews.sqlite)"
+    - "Read-only SQLite Investigation Evidence Store (data/processed/investigation-context-v1)"
+    - "XGBoost Native Scoring Engine (src/models/scoring-model-v3)"
 evidence:
   functional_test: "evidence/test-functional.md"
   security_test: "evidence/test-security.md"
@@ -38,8 +42,13 @@ security:
   threat_control_map: "evidence/threat-control-map.md"
   secrets_handling: "API key held in AWS Secrets Manager and injected into the ECS task; never in source, image or repository"
 run:
-  prerequisites: []
-  commands: []
+  prerequisites:
+    - "Python 3.13 virtual environment with requirements installed from src/requirements.txt"
+    - "Raw IEEE-CIS competition datasets (train_transaction.csv, train_identity.csv) placed in data/raw/"
+  commands:
+    - "bash run_pipeline.sh (or .\\run_pipeline.ps1 on Windows)"
+    - "python -m unittest discover -s tests -p test_case_api.py -v"
+    - "uvicorn src.api:app --host 0.0.0.0 --port 8000"
 declarations:
   ai_use: "AI_USE_DECLARATION.md"
   contributions: "TEAM_CONTRIBUTIONS.md"
