@@ -1,0 +1,24 @@
+# Frozen scoring-runtime versions: do not relax manifest compatibility checks.
+numpy==2.5.3
+pandas==3.0.5
+xgboost==3.0.5
+scipy==1.17.0
+python-dateutil==2.9.0.post0
+six==1.17.0
+tzdata==2026.4
+# API runtime pins from the tested integration environment.
+fastapi==0.141.1
+starlette==1.6.0
+uvicorn==0.53.0
+pydantic==2.13.5
+pydantic-core==2.46.5
+annotated-doc==0.0.5
+annotated-types==0.8.0
+typing-extensions==4.16.0
+typing-inspection==0.4.4
+anyio==4.15.1
+idna==3.19
+click==8.5.0
+h11==0.16.0
+# The Linux XGBoost wheel may also install platform-specific dependencies.
+# Record `pip freeze` from the built image; this is not a hash-locked wheel set.

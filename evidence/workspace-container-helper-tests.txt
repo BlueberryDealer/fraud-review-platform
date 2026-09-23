@@ -1,0 +1,15 @@
+test_cleanup_failure_overrides_success (test_workspace_container.ContainerVerifierTests.test_cleanup_failure_overrides_success) ... ok
+test_cleanup_only_removes_owned_container_after_stop (test_workspace_container.ContainerVerifierTests.test_cleanup_only_removes_owned_container_after_stop) ... ok
+test_complete_protocol_records_pass_checks_after_replacement (test_workspace_container.ContainerVerifierTests.test_complete_protocol_records_pass_checks_after_replacement) ... ok
+test_exercise_failure_still_cleans_up_and_reports_fail (test_workspace_container.ContainerVerifierTests.test_exercise_failure_still_cleans_up_and_reports_fail) ... ok
+test_lost_history_after_replacement_is_detected (test_workspace_container.ContainerVerifierTests.test_lost_history_after_replacement_is_detected) ... ok
+test_missing_resource_differs_from_daemon_failure (test_workspace_container.ContainerVerifierTests.test_missing_resource_differs_from_daemon_failure) ... ok
+test_model_failure_replaces_stale_pass_without_creating_container (test_workspace_container.ContainerVerifierTests.test_model_failure_replaces_stale_pass_without_creating_container) ... ok
+test_parity_rejects_changed_score_model_evidence_and_fixture (test_workspace_container.ContainerVerifierTests.test_parity_rejects_changed_score_model_evidence_and_fixture) ... ok
+test_unowned_volume_preserved_and_cleanup_failure_propagates (test_workspace_container.ContainerVerifierTests.test_unowned_volume_preserved_and_cleanup_failure_propagates) ... ok
+test_unrelated_report_is_preserved_before_any_work (test_workspace_container.ContainerVerifierTests.test_unrelated_report_is_preserved_before_any_work) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+OK
