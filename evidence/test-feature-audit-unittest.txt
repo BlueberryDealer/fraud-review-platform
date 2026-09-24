@@ -1,0 +1,24 @@
+# Command: python -m unittest discover -s tests -p test_profile_features.py -v
+# Run (UTC): 2026-09-24T12:45:40+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+Profiling transaction expansion candidates on training rows...
+Profiling identity expansion candidates on training rows...
+Profiling transaction expansion candidates on training rows...
+Profiling identity expansion candidates on training rows...
+test_changed_source_replaces_old_pass_with_fail (test_profile_features.FeatureAuditIntegrationTests.test_changed_source_replaces_old_pass_with_fail) ... ok
+test_cli_counts_decisions_and_unmatched_identity_population (test_profile_features.FeatureAuditIntegrationTests.test_cli_counts_decisions_and_unmatched_identity_population) ... ok
+test_heldout_features_and_label_changes_cannot_change_audit_decisions (test_profile_features.FeatureAuditIntegrationTests.test_heldout_features_and_label_changes_cannot_change_audit_decisions) ... ok
+test_invalid_candidate_is_explicitly_flagged_for_review (test_profile_features.FeatureAuditIntegrationTests.test_invalid_candidate_is_explicitly_flagged_for_review) ... ok
+test_output_cannot_overwrite_inputs (test_profile_features.FeatureAuditIntegrationTests.test_output_cannot_overwrite_inputs) ... ok
+test_all_missing_and_fully_constant_are_distinguished (test_profile_features.FeatureProfileTests.test_all_missing_and_fully_constant_are_distinguished) ... ok
+test_candidate_roles_exclude_targets_ids_and_existing_baseline (test_profile_features.FeatureProfileTests.test_candidate_roles_exclude_targets_ids_and_existing_baseline) ... ok
+test_category_count_cap_is_reported_as_a_lower_bound (test_profile_features.FeatureProfileTests.test_category_count_cap_is_reported_as_a_lower_bound) ... ok
+test_invalid_numeric_is_not_silently_counted_as_missing (test_profile_features.FeatureProfileTests.test_invalid_numeric_is_not_silently_counted_as_missing) ... ok
+test_missing_identity_rows_and_constant_observed_values (test_profile_features.FeatureProfileTests.test_missing_identity_rows_and_constant_observed_values) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.580s
+
+OK

@@ -1,0 +1,18 @@
+# Command: python -m unittest discover -s tests -p test_train_xgboost.py -v
+# Run (UTC): 2026-09-24T12:45:33+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_end_to_end_comparison_and_changed_input_replaces_old_pass (test_train_xgboost.XGBoostIntegrationTests.test_end_to_end_comparison_and_changed_input_replaces_old_pass) ... ok
+test_failed_reference_leaves_no_successful_comparison (test_train_xgboost.XGBoostIntegrationTests.test_failed_reference_leaves_no_successful_comparison) ... ok
+test_output_cannot_overwrite_inputs_or_logistic_report (test_train_xgboost.XGBoostIntegrationTests.test_output_cannot_overwrite_inputs_or_logistic_report) ... ok
+test_reference_mismatches_are_rejected (test_train_xgboost.XGBoostIntegrationTests.test_reference_mismatches_are_rejected) ... ok
+test_batched_matrix_preserves_zeros_labels_and_reset (test_train_xgboost.XGBoostUnitTests.test_batched_matrix_preserves_zeros_labels_and_reset) ... ok
+test_batched_prediction_matches_full_dense_and_does_not_change_model (test_train_xgboost.XGBoostUnitTests.test_batched_prediction_matches_full_dense_and_does_not_change_model) ... ok
+test_fitting_receives_training_only_and_no_early_stopping (test_train_xgboost.XGBoostUnitTests.test_fitting_receives_training_only_and_no_early_stopping) ... ok
+test_nonfinite_matrix_and_misaligned_labels_are_rejected (test_train_xgboost.XGBoostUnitTests.test_nonfinite_matrix_and_misaligned_labels_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 18.112s
+
+OK

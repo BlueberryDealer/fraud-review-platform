@@ -1,0 +1,23 @@
+# Command: python -m unittest discover -s tests -p test_build_history.py -v
+# Run (UTC): 2026-09-24T12:45:59+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_all_label_changes_and_test_feature_changes_leave_history_bytes_unchanged (test_build_history.HistoryIntegrationTests.test_all_label_changes_and_test_feature_changes_leave_history_bytes_unchanged) ... ok
+test_changed_or_missing_input_replaces_old_pass_and_invalidates_old_output (test_build_history.HistoryIntegrationTests.test_changed_or_missing_input_replaces_old_pass_and_invalidates_old_output) ... ok
+test_end_to_end_cli_provenance_counts_and_repeatable_csv (test_build_history.HistoryIntegrationTests.test_end_to_end_cli_provenance_counts_and_repeatable_csv) ... ok
+test_output_collisions_cannot_overwrite_inputs_or_each_other (test_build_history.HistoryIntegrationTests.test_output_collisions_cannot_overwrite_inputs_or_each_other) ... ok
+test_current_amount_future_values_and_labels_do_not_enter_own_history (test_build_history.HistoryUnitTests.test_current_amount_future_values_and_labels_do_not_enter_own_history) ... ok
+test_exact_sums_survive_expiring_large_values_and_zero_amounts (test_build_history.HistoryUnitTests.test_exact_sums_survive_expiring_large_values_and_zero_amounts) ... ok
+test_hand_calculated_window_boundaries_equal_times_and_missing_groups (test_build_history.HistoryUnitTests.test_hand_calculated_window_boundaries_equal_times_and_missing_groups) ... ok
+test_invalid_inputs_and_test_rows_are_rejected (test_build_history.HistoryUnitTests.test_invalid_inputs_and_test_rows_are_rejected) ... ok
+test_observation_period_flag_does_not_reset_at_validation_boundary (test_build_history.HistoryUnitTests.test_observation_period_flag_does_not_reset_at_validation_boundary) ... ok
+test_random_small_fixture_matches_direct_filter_reference_and_detects_corruption (test_build_history.HistoryUnitTests.test_random_small_fixture_matches_direct_filter_reference_and_detects_corruption) ... ok
+test_row_reordering_and_prefix_replay_are_repeatable (test_build_history.HistoryUnitTests.test_row_reordering_and_prefix_replay_are_repeatable) ... ok
+test_text_codes_preserve_leading_zeros_and_missing_token_cannot_collide (test_build_history.HistoryUnitTests.test_text_codes_preserve_leading_zeros_and_missing_token_cannot_collide) ... ok
+test_validation_events_update_later_history_without_changing_training (test_build_history.HistoryUnitTests.test_validation_events_update_later_history_without_changing_training) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 5.859s
+
+OK
