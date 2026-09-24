@@ -27,5 +27,5 @@ RUN python src/fraud_scoring_native.py --bundle src/models/scoring-model-v3 \
     --input src/models/scoring-model-v3/synthetic-request.json
 EXPOSE 8765
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3).close()"]
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/livez', timeout=3).close()"]
 ENTRYPOINT ["python", "src/run_container_workspace.py"]

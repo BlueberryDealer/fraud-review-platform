@@ -33,11 +33,19 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
     @asynccontextmanager
     async def lifespan(app):
         app.state.ready = False
+        write_token = os.environ.get("WORKSPACE_WRITE_TOKEN")
+        if write_token is not None:
+            require(32 <= len(write_token) <= 256 and all(33 <= ord(c) <= 126 for c in write_token),
+                    "WORKSPACE_WRITE_TOKEN must contain 32 to 256 printable ASCII characters without spaces.")
+        else:
+            require(database.dialect() != "postgresql",
+                    "WORKSPACE_WRITE_TOKEN is required when using PostgreSQL.")
+            write_token = secrets.token_urlsafe(32)
         # Model mode fails closed: no fixture fallback or model fitting.
         case = prepare_case(sample, bundle, scoring)
         store = WorkspaceStore(db_path, case)
         app.state.store = store
-        app.state.write_token = secrets.token_urlsafe(32)
+        app.state.write_token = write_token
         app.state.ready = True
         try:
             yield
@@ -52,9 +60,9 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
-        # Load balancer health checks address the task IP directly, so /health is
-        # exempt from the host check. It reports readiness only.
-        if request.url.path != "/health" and (
+        # Load balancer probes address task IPs directly. Only health endpoints
+        # bypass the host check; application routes still require allowed hosts.
+        if request.url.path not in {"/health", "/livez"} and (
             len(request.headers.getlist("host")) != 1 or request.headers.get("host") not in hosts
         ):
             response = JSONResponse({"error": "Host not allowed."}, status_code=400)
@@ -80,6 +88,10 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
             "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         return response
+
+    @app.get("/livez")
+    async def livez():
+        return {"status": "alive"}
 
     @app.get("/health")
     def health():

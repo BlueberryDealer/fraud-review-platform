@@ -30,7 +30,10 @@ def payload(revision=0, **changes):
 @unittest.skipUnless(TEST_URL, "Set TEST_DATABASE_URL to run PostgreSQL storage tests.")
 class PostgresStorageTests(unittest.TestCase):
     def setUp(self):
-        self.enterContext(patch.dict(os.environ, {"DATABASE_URL": TEST_URL}))
+        self.enterContext(patch.dict(os.environ, {
+            "DATABASE_URL": TEST_URL,
+            "WORKSPACE_WRITE_TOKEN": "postgres-storage-test-token-not-a-real-secret",
+        }))
         import database
         from local_review_demo import prepare_case, Conflict
         from workspace_store import WorkspaceStore
