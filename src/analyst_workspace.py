@@ -37,7 +37,11 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         case = prepare_case(sample, bundle, scoring)
         store = WorkspaceStore(db_path, case)
         app.state.store = store
-        app.state.write_token = secrets.token_urlsafe(32)
+        # Shared across tasks when set, so a token issued by one task is accepted
+        # by any other behind the load balancer. Locally a random token is used.
+        shared = os.environ.get("WORKSPACE_WRITE_TOKEN", "")
+        require(not shared or len(shared) >= 32, "WORKSPACE_WRITE_TOKEN must be at least 32 characters.")
+        app.state.write_token = shared or secrets.token_urlsafe(32)
         app.state.ready = True
         try:
             yield
@@ -52,9 +56,9 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
-        # Load balancer health checks address the task IP directly, so /health is
-        # exempt from the host check. It reports readiness only.
-        if request.url.path != "/health" and (
+        # Load balancer health checks address the task IP directly, so health
+        # endpoints are exempt from the host check. They report status only.
+        if request.url.path not in ("/health", "/livez") and (
             len(request.headers.getlist("host")) != 1 or request.headers.get("host") not in hosts
         ):
             response = JSONResponse({"error": "Host not allowed."}, status_code=400)
@@ -80,6 +84,15 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
             "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         return response
+
+    @app.get("/livez")
+    def livez():
+        # Load balancer check. It deliberately does not query the database: during
+        # a database failover requests return 503, but tasks stay in service
+        # instead of every task being replaced at once.
+        if not app.state.ready:
+            return JSONResponse({"status": "starting"}, status_code=503)
+        return {"status": "alive"}
 
     @app.get("/health")
     def health():
