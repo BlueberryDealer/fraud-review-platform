@@ -1,8 +1,68 @@
-# AWS setup guide for the fraud review platform
+# AWS Free Plan setup guide for the fraud review platform
 
-This guide translates the supplied `aws-deployment.md` into AWS Console steps and Windows PowerShell commands. It follows the document's Learner Lab architecture. No Bash commands or comments are used. Creating this guide does not deploy any resources.
+This guide is for **your personal AWS account showing Free plan**. It keeps the original architecture you requested: two ECS Fargate tasks, an Application Load Balancer and a Multi-AZ PostgreSQL database. You create your own IAM execution role. No Learner Lab account, pre-created role or classroom budget is required.
 
-**Before spending lab budget:** the checkout inspected on 24 September 2026 does not contain `Dockerfile.workspace` or the `scripts` directory referenced by the runbook. Obtain the deployment-readiness version of the application before building or deploying it. Do not substitute the current API without checking its deployment requirements.
+All terminal commands below run in **PowerShell 7 on Windows**, with no Bash commands or command comments. Console labels can vary slightly; use the named service, resource and setting when the layout differs. This document is a guide; no AWS resources have been created by editing it.
+
+**Before creating billable resources:** the checkout inspected on 24 September 2026 does not contain `Dockerfile.workspace` or the `scripts` directory referenced by the supplied runbook. Obtain the deployment-readiness version of the application before building or deploying it. Account preparation and reading this guide can be done first.
+
+## 0. Check your Free plan and understand costs
+
+### 0.1 Check the actual credits and expiry date
+
+1. Sign in at [AWS Console](https://console.aws.amazon.com/).
+2. Search for **Billing and Cost Management** in the top search bar and open it.
+3. On the billing home page, find the account-plan/Free Tier information. Confirm it says **Free plan**.
+4. Record the displayed plan expiry date and remaining credits in private notes.
+5. Open **Credits** in the billing navigation and check each credit's remaining amount, expiry and applicable services.
+6. Open **Free Tier** and review the offers shown for your account.
+
+Your Free plan uses AWS promotional credits. Eligible service usage consumes those credits; it does not make this architecture permanently free. AWS says the Free plan ends after six months or when credits run out, whichever happens first. A Paid plan can charge for usage beyond applicable credits. Use the actual balance shown in your account, not an assumed USD 100 balance. [AWS account plans](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html).
+
+The older RDS offer of 750 Single-AZ instance-hours is a different program. It does not establish that this Multi-AZ setup is free. [RDS Free Tier and pricing](https://aws.amazon.com/rds/pricing/).
+
+### 0.2 Check that the required configuration is available
+
+The Free plan exposes selected services and features. This guide does not assume that every configuration offered in a Paid account is available in yours. In particular, inspect the RDS **Multi-AZ DB instance** option when you reach section 5. If AWS displays **Upgrade plan** or disables a required option, stop at that point. Keeping the exact architecture may require a deliberate Paid plan upgrade; this guide does not ask you to upgrade automatically. [AWS plan restrictions](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html).
+
+Do not create an AWS Organization or set up Control Tower as part of this tutorial: those actions can automatically change a Free plan to Paid. The IAM setup below works within your existing account. [AWS Free Tier FAQ](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-FAQ.html).
+
+### 0.3 Estimate the cost of the original architecture
+
+The example below uses **US East (N. Virginia), `us-east-1`**, Linux/X86 Fargate, and 730 running hours per month. These are gross usage estimates before credits, offers and taxes, checked against AWS pricing pages on 24 September 2026.
+
+| Component | Calculation | Example monthly usage cost |
+| --- | --- | --- |
+| Two Fargate tasks, each 0.5 vCPU and 1 GB | `2 × 730 × (0.5 × 0.0404784 + 1 × 0.004446)` | About USD 36.04 |
+| One ALB, base hourly charge | `730 × 0.0225` | About USD 16.43, plus traffic-based LCUs |
+| Four public IPv4 addresses: two task addresses and a baseline of two ALB addresses | `4 × 730 × 0.005` | About USD 14.60; more addresses increase this |
+| RDS PostgreSQL Multi-AZ `db.t3.micro`, 20 GiB gp3 | Multi-AZ compute and storage rates | Add the current calculator quote |
+| Logs, Container Insights, alarms, secrets, ECR and data transfer | Depends on retained data and usage | Additional |
+
+The first three rows alone total about **USD 67.07/month**, before the database and other services. This is a subtotal, not the full deployment price. More tasks during scaling or rolling deployments add compute and IP usage. Rate sources: [Fargate](https://aws.amazon.com/fargate/pricing/), [ALB](https://aws.amazon.com/elasticloadbalancing/pricing/), [public IPv4](https://aws.amazon.com/vpc/pricing/).
+
+To obtain your full estimate:
+
+1. Open the [AWS Pricing Calculator](https://calculator.aws/) and choose **Create estimate**.
+2. Add **Amazon RDS for PostgreSQL**. Select **US East (N. Virginia)**, **On-Demand**, `db.t3.micro`, a **Multi-AZ DB instance** deployment, 730 hours, and 20 GiB gp3. Ensure the estimate includes standby storage and compute through the Multi-AZ selection; do not select a three-instance cluster.
+3. Add **AWS Fargate**, Linux/X86, two concurrent tasks with 0.5 vCPU and 1 GB each. Express the task count and duration so they represent two tasks running for the month, rather than two short tasks.
+4. Add one **Application Load Balancer**, and enter your expected traffic. Include public IPv4 costs once, either in the relevant estimate or separately.
+5. Add Secrets Manager, ECR and CloudWatch estimates. Container Insights can add monitoring charges beyond basic ECS metrics.
+6. Save the estimate. Compare its total with your remaining credits and intended running time. Do not assume a resource is free because its creation screen does not show a price.
+
+### 0.4 Add a cost alert
+
+1. In **Billing and Cost Management**, choose **Budgets → Create budget**.
+2. Select **Customize (advanced)** and **Cost budget**, then **Next**.
+3. Name it `fraud-review-monthly`.
+4. Choose **Monthly**, **Recurring**, **Fixed**, and enter a monitoring threshold you are comfortable with, such as **USD 10**. This is an alert threshold, not the estimated cost of the full architecture.
+5. Keep the scope at **All AWS services** so unexpected resources are counted.
+6. Expand the cost options and exclude **Credits** and **Refunds** if you want to track service consumption before those offsets. Otherwise a zero net bill can conceal credit consumption.
+7. Add an **Actual** alert at **50%** and another at **100%**. Enter your email address for both.
+8. Review and choose **Create budget**. Check that it appears in the budget list.
+9. Continue checking the **Credits** page during testing; budget data and alerts are delayed and do not stop resources automatically.
+
+AWS documents the budget fields in [Creating a cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/create-cost-budget.html). If the page is unavailable to your IAM identity, complete billing setup as the account owner or enable IAM billing access; an IAM allow policy alone may not enable billing-console access.
 
 ## 1. Understand what you are building
 
@@ -22,11 +82,11 @@ flowchart LR
 
 The load balancer and application tasks use public subnets. Only the load balancer accepts connections from team laptops. The database uses private subnets. Tasks have public IP addresses to reach ECR, Secrets Manager and CloudWatch without a NAT gateway; their security group blocks direct incoming connections from the internet. [AWS Fargate networking](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html).
 
-Use one deployer's Learner Lab account for all resources, as specified in the supplied runbook. Other team members test from their own computers. Keep temporary AWS credentials with the deployer.
+Create every resource in your personal account. Other team members use the application from their own computers; they do not need your AWS credentials.
 
 Create resources in this order:
 
-1. Lab access and application prerequisites.
+1. Personal account, IAM sign-in and application prerequisites.
 2. VPC, subnets and security groups.
 3. PostgreSQL and application secrets.
 4. ECR repository and container image.
@@ -35,50 +95,63 @@ Create resources in this order:
 7. Scaling, verification and evidence.
 8. Optional HTTPS and sign-in.
 
-Use the same AWS Region throughout. `us-east-1` is the runbook's example; your actual lab instructions determine which Regions and services are allowed. Do not assume that every Learner Lab has the same restrictions.
+For a concrete walkthrough, every example uses **US East (N. Virginia), `us-east-1`**. Select it in the console's top-right Region menu before creating resources. Singapore (`ap-southeast-1`) is also a possible project choice, but requires recalculating costs and changing every Region reference consistently. IAM and Billing are global; their console pages may not have a Region selector.
 
-## 2. Prepare the lab and laptop
+## 2. Prepare your personal account and laptop
 
-### Start the AWS session
+### 2.1 Protect the account owner and create a deployment identity
 
-1. Open AWS Academy Learner Lab and select **Start Lab**.
-2. Wait until the console link is ready, then open **AWS**.
-3. Select your permitted Region in the top-right corner.
-4. Search for **IAM**, open **Roles**, and inspect `LabRole` if permitted.
-5. Confirm access to VPC, EC2 networking, ECR, ECS, RDS, Secrets Manager and CloudWatch. Record any permission errors.
+If you already have a non-root administrator identity, use it and skip creating another. Otherwise, for this standalone personal account:
 
-Being able to open a service or list resources does not prove you can create them. The deployer also needs permission to pass the selected role to ECS. If a required creation action is denied, record the exact action and consult the lab administrator. Do not work around lab restrictions.
+1. Sign in as the account owner for this one-time setup. Open the account menu in the top-right corner and select **Security credentials**.
+2. Under **Multi-factor authentication (MFA)**, select **Assign MFA device** and complete the passkey/security-key or authenticator setup. Do not create root access keys.
+3. Search for **IAM**, then open **Users → Create user**.
+4. Enter `fraud-deployer`. Select **Provide user access to the AWS Management Console**. If prompted, choose **I want to create an IAM user** for this standalone setup.
+5. Set a console password and require changing it at first sign-in. Choose **Next**.
+6. Choose **Add user to group → Create group**, name it `fraud-deployment-admins`, and attach the AWS-managed **AdministratorAccess** policy. Create the group, select it and create the user.
+7. Save the provided IAM sign-in URL privately. Sign out of the root session and sign in as `fraud-deployer` using that URL. Change its password if prompted.
+8. Open **IAM → Users → fraud-deployer → Security credentials → Assign MFA device**, and configure MFA for this user too.
 
-### Set up your Windows tools
+`AdministratorAccess` is broad account administration access, used here to make initial provisioning explicit in your own account. Do not give it to the application or testers. Remove this project's provisioning access when it is no longer needed. The container receives only the narrowly scoped execution role created in section 6.3. [AWS IAM user creation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html).
 
-Use PowerShell 7, AWS CLI v2 and Docker Desktop configured for Linux containers. Run the commands in this guide on the deployer's laptop, not in the default Bash CloudShell session.
+### 2.2 Install tools and authenticate PowerShell
 
-In **Learner Lab → AWS Details → AWS CLI**, obtain the temporary access key, secret key and session token. Store them under a dedicated profile in `%USERPROFILE%\.aws\credentials`, preserving any other profiles:
-
-```ini
-[fraud-lab]
-aws_access_key_id = REPLACE_WITH_LAB_ACCESS_KEY
-aws_secret_access_key = REPLACE_WITH_LAB_SECRET_KEY
-aws_session_token = REPLACE_WITH_LAB_SESSION_TOKEN
-```
-
-These values belong only in the local AWS credentials file. Refresh all three when the lab issues new credentials.
-
-Run this at the start of each new PowerShell window, using your permitted Region:
+1. Install [PowerShell 7 for Windows](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows).
+2. Install or update [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). The browser-login command below requires version **2.32.0 or newer**.
+3. Install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/), start it, and use Linux containers. Complete its WSL 2 setup if prompted.
+4. Open **PowerShell 7**, rather than Windows PowerShell 5.1. Check the tools:
 
 ```powershell
-$env:AWS_PROFILE = "fraud-lab"
+$PSVersionTable.PSVersion
+aws --version
+docker version
+```
+
+5. Create a dedicated CLI profile using browser sign-in:
+
+```powershell
+aws configure set region us-east-1 --profile fraud-personal
+aws configure set output json --profile fraud-personal
+aws login --profile fraud-personal
+```
+
+6. In the browser, select your personal account's `fraud-deployer` session, approve the local-development sign-in, and return to PowerShell. Do not select a root session. If login permission is denied for a non-admin identity, its administrator needs to grant `SignInLocalDevelopmentAccess` as well as deployment permissions.
+
+This uses temporary credentials, with no access key copied into the project. Re-run `aws login --profile fraud-personal` when the session expires. [AWS browser login for CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
+
+7. Run this at the start of each new PowerShell window:
+
+```powershell
+$env:AWS_PROFILE = "fraud-personal"
 $env:AWS_REGION = "us-east-1"
 $env:AWS_DEFAULT_REGION = $env:AWS_REGION
 $env:AWS_PAGER = ""
-aws --version
-docker version
 aws sts get-caller-identity
 ```
 
-Confirm the account matches the lab console. Do not publish the identity output unredacted.
+8. Confirm that `Account` matches your console account and the identity ARN names your deployer, not `root`. If another identity appears, inspect `aws configure list --profile fraud-personal` for credentials overriding the profile. Keep identity output private.
 
-### Check the application version
+### 2.3 Check the application version
 
 From the deployment-ready repository root:
 
@@ -106,11 +179,27 @@ Every tester obtains their current public IPv4 address with:
 
 Keep a private deployment worksheet outside the repository containing the Region, VPC/subnet/security-group IDs, role ARN, secret ARNs, image URI, target-group ARN and load-balancer DNS name. Keep passwords in a password manager or Secrets Manager.
 
-**Checkpoint:** correct lab account, working Docker and CLI, required application files present, tests passing and team IP addresses collected.
+### 2.4 Check the Fargate quota
+
+1. Search for **Service Quotas** and confirm Region `us-east-1`.
+2. Open **AWS services**, search for **AWS Fargate**, then open **Fargate On-Demand vCPU resource count**.
+3. Check the applied quota and any existing usage. Two tasks need 1 vCPU total. A rolling deployment can briefly double the task count: allow 2 vCPUs for the baseline deployment, and 4 vCPUs to accommodate replacement tasks when the service has scaled to four.
+4. If the available quota is insufficient, request an increase if the account allows it and wait for approval before relying on that capacity. A quota restriction is separate from a task's CPU setting.
+
+Quotas are regional and account-specific. [AWS ECS and Fargate quotas](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-quotas.html).
+
+**Checkpoint:** personal account confirmed, MFA configured, browser CLI sign-in working, required application files present, tests passing and team IP addresses collected.
 
 ## 3. Create the VPC and subnets
 
-Open **VPC → Create VPC**, select **VPC and more**, and configure:
+### 3.1 Create the network
+
+1. Search for **VPC** in the AWS Console and open it.
+2. Confirm the Region is **US East (N. Virginia)**.
+3. Choose **Your VPCs → Create VPC**.
+4. Under **Resources to create**, choose **VPC and more**.
+5. Enable Name tag auto-generation and enter `fraud-review`.
+6. Enter these values:
 
 | Setting | Value |
 | --- | --- |
@@ -124,7 +213,8 @@ Open **VPC → Create VPC**, select **VPC and more**, and configure:
 | VPC endpoints | None for this setup |
 | DNS resolution and DNS hostnames | Enabled |
 
-Expand the subnet CIDR options and use:
+7. Expand **Customize AZs**. Choose `us-east-1a` and `us-east-1b` if available; otherwise use two available AZs and record their names.
+8. Expand **Customize subnets CIDR blocks** and enter these values:
 
 | Subnet name | CIDR | Availability Zone | Purpose |
 | --- | --- | --- | --- |
@@ -133,13 +223,51 @@ Expand the subnet CIDR options and use:
 | `fraud-private-a` | `10.0.11.0/24` | First selected AZ | Database |
 | `fraud-private-b` | `10.0.12.0/24` | Second selected AZ | Database |
 
-Create the VPC. Rename the generated subnet Name tags if necessary. In **Subnets → Route table**, verify both public subnets have `0.0.0.0/0` pointing to the VPC's internet gateway. Private subnets must have only local VPC routing, with no internet gateway or NAT default route.
+9. Double-check **NAT gateways = None** and **VPC endpoints = None**. These choices avoid adding resources this design does not need.
+10. Choose **Create VPC**, wait for completion, then choose **View VPC**. Copy its `vpc-...` ID into your private worksheet.
+11. Open **Subnets**, filter by that VPC ID and rename the four subnets to match the table using each Name tag's edit control. Use the CIDR block to identify each subnet. Copy their `subnet-...` IDs.
+
+### 3.2 Verify the routes
+
+1. Select `fraud-public-a` in **Subnets** and open its **Route table** tab.
+2. Confirm a `10.0.0.0/16 → local` route and a `0.0.0.0/0 → igw-...` route.
+3. Repeat for `fraud-public-b`.
+4. Select each private subnet and check its route table. It should have local VPC routing with no `0.0.0.0/0` route.
+5. In **Your VPCs**, select the VPC and check **Actions → Edit VPC settings**. Both **DNS resolution** and **DNS hostnames** should be enabled.
+
+The VPC wizard creates the internet gateway and route-table associations for you. Do not add an internet route to the private database subnets. [AWS VPC creation workflow](https://docs.aws.amazon.com/vpc/latest/userguide/create-vpc.html).
 
 **Checkpoint:** four subnets across two AZs, an attached internet gateway, and the correct route-table associations.
 
 ## 4. Create three security groups
 
-Open **EC2 → Security Groups → Create security group**. Create the following groups in the new VPC. Keep the default outbound allow-all rule for this lab setup.
+### 4.1 Load-balancer security group
+
+1. Search for **EC2** and open **Network & Security → Security Groups**.
+2. Choose **Create security group**.
+3. Enter name `fraud-alb-sg`, description `HTTP from project team only`, and select the fraud-review VPC by its saved ID.
+4. Under **Inbound rules**, choose **Add rule**.
+5. Choose **HTTP**. Protocol TCP and port 80 should appear automatically.
+6. For **Source**, choose **My IP** to add your current address as `/32`.
+7. Add another HTTP rule for each teammate, using **Custom** source and their actual public IPv4 address followed by `/32`.
+8. Leave the default outbound allow-all rule, add tag `Project = fraud-review`, and choose **Create security group**. Save its `sg-...` ID.
+
+### 4.2 Application security group
+
+1. Choose **Create security group** again.
+2. Name it `fraud-task-sg`, description `Application traffic from ALB only`, in the same VPC.
+3. Add an inbound **Custom TCP** rule, port **8765**.
+4. Set **Source → Custom**, type the saved `fraud-alb-sg` ID and select the matching group from the dropdown.
+5. Keep default outbound access, add the same project tag, create the group and save its ID.
+
+### 4.3 Database security group
+
+1. Create another group named `fraud-db-sg`, description `PostgreSQL from ECS tasks only`, in the same VPC.
+2. Add an inbound **PostgreSQL** rule, TCP port **5432**.
+3. Set **Source → Custom** to the saved `fraud-task-sg` ID, selecting the group from the dropdown.
+4. Keep default outbound access, add the project tag, create the group and save its ID.
+
+Your final inbound rules should be:
 
 | Group name | Inbound protocol/port | Source |
 | --- | --- | --- |
@@ -157,30 +285,35 @@ Do not add inbound `0.0.0.0/0` rules. If a teammate changes networks, replace th
 
 ### Create the database subnet group
 
-Open **RDS → Subnet groups → Create DB subnet group**:
-
-- Name: `fraud-review-db-subnets`.
-- Description: `Private subnets for the review database`.
-- VPC: the new fraud-review VPC.
-- AZs: both selected AZs.
-- Subnets: only `fraud-private-a` and `fraud-private-b`.
+1. Search for **RDS** and open the service. It may appear as **Aurora and RDS**.
+2. In the left navigation, choose **Subnet groups → Create DB subnet group**.
+3. Enter name `fraud-review-db-subnets` and description `Private subnets for the review database`.
+4. Select your fraud-review VPC ID.
+5. Under **Add subnets**, select the two AZs used in section 3.
+6. Select only the subnet IDs for `10.0.11.0/24` and `10.0.12.0/24`.
+7. Choose **Create** and check that the group's details list those two private subnets.
 
 ### Create the database instance
 
-Open **RDS → Databases → Create database**, select **Standard create**, and enter:
+1. Open **Databases → Create database**.
+2. Choose **Standard create**, then engine **PostgreSQL**. Do not select Aurora.
+3. Under engine version, choose a currently supported version compatible with your application, such as a current PostgreSQL 16 minor version if available. Avoid an engine already in paid Extended Support.
+4. Choose the **Production** template so the Multi-AZ options are shown. This is a settings preset, not an instruction to upgrade your account plan. Explicitly change the size and options below; production defaults can be expensive.
+5. Under **Availability and durability**, choose **Multi-AZ DB instance deployment (2 instances)**: one primary and one standby. If this exact option is blocked by the Free plan, do not substitute a Single-AZ deployment and claim it has failover.
+6. Fill out the remaining sections with these values:
 
 | Setting | Value |
 | --- | --- |
 | Engine | PostgreSQL |
-| Engine version | A version supported by the application and permitted by the lab |
+| Engine version | A supported version compatible with the application |
 | Template | Production, then explicitly check the settings below |
 | Availability | Multi-AZ DB instance with one standby |
 | Identifier | `fraud-review-db` |
 | Master username | `reviewadmin` |
 | Credentials management | Self managed for this runbook |
-| Instance class | `db.t3.micro`, if offered and permitted |
+| Instance class | Burstable classes → `db.t3.micro` |
 | Storage | General Purpose SSD `gp3`, 20 GiB |
-| Storage autoscaling | Disabled for a predictable lab allocation |
+| Storage autoscaling | Disabled for a predictable allocation |
 | VPC | Fraud-review VPC |
 | DB subnet group | `fraud-review-db-subnets` |
 | Public access | No |
@@ -189,12 +322,24 @@ Open **RDS → Databases → Create database**, select **Standard create**, and 
 | Initial database name | `reviews` |
 | Encryption | Enabled, using the default RDS key |
 | Backup retention | 1 day |
+| Database authentication | Password authentication |
+| Enhanced Monitoring | Disabled for the initial setup |
+| Database Insights | Standard, if available; do not select Advanced |
+| Deletion protection | Enabled; disable deliberately during teardown |
 
-Choose the **Multi-AZ DB instance** deployment, not the separate three-instance Multi-AZ DB cluster product. If the suggested class is unavailable, check the lab's permitted PostgreSQL classes and cost before choosing another.
+7. Under **Connectivity**, select **Don't connect to an EC2 compute resource**, choose the VPC and subnet group above, set **Public access → No**, and choose **Existing VPC security groups**. Remove the default group and select only `fraud-db-sg`.
+8. Do not enable **RDS Proxy**. Keep database port **5432** and password authentication.
+9. Expand **Additional configuration**. Enter `reviews` in **Initial database name**; the DB instance identifier alone does not create a database called `reviews`.
+10. Set backup retention to one day, enable storage encryption with `aws/rds`, and review the monitoring and deletion-protection settings in the table.
+11. Add tag `Project = fraud-review` if the form offers it.
+
+Choose the **Multi-AZ DB instance** deployment, not the three-instance Multi-AZ DB cluster product. If `db.t3.micro` is absent, check the **Burstable classes** filter and selected deployment type. AWS lists `db.t3.micro` and `db.t4g.micro` as Free plan RDS options, but this does not guarantee every deployment combination is offered. Investigate the actual console restriction instead of accepting a much larger default. [AWS Free plan database options](https://aws.amazon.com/free/database/).
 
 Use a password manager to generate a random 32-character hexadecimal database password and retain it for the next step. Hexadecimal avoids URL-escaping problems. Do not reuse the write token as this password.
 
-Leave optional monitoring features that require extra roles or charges disabled unless your lab requires them. Inspect the final summary, then create the database. You can build the container while RDS provisions.
+12. Enter and confirm the generated database password under self-managed credentials. Review the complete form: PostgreSQL, two-instance Multi-AZ, micro class, 20 GiB, private access, correct security group and initial database name.
+13. Review the estimated cost and any plan-upgrade notice. Choose **Create database** only with the intended settings.
+14. Wait for **Available** in the database list. This can take tens of minutes. You can work on ECR and the container while it provisions.
 
 Once the status is **Available**, copy the **Endpoint** from **Connectivity & security**. The endpoint is a hostname, without `https://` or a port.
 
@@ -202,7 +347,20 @@ Once the status is **Available**, copy the **Endpoint** from **Connectivity & se
 
 ## 6. Store the two application secrets
 
-Open **Secrets Manager → Store a new secret**. For both secrets, select **Other type of secret**, switch to **Plaintext**, and replace the editor contents with the raw value. Do not wrap it in JSON or quotes. Use the default Secrets Manager encryption key.
+### 6.1 Store the database connection URL
+
+1. Search for **Secrets Manager** and confirm Region `us-east-1`.
+2. Choose **Store a new secret → Other type of secret**.
+3. In **Key/value pairs**, switch the editor to **Plaintext**.
+4. Delete the example JSON completely. Paste the database URL shown in the table below, with your actual password and endpoint.
+5. Select the encryption key **aws/secretsmanager**, then **Next**.
+6. Enter secret name `fraud-review/database-url`, add tag `Project = fraud-review`, then **Next**.
+7. Leave automatic rotation off, choose **Next**, review and choose **Store**.
+8. Open the newly created secret and copy its complete **Secret ARN** into the private worksheet. It ends in a generated suffix; include that suffix.
+
+### 6.2 Store the shared write token
+
+Repeat the same workflow with name `fraud-review/write-token` and a separate random 64-character hexadecimal token as the raw plaintext. Save its full ARN too. The exact values should be:
 
 | Secret name | Plaintext value |
 | --- | --- |
@@ -211,7 +369,40 @@ Open **Secrets Manager → Store a new secret**. For both secrets, select **Othe
 
 Replace both URL placeholders with the actual database password and endpoint. Keep automatic rotation disabled for this initial setup. Copy each secret's complete ARN into your private deployment worksheet.
 
-The execution role needs ECR image-pull and CloudWatch logging permissions plus `secretsmanager:GetSecretValue` for these two secrets. `AmazonECSTaskExecutionRolePolicy` alone does not grant access to application secrets. If using a customer-managed KMS key, additional decrypt permission is required. In Learner Lab, use `LabRole` only if it has the required permissions and trusts `ecs-tasks.amazonaws.com`. [AWS execution-role permissions](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html).
+### 6.3 Create the ECS task execution role
+
+1. Open **IAM → Roles → Create role**.
+2. Choose **Trusted entity type → AWS service**.
+3. For service/use case choose **Elastic Container Service**, then **Elastic Container Service Task**. The task use case is essential.
+4. Choose **Next**, search for `AmazonECSTaskExecutionRolePolicy`, select that AWS-managed policy, then **Next**.
+5. Name the role `fraud-review-execution-role`, add a description such as `Pull project image, read startup secrets and write container logs`, and choose **Create role**.
+6. Open the role. Under **Trust relationships**, confirm the trusted service is `ecs-tasks.amazonaws.com` and the action is `sts:AssumeRole`.
+7. Under **Permissions**, choose **Add permissions → Create inline policy → JSON**.
+8. Replace the editor with this policy, replacing both placeholders with the full secret ARNs from sections 6.1 and 6.2:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadProjectStartupSecrets",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": [
+        "REPLACE_WITH_DATABASE_URL_SECRET_ARN",
+        "REPLACE_WITH_WRITE_TOKEN_SECRET_ARN"
+      ]
+    }
+  ]
+}
+```
+
+9. Choose **Next**, name the policy `fraud-review-read-secrets`, then choose **Create policy**.
+10. Return to the role summary and copy its ARN. Its format is `arn:aws:iam::YOUR_ACCOUNT_ID:role/fraud-review-execution-role`.
+
+The managed execution policy covers normal ECR pulls and logging; the inline policy adds access to only your two startup secrets. A customer-managed KMS key would also require decrypt permission, which this default-key setup avoids. [AWS execution-role setup](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html).
+
+The task definition below deliberately omits `taskRoleArn`: this application setup does not require its code to call AWS APIs. ECS uses the **execution role** to inject secrets. Do not attach `AdministratorAccess` to that role or reuse your deployment identity for containers.
 
 **Checkpoint:** both secrets contain raw strings and the database URL contains no placeholders. Never include their values in evidence screenshots.
 
@@ -219,11 +410,13 @@ The execution role needs ECR image-pull and CloudWatch logging permissions plus 
 
 ### Create the ECR repository
 
-Open **ECR → Private repositories → Create repository**:
-
-- Name: `fraud-review`.
-- Encryption: AES-256.
-- Enable basic image scanning on push for this repository through the repository or private-registry scanning settings offered by your console.
+1. Search for **Elastic Container Registry** and open **Private registry → Repositories**.
+2. Choose **Create repository**, visibility **Private**, name `fraud-review`.
+3. Use **Immutable** image tags so an existing commit tag cannot silently point at another image. A changed application should be committed and built with a new tag.
+4. Choose **AES-256** encryption and create the repository.
+5. Open **Private registry → Settings → Scanning** or **Scanning configuration**, depending on the console layout.
+6. Choose **Basic scanning**, configure **Scan on push** for repository filter `fraud-review`, and save. Do not change scanning for unrelated repositories in an existing account.
+7. Open the repository and copy its URI to your private worksheet. Do not include an image tag yet.
 
 ### Build from the deployment-ready checkout
 
@@ -273,25 +466,28 @@ Open **EC2 → Target Groups → Create target group**:
 | Interval | 15 seconds |
 | Success codes | 200 |
 
-Skip manually registering targets; ECS will register task IP addresses. After creation, edit the target group's attributes and set **Deregistration delay** to 30 seconds.
+1. Enter the table's settings on **Specify group details**. Expand **Advanced health check settings** for the thresholds, interval, timeout and success codes.
+2. Choose **Next** to reach **Register targets**.
+3. Leave the target list empty and choose **Create target group**. ECS will register the task IP addresses.
+4. Select `fraud-review-tg`, open **Attributes → Edit**, set **Deregistration delay** to **30 seconds**, and save.
+5. Copy the target group's ARN from its details to the private worksheet.
 
 Use `/livez` for ALB checks. The runbook expects it to check the process without querying PostgreSQL. `/health` checks deeper dependencies and is used separately to verify database availability.
 
 ### Application Load Balancer
 
-Open **EC2 → Load Balancers → Create load balancer → Application Load Balancer**:
+1. Open **EC2 → Load Balancing → Load Balancers → Create load balancer**.
+2. Under **Application Load Balancer**, choose **Create**.
+3. Enter name `fraud-review-alb`, scheme **Internet-facing**, and IP address type **IPv4**.
+4. Under **Network mapping**, select your VPC, check both chosen AZs and select `fraud-public-a` and `fraud-public-b` in their respective subnet dropdowns.
+5. Under **Security groups**, remove the default group and select only `fraud-alb-sg`.
+6. Under **Listeners and routing**, use protocol **HTTP**, port **80**, and default action **Forward to target group → fraud-review-tg**.
+7. Leave optional WAF, Global Accelerator and capacity reservations disabled for this setup. Add tag `Project = fraud-review` and review the configuration.
+8. Choose **Create load balancer**, then **View load balancer**.
+9. Open **Attributes → Edit**, enable **Drop invalid header fields**, and save.
+10. Wait for state **Active**. From **Details**, copy **DNS name** and **Load balancer ARN** into the worksheet. The DNS name must not include a protocol prefix.
 
-- Name: `fraud-review-alb`.
-- Scheme: Internet-facing.
-- IP address type: IPv4.
-- VPC: fraud-review VPC.
-- Network mappings: both public subnets, one per AZ.
-- Security group: only `fraud-alb-sg`.
-- Listener: HTTP port 80, forwarding to `fraud-review-tg`.
-
-Create the ALB. Under its attributes, enable **Drop invalid header fields**. Wait for its state to become **Active**, then copy its DNS name.
-
-HTTP here follows the runbook's temporary lab stage. IP allowlisting does not encrypt traffic or identify individual analysts. Use synthetic demo data; complete the HTTPS section before using sensitive data.
+HTTP follows the supplied runbook's initial demonstration stage. IP allowlisting does not encrypt traffic or identify individual analysts. Use synthetic demo data; complete the HTTPS section before using sensitive data.
 
 **Checkpoint:** ALB is active with the correct listener and target group. Having zero registered targets is expected until the ECS service starts.
 
@@ -299,17 +495,32 @@ HTTP here follows the runbook's temporary lab stage. IP allowlisting does not en
 
 ### Log group and cluster
 
-1. Open **CloudWatch → Logs → Log groups → Create log group**.
-2. Name it `/ecs/fraud-review` and set retention to **14 days**.
-3. Open **ECS → Clusters → Create cluster**.
-4. Name it `fraud-review` and use Fargate infrastructure without EC2 instances.
-5. Enable Container Insights if permitted, and create the cluster.
+1. Search for **CloudWatch**, open **Logs → Log groups**, and choose **Create log group**.
+2. Enter `/ecs/fraud-review`, select the **Standard** log class, and create it. Leave custom KMS encryption unset for this setup.
+3. Select the new group, choose **Actions → Edit retention setting**, set **14 days**, and save. If the creation form already offered retention, verify it there instead.
+4. Search for **Elastic Container Service**, open **Clusters → Create cluster**.
+5. Enter cluster name `fraud-review`.
+6. Under infrastructure, select **AWS Fargate (serverless)** if a selection is shown. Do not select EC2 instances or Managed Instances.
+7. Expand monitoring and enable **Container Insights** to match the runbook. Prefer the ordinary enabled option where offered; enhanced observability is an additional monitoring choice with its own pricing. If enabling this exceeds your intended credit use, leave it off and record that monitoring deviation; basic ECS metrics and your log group remain available.
+8. Add tag `Project = fraud-review`, create the cluster, and wait until its detail page is available.
 
 ### Task definition
 
-Open **ECS → Task definitions → Create new task definition with JSON**. Replace every `REPLACE_...` value below before creating it. Secret ARNs go in `valueFrom`; never paste passwords there.
+1. In ECS, choose **Task definitions** in the left navigation.
+2. Open the dropdown beside **Create new task definition** and select **Create new task definition with JSON**.
+3. Replace the editor contents with the JSON below.
+4. Replace every placeholder using this mapping. Secret ARNs go in `valueFrom`; never paste passwords there.
 
-The template mirrors the runbook's use of `LabRole` for both roles. A separate application task role is only needed for AWS API calls made by application code; in an unrestricted account, scope roles separately to the permissions actually needed. [AWS execution and task role distinction](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html).
+| Placeholder | Where to copy the value |
+| --- | --- |
+| `REPLACE_WITH_EXECUTION_ROLE_ARN` | IAM → Roles → fraud-review-execution-role → ARN |
+| `REPLACE_WITH_ECR_IMAGE_URI` | The full URI printed in section 7, including the commit tag |
+| `REPLACE_WITH_ALB_DNS` | EC2 → Load Balancers → fraud-review-alb → DNS name |
+| `REPLACE_WITH_DATABASE_URL_SECRET_ARN` | Secrets Manager → fraud-review/database-url → Secret ARN |
+| `REPLACE_WITH_WRITE_TOKEN_SECRET_ARN` | Secrets Manager → fraud-review/write-token → Secret ARN |
+| `REPLACE_WITH_REGION` | `us-east-1` |
+
+This uses your own execution role from section 6.3. It has no application task role because startup secret injection does not require one.
 
 ```json
 {
@@ -322,8 +533,7 @@ The template mirrors the runbook's use of `LabRole` for both roles. A separate a
     "cpuArchitecture": "X86_64",
     "operatingSystemFamily": "LINUX"
   },
-  "executionRoleArn": "REPLACE_WITH_LAB_ROLE_ARN",
-  "taskRoleArn": "REPLACE_WITH_LAB_ROLE_ARN",
+  "executionRoleArn": "REPLACE_WITH_EXECUTION_ROLE_ARN",
   "containerDefinitions": [
     {
       "name": "workspace",
@@ -374,6 +584,10 @@ The template mirrors the runbook's use of `LabRole` for both roles. A separate a
 }
 ```
 
+5. Search the editor for `REPLACE_` and make sure none remain.
+6. Choose **Create** and record the resulting family and revision, for example `fraud-review:1`.
+7. Open its **JSON** view and confirm it contains the intended image URI, execution role, secret ARNs and log Region.
+
 `ALLOWED_HOSTS` contains the hostname only. `ALLOWED_ORIGINS` includes `http://` and has no trailing slash. The application must listen on `0.0.0.0:8765` inside the container.
 
 The image must prepare `/tmp` and `/state` so UID 10001 can write to the mounted volumes. Fargate bind mounts default to root ownership unless configured appropriately through the image. A writable mount does not automatically give a non-root user write permission. Fix image/volume ownership if needed; changing the root filesystem to writable will not fix permissions on an overlaid mount. These volumes are temporary; saved reviews must live in PostgreSQL. [AWS bind mount behavior](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/bind-mounts.html).
@@ -382,7 +596,14 @@ The image must prepare `/tmp` and `/state` so UID 10001 can write to the mounted
 
 ## 10. Create the ECS service
 
-Open **ECS → Clusters → fraud-review → Services → Create**:
+### 10.1 Fill out the service form
+
+1. Open **ECS → Clusters → fraud-review**.
+2. Select the **Services** tab and choose **Create**.
+3. Under compute/environment, select **Launch type → FARGATE**, or a capacity-provider strategy using only **FARGATE** if that is the form shown. Do not choose **FARGATE_SPOT**.
+4. Under deployment/application configuration, select task-definition family `fraud-review` and the revision you just created.
+5. Choose service type **Replica**, name `workspace`, and desired tasks **2**.
+6. Expand the networking, load-balancing and deployment settings and enter:
 
 | Setting | Value |
 | --- | --- |
@@ -405,7 +626,22 @@ Open **ECS → Clusters → fraud-review → Services → Create**:
 | Deployment circuit breaker | Enabled, with rollback |
 | Availability Zone rebalancing | Enabled, if available |
 
-Create the service and inspect **Events** while it starts. Rollback needs a previously successful deployment; it cannot rescue an initial deployment that never worked.
+7. Under networking, remove automatically selected subnets and security groups before selecting the two public subnets and `fraud-task-sg`.
+8. Explicitly set **Public IP → Turned on**. A public subnet alone does not assign a public IP to a Fargate task.
+9. Under load balancing, select **Application Load Balancer → Use an existing load balancer**. Choose `fraud-review-alb`, container `workspace:8765`, existing listener HTTP 80 and existing target group `fraud-review-tg`.
+10. Set the grace period and deployment percentages from the table. Enable the circuit breaker and rollback.
+11. Leave service auto scaling off until the service is healthy; configure it in section 12.
+12. Review and choose **Create**. ECS may create its service-linked role on first use; this is distinct from the execution role you created.
+
+### 10.2 Check startup before opening the app
+
+1. Open `workspace` and inspect **Events**. Allow several minutes for image pulls and startup.
+2. Open **Tasks**. Confirm two tasks reach **Running** and container health becomes **Healthy**.
+3. Open each task and note its AZ under configuration/networking. The pair should occupy different AZs.
+4. In another console tab, open **EC2 → Target Groups → fraud-review-tg → Targets**. Both registered IP targets should show **healthy**.
+5. If tasks repeatedly stop, inspect a stopped task's **Stopped reason** and **Logs** before creating another service.
+
+Rollback needs a previously successful deployment; it cannot rescue an initial deployment that never worked.
 
 **Checkpoint:** two running, healthy tasks in different AZs and two healthy targets under **EC2 → Target Groups → fraud-review-tg → Targets**. A running task alone is not enough: its ALB health check must pass.
 
@@ -430,21 +666,25 @@ Check **CloudWatch → Log groups → /ecs/fraud-review** for logs from both tas
 
 ### Service auto scaling
 
-In the ECS service's scaling settings, configure:
+1. Open **ECS → Clusters → fraud-review → Services → workspace**.
+2. Choose **Update service** and expand **Service auto scaling**, or use its **Set number of tasks / Configure service auto scaling** action if shown on a separate scaling tab.
+3. Enable service auto scaling. Set **Minimum = 2**, **Maximum = 4** and desired count **2**.
+4. Add a **Target tracking** policy named `alb-requests-per-target`.
+5. Choose metric **ALBRequestCountPerTarget**, load balancer `fraud-review-alb` and target group `fraud-review-tg`.
+6. Set target value **50**, scale-out cooldown **60 seconds**, and scale-in cooldown **300 seconds**. Leave scale-in enabled.
+7. Save/update the service and confirm the policy appears in its scaling settings.
 
-- Minimum tasks: 2.
-- Maximum tasks: 4.
-- Policy: target tracking.
-- Metric: `ALBRequestCountPerTarget` for `fraud-review-tg` and its ALB.
-- Target: 50 requests per target per minute, matching the demonstration runbook.
-- Scale-out cooldown: 60 seconds.
-- Scale-in cooldown: 300 seconds.
-
-This is a demonstration threshold, not a measured production capacity limit. If auto scaling or its service-linked role is blocked, retain two tasks and demonstrate manual scaling from two to three and back. Record that limitation.
+This is a demonstration threshold of 50 requests per target per minute, not a measured production capacity limit. ECS can now run up to four tasks under load, increasing credit consumption. If creation fails, inspect the exact permission, service-linked-role or account-plan error. Manual scaling is a fallback test, not equivalent evidence of automatic scaling.
 
 ### CloudWatch alarms
 
-Open **CloudWatch → Alarms → Create alarm → Select metric → ApplicationELB**. Choose metrics for your load balancer and target group.
+1. Open **CloudWatch → Alarms → All alarms → Create alarm**.
+2. Choose **Select metric → ApplicationELB** and select the metric grouping containing both **LoadBalancer** and **TargetGroup** dimensions.
+3. Locate the row matching your ALB and target group. Their metric dimension values contain ARN suffixes rather than the full ARN.
+4. Select `UnHealthyHostCount`, then **Select metric**. Enter the first row's statistic, period and condition below. Expand **Additional configuration** to set **Datapoints to alarm = 2 out of 2** and missing data **not breaching**.
+5. Choose **Next**. For a console-only alarm, remove the notification action. For email, create/select an SNS topic, enter your address and confirm the subscription email.
+6. Name the alarm `fraud-review-unhealthy-targets`, choose **Next**, review and **Create alarm**.
+7. Repeat for the second row. If the 5XX metric is not listed yet, it may not have emitted data. Use the PowerShell fallback below to create it with the exact dimensions; do not select a different metric solely because it is visible.
 
 | Alarm name | Metric | Statistic | Period | Condition |
 | --- | --- | --- | --- | --- |
@@ -452,6 +692,18 @@ Open **CloudWatch → Alarms → Create alarm → Select metric → ApplicationE
 | `fraud-review-target-5xx` | `HTTPCode_Target_5XX_Count` | Sum | 1 minute | At least 5, for 2 of 2 periods |
 
 Treat missing data as **not breaching**. These alarms appear in CloudWatch without notifications. To receive messages, configure an allowed SNS topic, subscribe your email and confirm the subscription.
+
+If the 5XX metric is absent from the selector, copy both full ARNs from your worksheet and run:
+
+```powershell
+$AlbArn = "REPLACE_WITH_LOAD_BALANCER_ARN"
+$TargetGroupArn = "REPLACE_WITH_TARGET_GROUP_ARN"
+$LoadBalancerDimension = ($AlbArn -split ':loadbalancer/', 2)[1]
+$TargetGroupDimension = ($TargetGroupArn -split ':', 6)[5]
+aws cloudwatch put-metric-alarm --alarm-name fraud-review-target-5xx --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count --statistic Sum --period 60 --evaluation-periods 2 --datapoints-to-alarm 2 --threshold 5 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching --dimensions "Name=LoadBalancer,Value=$LoadBalancerDimension" "Name=TargetGroup,Value=$TargetGroupDimension"
+```
+
+Refresh **All alarms** and open the new alarm. This fallback creates a console-only alarm; use **Actions → Edit** if you want to add its notification topic.
 
 In **Logs Insights**, choose `/ecs/fraud-review`, set a recent time range and run the query from the supplied runbook:
 
@@ -530,18 +782,41 @@ A stopped task can deregister before the unhealthy-target alarm's two-minute eva
 
 ## 14. Optional HTTPS and Cognito sign-in
 
-Complete the baseline deployment first. Use this section if the lab permits ACM and Cognito and you can supply a certificate.
+Complete the baseline deployment first. This optional extension needs a certificate, DNS control for a trusted custom hostname, and access to ACM and Cognito under your account plan. Domain registration and DNS hosting can add costs. If a service requests an upgrade, make that account-plan decision separately.
 
-1. For a domain you control, request a public certificate in **ACM**, in the ALB's Region, and complete DNS validation. Create a DNS record pointing that hostname to the ALB. You cannot validate ownership of the AWS-owned ALB hostname. For the runbook's no-domain lab variant, import a separately prepared self-signed certificate and matching private key into ACM; browsers will not trust it automatically.
-2. In **Cognito**, create a user pool named `fraud-review-analysts` and disable public self-registration.
-3. Create a user-pool domain and a confidential app client with a client secret, authorization-code grant, Cognito identity provider and the `openid` and `email` scopes.
-4. Set the allowed callback URL to `https://YOUR_APP_HOSTNAME/oauth2/idpresponse`. Use the actual hostname users will visit, in lowercase.
-5. Create analyst users administratively and distribute their temporary passwords privately.
-6. Add TCP 443 inbound rules to `fraud-alb-sg` for the team's `/32` addresses.
-7. Add an HTTPS 443 listener to the ALB using your certificate. Its ordered actions must first authenticate with the Cognito pool/client/domain, then forward to `fraud-review-tg`.
-8. Create a task-definition revision with `ALLOWED_HOSTS` set to the chosen app hostname and `ALLOWED_ORIGINS` set to `https://YOUR_APP_HOSTNAME`. Update the service to that revision and wait for healthy tasks.
-9. Change the HTTP 80 listener to redirect to HTTPS 443, preserving the request host, path and query. If using a custom domain, set the redirect hostname explicitly to that domain.
-10. Verify sign-in, review saving and reload behavior in a browser.
+### 14.1 Add a trusted HTTPS hostname
+
+1. Choose a subdomain of a domain you own, such as `fraud.your-domain.example`. Replace this example everywhere with your real hostname.
+2. Open **Certificate Manager (ACM)** in `us-east-1` and choose **Request → Request a public certificate → Next**.
+3. Enter your hostname, choose **DNS validation**, keep RSA 2048, and request the certificate. If an export option is shown, choose a non-exportable certificate for this ALB setup.
+4. Open the pending certificate and copy the validation CNAME name/value to your DNS provider. If the domain is already in Route 53 in this account, use **Create records in Route 53**.
+5. Wait until ACM shows **Issued**. You cannot validate ownership of the AWS-owned `elb.amazonaws.com` hostname.
+6. Create a DNS record for your application subdomain pointing to the ALB: a CNAME at your existing DNS provider, or a Route 53 alias A record to the ALB. Keep the separate ACM validation record for renewal.
+
+See [AWS public certificate request steps](https://docs.aws.amazon.com/acm/latest/userguide/acm-public-certificates.html) for certificate issuance and validation details.
+
+Without a domain, the supplied runbook's alternative is an imported self-signed certificate matching the ALB DNS name. That requires separately preparing a PEM certificate and private key and importing them under **ACM → Import certificate**. Browsers will not trust it automatically. The steps below assume the issued certificate and your own hostname.
+
+### 14.2 Create the analyst user pool
+
+1. Open **Cognito → User pools** and choose **Create user pool** or **Create application**, whichever your console offers.
+2. Use name `fraud-review-analysts`, a traditional/confidential web application, and a sign-in identifier such as **Username**. Disable self-registration so only you create analyst accounts.
+3. Create the user pool and open its details. Under **Branding → Domain** or **App integration → Domain**, create an available Cognito domain prefix, such as `fraud-review-YOUR_UNIQUE_SUFFIX`.
+4. Under **App clients**, create or select a client named `fraud-review-alb`. It must have a **client secret**; if the generated client has none, create a new confidential client.
+5. In that client's **Login pages / Managed login / Hosted UI** settings, select **Cognito user pool** as identity provider, **Authorization code grant**, and scopes **openid** and **email**. Set allowed callback URL to `https://YOUR_APP_HOSTNAME/oauth2/idpresponse`, using the actual lowercase hostname.
+6. Save the login-page settings. Record the user-pool ARN, app-client ID and Cognito domain prefix. Keep the client secret private.
+7. Under **Users → Create user**, create each analyst, supply any required email attribute, and provide a temporary password privately. They will change it on first login.
+
+### 14.3 Connect HTTPS and sign-in to the ALB
+
+1. In **EC2 → Security Groups → fraud-alb-sg → Edit inbound rules**, add **HTTPS**, TCP **443**, for each team `/32` IP and save.
+2. Open **Load Balancers → fraud-review-alb → Listeners and rules → Add listener**.
+3. Choose **HTTPS**, port **443**, and select the issued ACM certificate. Use the currently recommended TLS security policy offered by AWS.
+4. Configure the default rule to **Authenticate → Amazon Cognito** using your pool, client and domain, with unauthenticated requests set to authenticate. The next action must **Forward → fraud-review-tg**. Save the listener. If the creation form only allows forwarding, immediately edit its default rule to add authentication before forwarding.
+5. In **ECS → Task definitions → fraud-review → Create new revision with JSON**, change `ALLOWED_HOSTS` to your application hostname and `ALLOWED_ORIGINS` to `https://YOUR_APP_HOSTNAME`. Preserve the other settings and create the revision.
+6. Open **Clusters → fraud-review → Services → workspace → Update service**. Select that revision and update. Wait for two healthy tasks and targets.
+7. Open the ALB's **HTTP:80** default listener rule, choose **Edit**, replace forwarding with **Redirect to URL**, protocol **HTTPS**, port **443**, status **HTTP_301**. Set the hostname to your application hostname and preserve the original path and query using the console's preserve options.
+8. Visit `https://YOUR_APP_HOSTNAME` in a private browser window. Confirm a Cognito sign-in page appears, complete the first password change, then save and reopen a review.
 
 ALB authentication requires an HTTPS listener and a compatible Cognito app client; the deployer also needs `cognito-idp:DescribeUserPoolClient`. [AWS ALB authentication setup](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html).
 
@@ -551,11 +826,11 @@ The original unauthenticated curl/load/probe commands no longer test application
 
 ### Pause between sessions
 
-1. If auto scaling was enabled, suspend its dynamic scale-in, dynamic scale-out and scheduled scaling, or remove the demo scaling policy and scheduled actions before pausing. Set the scaling minimum to zero. Lowering the minimum alone does not prevent auto scaling from starting tasks again.
-2. Update ECS service `workspace` to desired count **0** and wait for all tasks to stop.
-3. In RDS, select `fraud-review-db` and choose **Actions → Stop temporarily**.
+1. In your configured PowerShell window, suspend auto scaling with the command below. Lowering the minimum alone does not prevent auto scaling from starting tasks again.
+2. Open **ECS → Clusters → fraud-review → Services → workspace → Update service**. Set **Desired tasks = 0**, leave the task definition unchanged and choose **Update**. Check **Tasks** until no task is running.
+3. Open **RDS → Databases → fraud-review-db → Actions → Stop temporarily**. Acknowledge automatic restart after seven days and confirm. Wait for status **Stopped**.
 
-If the console does not expose scaling suspension, use this PowerShell command before reducing the service count:
+Run this before reducing the service count, only if section 12 registered service auto scaling:
 
 ```powershell
 aws application-autoscaling register-scalable-target --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/fraud-review/workspace --min-capacity 0 --max-capacity 4 --suspended-state "DynamicScalingInSuspended=true,DynamicScalingOutSuspended=true,ScheduledScalingSuspended=true"
@@ -563,15 +838,15 @@ aws application-autoscaling register-scalable-target --service-namespace ecs --s
 
 Run it only if the service was registered for auto scaling. Confirm success before continuing. [AWS scaling suspension and resumption](https://docs.aws.amazon.com/autoscaling/application/userguide/application-auto-scaling-suspend-resume-scaling.html).
 
-RDS automatically starts a stopped database after seven days. Storage and applicable backup charges continue while it is stopped. [AWS RDS stop/start behavior](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html). The ALB, its public IPv4 addresses and retained logs, images and secrets can also continue to incur charges. Do not treat ending a lab session as a complete teardown.
+RDS automatically starts a stopped database after seven days. Storage and applicable backup charges continue while it is stopped. [AWS RDS stop/start behavior](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html). The ALB, its public IPv4 addresses and retained logs, images and secrets can also continue consuming credits. Signing out of the console or closing PowerShell does not stop resources.
 
-The supplied runbook's USD 3–4/day estimate is not a verified quote. Check the lab budget and estimate your selected configuration using the [AWS Pricing Calculator](https://calculator.aws/), including Multi-AZ RDS, Fargate, ALB capacity, public IPv4 addresses, Container Insights, logs, ECR and Secrets Manager.
+An ALB cannot be paused. Keeping it for 730 hours with two public IPv4 addresses costs approximately USD 23.73 in base ALB/IP usage before LCUs and credit offsets, using section 0's rates. Delete it when finished to stop that usage. Recreating it changes its DNS name, so update the task's host/origin settings and any DNS or authentication configuration afterwards.
 
 ### Resume
 
-1. Start a new lab session and refresh the laptop credentials.
-2. Start the RDS instance and wait until it is available.
-3. Restore service desired count to two and wait for healthy tasks and targets.
+1. Sign into your personal account. In PowerShell, restore the environment variables from section 2.2 and run `aws login --profile fraud-personal` if authentication has expired.
+2. Open **RDS → Databases → fraud-review-db → Actions → Start** and wait for **Available**.
+3. Open **ECS → Clusters → fraud-review → Services → workspace → Update service**, set desired tasks to **2**, update and wait for two healthy tasks and targets.
 4. Restore scaling minimum two, maximum four and the policy, if removed. If you suspended scaling, re-enable it:
 
 ```powershell
@@ -586,15 +861,22 @@ Download and redact evidence first. Decide whether the database needs a final sn
 
 Delete only this project's resources, in dependency order:
 
-1. Remove scaling policies and deregister the ECS scalable target; set desired tasks to zero and delete the service.
-2. Wait for tasks to stop, deregister its task-definition revisions and delete the empty ECS cluster.
-3. Delete the ALB/listeners, wait for deletion, then delete the target group.
-4. Delete the database using your chosen snapshot option; disable deletion protection first if enabled. Wait for deletion, then delete its DB subnet group.
-5. Delete the two project secrets, ECR repository/images, log group and alarms. Prefer the normal secret recovery window unless immediate deletion is specifically needed.
-6. If created, remove the Cognito domain and pool, unused ACM certificate, project DNS record and dedicated SNS resources.
-7. Wait for service-managed network interfaces to disappear. Remove the database, task and ALB security groups in that order.
-8. Delete the four subnets and custom route tables, detach/delete the internet gateway, then delete the project VPC. The console VPC deletion workflow can remove eligible dependencies after you review its list.
-9. Review retained snapshots, backups, secrets pending deletion and any other remaining project resources that may still incur charges. Keep the shared lab IAM role.
+1. Complete the ECS portion of the pause steps above to reach zero tasks. Leave RDS available for the deletion-protection change in step 5. In the service's auto scaling settings remove its scaling policies. If auto scaling was registered, deregister the target using the command below.
+2. Open **ECS → Clusters → fraud-review → Services**, select `workspace`, choose **Delete service**, and confirm. Wait until it disappears.
+3. Open **ECS → Task definitions → fraud-review**, select the project's active revisions and choose **Actions → Deregister**. Return to **Clusters**, open `fraud-review` and choose **Delete cluster** once it has no services/tasks.
+4. Open **EC2 → Load Balancers**, select `fraud-review-alb`, choose **Actions → Delete load balancer** and confirm. Wait until it disappears. Then open **Target Groups**, select `fraud-review-tg`, and choose **Actions → Delete**.
+5. Open **RDS → Databases → fraud-review-db**. If it is stopped, choose **Actions → Start** and wait for **Available** before modifying it. Choose **Modify**, clear **Enable deletion protection**, continue, select **Apply immediately**, and apply. When modification is complete, choose **Actions → Delete**. Select a final snapshot if retaining the data, or explicitly acknowledge deletion without one. Review whether to retain automated backups. Confirm deletion and wait for the instance to disappear. Under **Subnet groups**, delete `fraud-review-db-subnets`.
+6. In **Secrets Manager**, open each `fraud-review/` secret, choose **Actions → Delete secret**, and schedule deletion using the recovery window. In **ECR → Private repositories**, select `fraud-review`, choose **Delete** and confirm image deletion. In **CloudWatch**, delete `/ecs/fraud-review` from **Log groups** and the two named alarms from **All alarms**.
+7. If created, remove the project's Cognito domain and user pool, unused ACM certificate, application DNS record and dedicated SNS topic. Keep any domain or hosted zone used by other projects.
+8. In **EC2 → Network Interfaces**, filter by your VPC and wait for ECS, ALB and RDS interfaces to be released. In **Security Groups**, delete `fraud-db-sg`, then `fraud-task-sg`, then `fraud-alb-sg`. In **VPC → Your VPCs**, select the exact project VPC ID and choose **Actions → Delete VPC**. Review its subnet, route-table and internet-gateway dependencies before confirming. If blocked by a remaining interface, identify its owning service and remove that project resource first.
+9. Delete `fraud-review-execution-role` in **IAM → Roles** after the project is removed. Keep AWS service-linked roles that other resources use. Remove the dedicated deployer's administrative access if no longer needed, retaining a way to administer your account.
+10. In **Billing → Bills** and **Credits**, review remaining usage after billing data updates. Check for retained RDS snapshots/backups and other project resources that still consume credits.
+
+For step 1, run this only when removing the project's configured auto scaling:
+
+```powershell
+aws application-autoscaling deregister-scalable-target --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/fraud-review/workspace
+```
 
 ## 16. Troubleshooting
 
@@ -602,7 +884,11 @@ Start with **ECS → Service → Events**, then the stopped task's reason, then 
 
 | Symptom | Check or fix |
 | --- | --- |
-| AWS CLI reports expired credentials | Restart the lab if needed and replace all three temporary profile values |
+| AWS CLI reports expired credentials | Run `aws login --profile fraud-personal`; check for older environment/file credentials overriding the profile |
+| Console asks to upgrade the account plan | The requested feature may be unavailable on Free plan; decide explicitly whether to upgrade or defer that feature |
+| `LabRole` cannot be found | This personal account uses `fraud-review-execution-role`, created in section 6.3 |
+| ECS reports `iam:PassRole` denied | Your deployer must be allowed to pass `fraud-review-execution-role` to ECS; this is a deployer permission, not an application permission |
+| Tasks cannot start because of a vCPU quota | Check the regional Fargate On-Demand quota in section 2.4, including capacity needed during deployments |
 | Container build cannot find `Dockerfile.workspace` | Obtain the deployment-readiness checkout; the inspected workspace lacks it |
 | `CannotPullContainerError` | Image URI/tag, execution role, public IP assignment and public subnet internet route |
 | Secret-related `ResourceInitializationError` | Correct secret ARN/Region, execution-role permissions and network access |
@@ -616,6 +902,6 @@ Start with **ECS → Service → Events**, then the stopped task's reason, then 
 | Task exits or is killed for memory | Inspect stopped reason and memory metrics; increase task memory if needed |
 | Model/evidence mismatch at startup | Deploy a compatible image and database or plan a migration; do not casually drop review tables |
 | No alarm during task replacement | Inspect deregistration timing and alarm evaluation periods before claiming an alarm failure |
-| Auto scaling denied | Record the lab constraint and use manual desired-count changes |
+| Auto scaling denied | Inspect deployer permissions, service-linked-role creation and account-plan restrictions; manual scaling does not prove auto scaling works |
 
 **Deployment completion check:** two healthy tasks across two AZs, two healthy ALB targets, a private encrypted Multi-AZ database, shared review persistence, working logs, recorded test results and a documented pause/teardown plan.
