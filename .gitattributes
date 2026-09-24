@@ -1,2 +1,10 @@
-# Auto detect text files and perform LF normalization
+# Default: normalise line endings in the repository.
 * text=auto
+
+# Anything whose bytes are fingerprinted with SHA-256 must survive checkout
+# unchanged on every platform. Converting these silently breaks verification
+# in a fresh clone or container while still passing locally.
+*.json -text
+*.ubj -text binary
+src/fraud_scoring.py -text
+src/fraud_scoring_native.py -text

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "workspace_container_helper_development",
+  "status": "PASS",
+  "run_time_utc": "2026-09-23T14:19:11.476081+00:00",
+  "python": "3.12.14",
+  "platform": "Linux",
+  "test_count": 10,
+  "docker_build_executed": false,
+  "container_verification_executed": false,
+  "verification_scope": "Offline verifier tests with protocol/command doubles; frozen bundle hash verification; Compose YAML parsing.",
+  "files_sha256": {
+    "Dockerfile.workspace": "2d01461b44827a82b48a76f47d81b9c511069e698e37d123d8c2e33c655b45d8",
+    "Dockerfile.workspace.dockerignore": "f8df62f49e12f5156d75f9bf1fc1355ede3201ee36ab36bff06c3590c974f3c4",
+    "compose.workspace.yaml": "5f3563a6fc83c86f0ee1128ed3576dd77e80147294dd671b3cd543d3e61b2236",
+    "requirements.workspace.txt": "4a194939dbe7945eeb3d2101961775f848a5c2090921aa475ed349fa97c9c09d",
+    "src/run_container_workspace.py": "948cc1efed2c584415799d440416732a6a33998d47e1386f20c90b247cd908b2",
+    "scripts/verify_workspace_container.py": "b43fea97caaad8f08336a4fc9d841cd2698b50a9e0fc0693632b9a52b7e58721",
+    "tests/test_workspace_container.py": "e32f61b2472442778b3d33198169cf7481420b3118707795291ead9ec8300022",
+    "DOCKER_WORKSPACE.md": "9ca25f0f3fc70d61b079036bab417328ebc5a87164b9f819fb7feed1a9a7f2bf",
+    "evidence/test-workspace-container.md": "e9365d31cc2ec0cb1885de7ca396335eb28e1881f091e51de225797b9921155d",
+    "evidence/workspace-container-helper-tests.txt": "dc5261a8161eacc3f7b3a5a1e4927b06c6fd2fa3b22106b22b56ec0044596757"
+  },
+  "limitations": [
+    "Docker unavailable in this environment. User must build and run verify_workspace_container.py on Docker Desktop.",
+    "No real model inference was performed in these helper tests.",
+    "No existing application modules, UI files or frozen model bytes were changed."
+  ]
+}

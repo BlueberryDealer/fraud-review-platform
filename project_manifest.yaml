@@ -1,0 +1,54 @@
+project:
+  group_id: "P2 Group 3"
+  title: "Fraud review platform"
+  problem_statement: "High-precision fraud alerting and transparent investigation platform for payment transactions"
+  cloud_provider: "AWS"
+  repository_commit: "main"
+team:
+  members:
+    - name: "Mowli"
+      student_id: "2501922"
+      role: "Fraud model, scoring, investigation agent, evaluation"
+    - name: "Derrick"
+      student_id: "2501159"
+      role: "Ingestion, database, case APIs, notes and status updates, manifest and reproducibility"
+    - name: "Daryl"
+      student_id: "2503047"
+      role: "Analyst dashboard, monitoring, report assembly"
+    - name: "Russell"
+      student_id: "2500721"
+      role: "Cloud deployment, security, scaling and resilience"
+architecture:
+  diagram: "evidence/architecture.png"
+  service_model: "PaaS: containers on Amazon ECS Fargate, consuming SaaS: hosted LLM API"
+  deployment_model: "Public cloud (AWS), single region, multi-AZ"
+  components:
+    - "FastAPI Ingestion & Review Service (src/api.py)"
+    - "SQLite Analyst Review Database (data/processed/analyst_reviews.sqlite)"
+    - "Read-only SQLite Investigation Evidence Store (data/processed/investigation-context-v1)"
+    - "XGBoost Native Scoring Engine (src/models/scoring-model-v3)"
+evidence:
+  functional_test: "evidence/test-functional.md"
+  security_test: "evidence/test-security.md"
+  data_ai_test: "evidence/test-data-ai.md"
+  scale_resilience_test: "evidence/test-resilience.md"
+  monitoring: "evidence/monitoring.md"
+data_ai:
+  dataset: "data/README.md"
+  method: "Gradient-boosted trees with native categorical handling over 430 audited source features, with an LLM investigation agent over case-scoped evidence tools"
+  evaluation: "Chronological split; average precision and precision at a fixed 1% review budget against a constant-prior baseline"
+  reproducible_command: "python analytics/export_native_scoring.py"
+security:
+  threat_control_map: "evidence/threat-control-map.md"
+  secrets_handling: "API key held in AWS Secrets Manager and injected into the ECS task; never in source, image or repository"
+run:
+  prerequisites:
+    - "Python 3.13 virtual environment with requirements installed from src/requirements.txt"
+    - "Raw IEEE-CIS competition datasets (train_transaction.csv, train_identity.csv) placed in data/raw/"
+  commands:
+    - "bash run_pipeline.sh (or .\\run_pipeline.ps1 on Windows)"
+    - "python -m unittest discover -s tests -p test_case_api.py -v"
+    - "uvicorn src.api:app --host 0.0.0.0 --port 8000"
+declarations:
+  ai_use: "AI_USE_DECLARATION.md"
+  contributions: "TEAM_CONTRIBUTIONS.md"

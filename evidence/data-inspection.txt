@@ -1,7 +1,13 @@
-IEEE-CIS: INITIAL DATASET INSPECTION
-Run time (UTC): 2026-09-10T08:36:20+00:00
-Command: ./.venv/bin/python analytics/inspect_data.py
-Python: 3.13.7 | pandas: 3.0.5
+IEEE-CIS: DATASET INSPECTION AND VALIDATION
+Run time (UTC): 2026-09-13T07:08:30+00:00
+Reproduce from the repository root: .\.venv\Scripts\python.exe analytics/inspect_data.py
+Python: 3.13.12 | pandas: 3.0.5
+Scope: four selected transaction columns and the identity join key.
+This does not validate every feature or measure fraud-model performance.
+Transactions without identity records are allowed.
+Every supplied identity record must reference a supplied transaction.
+
+Validation status: PASS
 
 FILE SIZES
 train_transaction.csv: 683,351,067 bytes (683.35 MB)
@@ -13,15 +19,23 @@ Transaction rows: 590,540
 Columns in transaction file: 394
 Identity rows: 144,233
 Columns in identity file: 41
+Missing or blank transaction IDs: 0
+Missing or blank identity IDs: 0
 Repeated transaction IDs after first occurrence: 0
 Repeated identity IDs after first occurrence: 0
 Transactions with an identity match: 144,233
+Identity match coverage: 24.42%
+Identity rows without a transaction: 0
 
 FRAUD LABELS
 Labelled non-fraudulent: 569,877
 Labelled fraudulent: 20,663
 Missing or invalid labels: 0
 Fraud rate among valid labels: 3.50%
+
+INVALID NUMERIC VALUES
+TransactionAmt: 0
+TransactionDT: 0
 
 MISSING VALUES IN THE FOUR SELECTED TRANSACTION COLUMNS
 TransactionID     0

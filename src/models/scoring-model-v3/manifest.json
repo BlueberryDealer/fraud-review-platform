@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "native_categorical_scoring_bundle",
+  "status": "PASS",
+  "created_time_utc": "2026-09-16T10:17:55+00:00",
+  "files": {
+    "model.ubj": {
+      "size_bytes": 4118778,
+      "sha256": "6a6a664b12cd0cb0eb4981016824b51b18ec39f28f3b22a83c48ea86b93d4193"
+    },
+    "preprocessing.json": {
+      "size_bytes": 446026,
+      "sha256": "ecb77200c8046bd0671e9fd003f81e6bac11d53ec3d0dd4d110b0c9185430f55"
+    },
+    "synthetic-request.json": {
+      "size_bytes": 7779,
+      "sha256": "569910362a64aefe65f9ce7aaec858d6479e2aad413392aba0a895a3faa39675"
+    }
+  },
+  "runtime_files": {
+    "fraud_scoring_native.py": "51dfa21c64fcc2111f3c8e0279fe099b28ac4e0ae8f3a8ddb220b34757ffacc9",
+    "fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104"
+  },
+  "runtime_sha256": "1d462dddf8189d9303a4775946b9df573d3abf90726deab642f69a7b1ed20495",
+  "runtime_environment": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "xgboost": "3.0.5"
+  },
+  "model_version": "028dc629eae440430584e029fcb592858a007e696da5e2dda0fc9a14ace59f3b",
+  "boosting_rounds": 600,
+  "fit_partition": "train",
+  "feature_set": "audited_expansion_v1",
+  "score_kind": "uncalibrated_model_probability",
+  "alert_decision_included": false,
+  "selection": {
+    "candidate": "native_pooled",
+    "categorical_report_sha256": "22208db7d1cc83c825a457ff672adc863138c99983abfe8bfa7f28bb3dfa9f4d",
+    "research_model_sha256": "6a6a664b12cd0cb0eb4981016824b51b18ec39f28f3b22a83c48ea86b93d4193"
+  },
+  "verification": {
+    "status": "PASS",
+    "rows_checked": 88581,
+    "raw_input_encoding_equal": true,
+    "saved_and_reloaded_scores_exactly_equal": true,
+    "saved_search_predictions_exactly_equal": true,
+    "maximum_absolute_score_difference": 0.0
+  },
+  "standalone_synthetic_scoring": "PASS"
+}
