@@ -1,5 +1,5 @@
 project:
-  group_id: "Gxxx"
+  group_id: "P2 Group 3"
   title: "Fraud review platform"
   problem_statement: "High-precision fraud alerting and transparent investigation platform for payment transactions"
   cloud_provider: "AWS"
@@ -7,16 +7,16 @@ project:
 team:
   members:
     - name: "Mowli"
-      student_id: ""
+      student_id: "2501922"
       role: "Fraud model, scoring, investigation agent, evaluation"
     - name: "Derrick"
-      student_id: "YOUR_STUDENT_ID"
+      student_id: "2501159"
       role: "Ingestion, database, case APIs, notes and status updates, manifest and reproducibility"
     - name: "Daryl"
-      student_id: ""
+      student_id: "2503047"
       role: "Analyst dashboard, monitoring, report assembly"
     - name: "Russell"
-      student_id: ""
+      student_id: "2500721"
       role: "Cloud deployment, security, scaling and resilience"
 architecture:
   diagram: "evidence/architecture.png"
