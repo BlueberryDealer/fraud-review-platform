@@ -1,4 +1,4 @@
-﻿# test-data-ai
+# test-data-ai
 
 **Date (UTC):**
 

@@ -1,0 +1,20 @@
+# Command: python -m unittest discover -s tests -p test_train_logistic.py -v
+# Run (UTC): 2026-09-24T12:45:13+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_end_to_end_cli_learns_signal_and_failed_rerun_replaces_pass (test_train_logistic.LogisticIntegrationTests.test_end_to_end_cli_learns_signal_and_failed_rerun_replaces_pass) ... ok
+test_report_cannot_overwrite_inputs (test_train_logistic.LogisticIntegrationTests.test_report_cannot_overwrite_inputs) ... ok
+test_test_only_changes_leave_all_development_data_unchanged (test_train_logistic.LogisticIntegrationTests.test_test_only_changes_leave_all_development_data_unchanged) ... ok
+test_validation_and_test_changes_cannot_affect_training (test_train_logistic.LogisticIntegrationTests.test_validation_and_test_changes_cannot_affect_training) ... ok
+test_bad_amount_rejected_and_missing_category_cannot_collide (test_train_logistic.LogisticUnitTests.test_bad_amount_rejected_and_missing_category_cannot_collide) ... ok
+test_budget_ties_are_repeatable_after_row_reordering (test_train_logistic.LogisticUnitTests.test_budget_ties_are_repeatable_after_row_reordering) ... ok
+test_metrics_against_hand_calculated_ranking (test_train_logistic.LogisticUnitTests.test_metrics_against_hand_calculated_ranking) ... ok
+test_nonconvergence_is_rejected (test_train_logistic.LogisticUnitTests.test_nonconvergence_is_rejected) ... ok
+test_preprocessing_statistics_and_categories_are_training_only (test_train_logistic.LogisticUnitTests.test_preprocessing_statistics_and_categories_are_training_only) ... ok
+test_target_id_time_and_extra_columns_cannot_become_features (test_train_logistic.LogisticUnitTests.test_target_id_time_and_extra_columns_cannot_become_features) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 9.806s
+
+OK

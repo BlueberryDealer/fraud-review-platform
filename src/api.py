@@ -1,5 +1,7 @@
 """Case APIs for the Fraud Review Platform Analyst Dashboard."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from pathlib import Path
@@ -8,9 +10,21 @@ import pandas as pd
 from database import init_db, update_case_review, get_case_review
 from investigation_tools import EvidenceStore
 
-app = FastAPI(title="Fraud Review Platform API")
+# The integrated local workspace has its own app factory. It uses this backend's
+# database layer and the approved UI contract. The legacy development routes below
+# remain available to existing callers/tests but are not mounted in that workspace,
+# so their unversioned writes cannot bypass its review history.
+def create_workspace_app(**settings):
+    from analyst_workspace import create_workspace_app as factory
+    return factory(**settings)
 
-# Paths defined in your project artifacts
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    yield
+
+app = FastAPI(title="Fraud Review Platform API", lifespan=lifespan)
+
 STORE_PATH = Path("data/processed/investigation-context-v1")
 QUEUE_CSV_PATH = Path("data/processed/validation-review-v3/review_queue.csv")
 
@@ -18,10 +32,6 @@ class ReviewPayload(BaseModel):
     status: str
     reviewer_id: str
     notes: str
-
-@app.on_event("startup")
-def startup_event():
-    init_db()
 
 @app.get("/api/queue")
 def get_review_queue():
@@ -47,7 +57,7 @@ def get_case_details(transaction_id: str):
         raise HTTPException(status_code=500, detail="Evidence store not found.")
         
     try:
-        # Use Mowli's EvidenceStore to get the read-only facts & history
+        # Read-only case evidence and card1 history from the investigation store.
         with EvidenceStore(STORE_PATH) as store:
             case_evidence = store.case(transaction_id).evidence()
     except ValueError as e:

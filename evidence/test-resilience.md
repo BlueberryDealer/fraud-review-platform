@@ -1,4 +1,4 @@
-﻿# test-resilience
+# test-resilience
 
 **Date (UTC):**
 

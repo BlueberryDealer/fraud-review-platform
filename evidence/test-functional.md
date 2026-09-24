@@ -1,4 +1,4 @@
-﻿# Functional test verification: Ingestion, Database, and Case Review APIs
+# Functional test verification: Ingestion, Database, and Case Review APIs
 
 **Date (UTC):** 2026-09-15
 

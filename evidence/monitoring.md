@@ -1,4 +1,4 @@
-﻿# monitoring
+# monitoring
 
 **Date (UTC):**
 

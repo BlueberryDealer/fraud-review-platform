@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 import pandas as pd
@@ -29,17 +30,17 @@ class DatabaseAndApiTests(unittest.TestCase):
 
         # 1. Setup isolated database path
         self.db_path = self.test_dir / "analyst_reviews.sqlite"
-        database.DB_PATH = self.db_path
+        self.enterContext(patch.object(database, "DB_PATH", self.db_path))
 
         # 2. Setup synthetic evidence store using project fixture
         self.store_path = make_store(self.test_dir / "investigation-context-v1")
-        api.STORE_PATH = self.store_path
+        self.enterContext(patch.object(api, "STORE_PATH", self.store_path))
 
         # 3. Setup synthetic review queue CSV
         self.queue_dir = self.test_dir / "validation-review-v3"
         self.queue_dir.mkdir(parents=True)
         self.queue_csv = self.queue_dir / "review_queue.csv"
-        api.QUEUE_CSV_PATH = self.queue_csv
+        self.enterContext(patch.object(api, "QUEUE_CSV_PATH", self.queue_csv))
 
         # Seed review queue matching transaction IDs present in make_store fixture
         with self.queue_csv.open("w", newline="", encoding="utf-8") as stream:
@@ -48,8 +49,38 @@ class DatabaseAndApiTests(unittest.TestCase):
             writer.writerow(["003", "1", "0.9542", "synthetic-v3"])
             writer.writerow(["004", "2", "0.8911", "synthetic-v3"])
 
-        # Initialize API client
-        self.client = TestClient(api.app)
+        # Enter the lifespan so startup creates the isolated database schema.
+        # unittest cleanups close the client before restoring paths/removing files.
+        self.client = self.enterContext(TestClient(api.app))
+
+    def test_startup_initializes_isolated_review_database(self):
+        # No explicit init_db: the real application startup must have run.
+        self.assertTrue(self.db_path.is_file())
+        self.assertIsNone(database.get_case_review("004"))
+
+    def test_database_operations_close_connections_on_success_and_error(self):
+        opened = []
+        original_connect = database.get_db_connection
+
+        def capture_connection():
+            conn = original_connect()
+            opened.append(conn)
+            # Ensure cleanup even if this regression test discovers a leak.
+            self.addCleanup(conn.close)
+            return conn
+
+        with patch.object(database, "get_db_connection", side_effect=capture_connection):
+            database.init_db()
+            database.update_case_review("004", "escalated", "test-analyst", "Original note")
+            self.assertEqual(database.get_case_review("004")["status"], "escalated")
+            with self.assertRaises(sqlite3.IntegrityError):
+                database.update_case_review("004", None, "test-analyst", "Must fail")
+            self.assertEqual(database.get_case_review("004")["notes"], "Original note")
+
+        self.assertEqual(len(opened), 5)
+        for conn in opened:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                conn.execute("SELECT 1")
 
     def test_database_init_and_review_upsert(self):
         database.init_db()

@@ -1,0 +1,20 @@
+# Command: python -m unittest discover -s tests -p test_inspect_data.py -v
+# Run (UTC): 2026-09-24T12:44:45+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_bad_numeric_inputs_fail (test_inspect_data.InspectDataTests.test_bad_numeric_inputs_fail) ... ok
+test_duplicate_ids_fail_in_either_file (test_inspect_data.InspectDataTests.test_duplicate_ids_fail_in_either_file) ... ok
+test_empty_transactions_fail (test_inspect_data.InspectDataTests.test_empty_transactions_fail) ... ok
+test_invalid_or_missing_fraud_labels_fail (test_inspect_data.InspectDataTests.test_invalid_or_missing_fraud_labels_fail) ... ok
+test_missing_file_replaces_old_pass_report_with_fail (test_inspect_data.InspectDataTests.test_missing_file_replaces_old_pass_report_with_fail) ... ok
+test_missing_ids_fail_in_either_file (test_inspect_data.InspectDataTests.test_missing_ids_fail_in_either_file) ... ok
+test_missing_required_column_fails (test_inspect_data.InspectDataTests.test_missing_required_column_fails) ... ok
+test_orphan_identity_reference_fails (test_inspect_data.InspectDataTests.test_orphan_identity_reference_fails) ... ok
+test_report_cannot_overwrite_input (test_inspect_data.InspectDataTests.test_report_cannot_overwrite_input) ... ok
+test_valid_data_allows_missing_identity_matches (test_inspect_data.InspectDataTests.test_valid_data_allows_missing_identity_matches) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.879s
+
+OK

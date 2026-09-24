@@ -138,10 +138,10 @@ The resulting validation metrics must also match the selected expanded reference
 
 | Output | Purpose |
 | --- | --- |
-| `data/processed/scoring-model-v1/model.ubj` | Saved XGBoost model |
-| `data/processed/scoring-model-v1/preprocessing.json` | Fitted transformations, categorical mappings and required source-field schema |
-| `data/processed/scoring-model-v1/manifest.json` | Model version, file fingerprints, runtime environment and verification |
-| `data/processed/scoring-model-v1/synthetic-request.json` | Generated input for standalone smoke scoring |
+| `src/models/scoring-model-v1/model.ubj` | Saved XGBoost model |
+| `src/models/scoring-model-v1/preprocessing.json` | Fitted transformations, categorical mappings and required source-field schema |
+| `src/models/scoring-model-v1/manifest.json` | Model version, file fingerprints, runtime environment and verification |
+| `src/models/scoring-model-v1/synthetic-request.json` | Generated input for standalone smoke scoring |
 | `evidence/scoring-export.json` | Export provenance, reference comparison and execution results |
 
 Existing bundle directories are not overwritten. An intentional repeat export requires a new destination using `--bundle`.
@@ -170,7 +170,7 @@ The full-dataset export completed with **PASS** and exit code **0**.
 | Fresh-process synthetic scoring | PASS |
 | Test performance | Not evaluated |
 
-Detailed verification is recorded in `tests/test-scoring-export.md` and `evidence/scoring-export.json`.
+Detailed verification is recorded in `evidence/test-scoring-export.md` and `evidence/scoring-export.json`.
 
 ## Run the included scoring bundle
 

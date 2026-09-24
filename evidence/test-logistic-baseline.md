@@ -151,7 +151,7 @@ At the fixed 0.5 threshold, for contrast:
 
 The logistic model clears the constant-prior floor by a wide margin. Validation average
 precision of 0.192 is approximately 5.6 times the floor of 0.0343 established in
-`evidence/dummy-baseline.md`, and ROC-AUC of 0.766 confirms genuine ranking ability
+`evidence/dummy-baseline.json`, and ROC-AUC of 0.766 confirms genuine ranking ability
 where the baseline is 0.5 by construction.
 
 The alert-budget comparison is the operationally meaningful result. Holding the review

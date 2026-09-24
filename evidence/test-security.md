@@ -1,4 +1,4 @@
-﻿# test-security
+# test-security
 
 **Date (UTC):**
 

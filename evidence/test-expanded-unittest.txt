@@ -1,0 +1,23 @@
+# Command: python -m unittest discover -s tests -p test_train_expanded.py -v
+# Run (UTC): 2026-09-24T12:45:53+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_audit_roles_exclusions_and_review_flags_are_checked (test_train_expanded.ExpandedIntegrationTests.test_audit_roles_exclusions_and_review_flags_are_checked) ... ok
+test_end_to_end_matched_comparison_and_failed_rerun_replaces_pass (test_train_expanded.ExpandedIntegrationTests.test_end_to_end_matched_comparison_and_failed_rerun_replaces_pass) ... ok
+test_heldout_values_and_labels_cannot_change_training_arrays_or_vocabulary (test_train_expanded.ExpandedIntegrationTests.test_heldout_values_and_labels_cannot_change_training_arrays_or_vocabulary) ... ok
+test_identity_left_join_preserves_unmatched_and_exact_ids (test_train_expanded.ExpandedIntegrationTests.test_identity_left_join_preserves_unmatched_and_exact_ids) ... ok
+test_output_cannot_overwrite_inputs_or_prior_evidence (test_train_expanded.ExpandedIntegrationTests.test_output_cannot_overwrite_inputs_or_prior_evidence) ... ok
+test_reference_policy_and_provenance_mismatches_are_rejected (test_train_expanded.ExpandedIntegrationTests.test_reference_policy_and_provenance_mismatches_are_rejected) ... ok
+test_second_model_failure_preserves_completed_logistic_and_marks_overall_fail (test_train_expanded.ExpandedIntegrationTests.test_second_model_failure_preserves_completed_logistic_and_marks_overall_fail) ... ok
+test_source_row_order_does_not_change_canonical_features (test_train_expanded.ExpandedIntegrationTests.test_source_row_order_does_not_change_canonical_features) ... ok
+test_encoded_batch_zeros_remain_observed_for_xgboost (test_train_expanded.PreprocessingTests.test_encoded_batch_zeros_remain_observed_for_xgboost) ... ok
+test_logistic_nonconvergence_is_a_failure (test_train_expanded.PreprocessingTests.test_logistic_nonconvergence_is_a_failure) ... ok
+test_numeric_transform_preserves_sign_and_rejects_invalid_tokens (test_train_expanded.PreprocessingTests.test_numeric_transform_preserves_sign_and_rejects_invalid_tokens) ... ok
+test_training_medians_scaling_and_indicators_against_hand_calculation (test_train_expanded.PreprocessingTests.test_training_medians_scaling_and_indicators_against_hand_calculation) ... ok
+test_validation_cannot_change_preprocessing_and_unknowns_use_training_groups (test_train_expanded.PreprocessingTests.test_validation_cannot_change_preprocessing_and_unknowns_use_training_groups) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 11.985s
+
+OK

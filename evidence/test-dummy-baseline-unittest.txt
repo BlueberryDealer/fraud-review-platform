@@ -1,0 +1,20 @@
+# Command: python -m unittest discover -s tests -p test_dummy_baseline.py -v
+# Run (UTC): 2026-09-24T12:44:58+00:00
+# Python 3.13.12 on Windows 11
+# Exit code: 0
+
+test_changed_files_are_rejected_and_old_pass_is_replaced (test_dummy_baseline.BaselineIntegrationTests.test_changed_files_are_rejected_and_old_pass_is_replaced) ... ok
+test_changed_test_labels_do_not_change_model_or_validation_results (test_dummy_baseline.BaselineIntegrationTests.test_changed_test_labels_do_not_change_model_or_validation_results) ... ok
+test_duplicate_and_unknown_assignment_ids_fail_even_with_matching_hash (test_dummy_baseline.BaselineIntegrationTests.test_duplicate_and_unknown_assignment_ids_fail_even_with_matching_hash) ... ok
+test_fail_report_and_missing_inputs_are_rejected (test_dummy_baseline.BaselineIntegrationTests.test_fail_report_and_missing_inputs_are_rejected) ... ok
+test_real_split_cli_connects_to_baseline_and_records_provenance (test_dummy_baseline.BaselineIntegrationTests.test_real_split_cli_connects_to_baseline_and_records_provenance) ... ok
+test_report_cannot_overwrite_any_input (test_dummy_baseline.BaselineIntegrationTests.test_report_cannot_overwrite_any_input) ... ok
+test_validation_labels_change_metrics_but_not_fitted_probability (test_dummy_baseline.BaselineIntegrationTests.test_validation_labels_change_metrics_but_not_fitted_probability) ... ok
+test_empty_invalid_and_single_class_labels_are_rejected (test_dummy_baseline.ConstantMetricTests.test_empty_invalid_and_single_class_labels_are_rejected) ... ok
+test_hand_calculated_metrics_and_undefined_precision (test_dummy_baseline.ConstantMetricTests.test_hand_calculated_metrics_and_undefined_precision) ... ok
+test_threshold_equality_and_all_alerts (test_dummy_baseline.ConstantMetricTests.test_threshold_equality_and_all_alerts) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 12.536s
+
+OK
