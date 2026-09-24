@@ -11,7 +11,7 @@ permissions:
 jobs:
   unit-tests:
     name: Unit tests (SQLite and PostgreSQL)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
       postgres:
@@ -24,8 +24,8 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://postgres:ci-only-not-a-secret@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -42,10 +42,10 @@ jobs:
 
   container:
     name: Container build and model verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build image (fails if the scoring bundle does not verify)
         run: docker build --platform linux/amd64 -f Dockerfile.workspace -t fraud-review:ci .
       - name: Start container and check liveness
