@@ -1,7 +1,7 @@
 project:
   group_id: "P2 Group 3"
   title: "Fraud review platform"
-  problem_statement: "High-precision fraud alerting and transparent investigation platform for payment transactions"
+  problem_statement: "Card-not-present fraud is rare, about 3.5% of transactions in this data, so a fraud team cannot review everything and raw model accuracy says little. Analysts need a short ranked queue of the transactions most likely to be fraud, the evidence behind each case, and a place to record decisions. This service scores transactions with a gradient-boosted model trained on real anonymised payment data, fills a fixed review budget with the highest-risk cases, shows verifiable evidence for each, and keeps an auditable history of every analyst decision. The model advises; a person decides."
   cloud_provider: "AWS"
   repository_commit: "main"
 team:
@@ -20,35 +20,49 @@ team:
       role: "Cloud deployment, security, scaling and resilience"
 architecture:
   diagram: "evidence/architecture.png"
-  service_model: "PaaS: containers on Amazon ECS Fargate, consuming SaaS: hosted LLM API"
-  deployment_model: "Public cloud (AWS), single region, multi-AZ"
+  service_model: "PaaS: containers on Amazon ECS Fargate with managed Amazon RDS; the offline investigation agent consumes a SaaS LLM API"
+  deployment_model: "Public cloud (AWS), single region (us-east-1), multi-AZ"
   components:
-    - "FastAPI Ingestion & Review Service (src/api.py)"
-    - "SQLite Analyst Review Database (data/processed/analyst_reviews.sqlite)"
-    - "Read-only SQLite Investigation Evidence Store (data/processed/investigation-context-v1)"
-    - "XGBoost Native Scoring Engine (src/models/scoring-model-v3)"
+    - "Application Load Balancer fraud-review-alb, health checks on /livez"
+    - "Analyst workspace on ECS Fargate, two tasks in two availability zones (src/analyst_workspace.py, src/run_container_workspace.py, Dockerfile.workspace)"
+    - "Scoring model bundle, XGBoost with native categorical features (src/models/scoring-model-v3)"
+    - "Review database, Amazon RDS PostgreSQL Multi-AZ (src/database.py, src/workspace_store.py)"
+    - "AWS Secrets Manager: fraud-review/database-url, fraud-review/write-token"
+    - "Amazon ECR repository fraud-review, images tagged with the git commit"
+    - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights and alarms"
+    - "Application Auto Scaling, 2 to 4 tasks on requests per target"
+    - "Offline analytics pipeline (analytics/)"
+    - "Offline investigation agent (src/anthropic_agent.py)"
 evidence:
   functional_test: "evidence/test-functional.md"
   security_test: "evidence/test-security.md"
   data_ai_test: "evidence/test-data-ai.md"
   scale_resilience_test: "evidence/test-resilience.md"
   monitoring: "evidence/monitoring.md"
+  test_catalogue: "evidence/README.md"
+  held_out_evaluation: "evidence/test-evaluation.json"
+  continuous_integration: ".github/workflows/tests.yml"
 data_ai:
   dataset: "data/README.md"
-  method: "Gradient-boosted trees with native categorical handling over 430 audited source features, with an LLM investigation agent over case-scoped evidence tools"
-  evaluation: "Chronological split; average precision and precision at a fixed 1% review budget against a constant-prior baseline"
-  reproducible_command: "python analytics/export_native_scoring.py"
+  method: "XGBoost with native categorical handling over 430 audited source fields (755 model inputs), chosen from 13 configurations compared on a chronological validation partition; an offline LLM investigation agent summarises case-scoped evidence with exact citations"
+  evaluation: "Held-out test partition of 88,581 transactions, evaluated once after selection: average precision 0.533 (95% bootstrap interval 0.516 to 0.551) against a constant-prior baseline of 0.035; 777 labelled fraud among 886 alerts at the 1% review budget (precision 87.7%). See evidence/test-data-ai.md"
+  reproducible_command: "python -m unittest discover -s tests -p \"test_*.py\""
 security:
   threat_control_map: "evidence/threat-control-map.md"
-  secrets_handling: "API key held in AWS Secrets Manager and injected into the ECS task; never in source, image or repository"
+  secrets_handling: "The database URL and shared write token are stored in AWS Secrets Manager and injected into ECS tasks by ARN at start; values never appear in source, the image, the repository or the task definition. Locally the agent reads ANTHROPIC_API_KEY from the environment; src/.env.example holds placeholders only."
 run:
   prerequisites:
-    - "Python 3.13 virtual environment with requirements installed from src/requirements.txt"
-    - "Raw IEEE-CIS competition datasets (train_transaction.csv, train_identity.csv) placed in data/raw/"
+    - "Python 3.13 with requirements.workspace.txt and analytics/requirements.txt installed"
+    - "Docker, to run the containerised service"
+    - "The IEEE-CIS files in data/raw/, only for retraining or re-scoring the real data (see data/README.md)"
   commands:
-    - "bash run_pipeline.sh (or .\\run_pipeline.ps1 on Windows)"
-    - "python -m unittest discover -s tests -p test_case_api.py -v"
-    - "uvicorn src.api:app --host 0.0.0.0 --port 8000"
+    - "python -m unittest discover -s tests -p \"test_*.py\""
+    - "docker compose -f compose.workspace.yaml up --build"
+    - "python src/run_analyst_workspace.py --scoring fixture"
+deployment:
+  runbook: "docs/aws-deployment.md"
+  container: "Dockerfile.workspace"
+  region: "us-east-1"
 declarations:
   ai_use: "AI_USE_DECLARATION.md"
   contributions: "TEAM_CONTRIBUTIONS.md"
