@@ -9,7 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 workspace \
     && useradd --uid 10001 --gid workspace --no-create-home workspace \
-    && mkdir /state && chown workspace:workspace /state
+    && mkdir /state && chown workspace:workspace /state \
+    && chmod 1777 /tmp
 COPY requirements.workspace.txt /app/requirements.workspace.txt
 RUN python -m pip install --no-cache-dir -r requirements.workspace.txt \
     && python -m pip check
@@ -25,6 +26,7 @@ USER 10001:10001
 # load the verified model. This performs inference only; it never retrains.
 RUN python src/fraud_scoring_native.py --bundle src/models/scoring-model-v3 \
     --input src/models/scoring-model-v3/synthetic-request.json
+VOLUME ["/tmp", "/state"]
 EXPOSE 8765
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/livez', timeout=3).close()"]
