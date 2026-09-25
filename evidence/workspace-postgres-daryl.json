@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": {
+    "postgres_storage_suite": "PASS",
+    "both_instances_use_postgresql": "PASS",
+    "shared_token": "PASS",
+    "missing_token_rejected": "PASS",
+    "cross_instance_save_visible": "PASS",
+    "cross_instance_retry_idempotent": "PASS",
+    "stale_write_rejected": "PASS",
+    "app_restart_preserves_review_and_token": "PASS",
+    "liveness_survives_database_outage": "PASS",
+    "readiness_reports_database_outage": "PASS",
+    "database_recovery_preserves_review": "PASS"
+  },
+  "scope": "Local PostgreSQL 16 and two real-model application containers; no AWS failover test",
+  "cleanup": "PASS"
+}

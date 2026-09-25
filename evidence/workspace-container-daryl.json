@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "kind": "workspace_container_verification",
+  "status": "PASS",
+  "started_utc": "2026-09-24T12:20:37.779110+00:00",
+  "image_reference": "fraud-review-workspace:local",
+  "test_population": "one synthetic case, real V3 model",
+  "llm_called": false,
+  "test_performance_evaluated": false,
+  "limitations": [
+    "Local single-user SQLite workflow; no AWS, authentication, HA or load test.",
+    "One-case cross-platform parity is not full validation replay.",
+    "The base image tag and OS packages are not pinned to immutable digests."
+  ],
+  "input_sha256": {
+    "requirements.workspace.txt": "96e28598d339ee43236bd9b274202f918c503f724ad4e2d9f41c764f3a524869",
+    "src/api.py": "21a366099501a9aed5674ba6306b30f12010aa746e3dd5df63025159638c3c71",
+    "src/database.py": "896f94ddc04ad31f7cd2f12da4cc8e4a68df1eabd1369e43c36f6d381ea77c1a",
+    "src/analyst_workspace.py": "653978b97c8cc11747f1a74f8afc3c2253a8cfe7f6e89b3fd117f1710ff762da",
+    "src/workspace_store.py": "f6f9bf4d65e12f31cbd5ae30e59c48d199266b12787b07beba4dd397535cf2de",
+    "src/local_review_demo.py": "04a7e06f88ab37448d188d21643e96cfae2c79a1f4d916feba6edff4b4489aed",
+    "src/investigation_tools.py": "109324daa306e39a50f288f54d1a759f0d0c8d41c7e35f45556266fdab6ada81",
+    "src/case_summary.py": "050885aa48e46bfa8edcb132f7ea3fefeafad2ffedc038cbd551b74414113735",
+    "src/fraud_scoring.py": "04fd046a364fbeefdd03b603b280f742a4f2d5c54c7327f83e2ff5c1a2b30104",
+    "src/fraud_scoring_native.py": "51dfa21c64fcc2111f3c8e0279fe099b28ac4e0ae8f3a8ddb220b34757ffacc9",
+    "src/run_container_workspace.py": "ec6478af269d5f112d9f8a68de316a9d4512d30579dbd19fccc3f622456a37ea",
+    "src/local_review_assets/index.html": "d5c243145c905f6941aa6bdccc2e442447ed388ebef51af37af4ade3d8af4304",
+    "src/local_review_assets/app.css": "7a4dc52cf9142e3e5b66b8bea731695d60deabe8b147494a1414c167f45a61b1",
+    "src/local_review_assets/app.js": "cdd6583eb19ac703c7b89ca359a6e7bb8a65a7bed5857a4e73efd11c24ba619c",
+    "src/models/scoring-model-v3/model.ubj": "6a6a664b12cd0cb0eb4981016824b51b18ec39f28f3b22a83c48ea86b93d4193",
+    "src/models/scoring-model-v3/manifest.json": "28632871b98c2095fc789c85366413d5d5d9625dff388ca0b601d88f3041917d",
+    "src/models/scoring-model-v3/preprocessing.json": "ecb77200c8046bd0671e9fd003f81e6bac11d53ec3d0dd4d110b0c9185430f55",
+    "src/models/scoring-model-v3/synthetic-request.json": "569910362a64aefe65f9ce7aaec858d6479e2aad413392aba0a895a3faa39675",
+    "data/synthetic/local-review-case.json": "510b6e332309deeadd4898cad8b2305f179d13d9818a0923fa5ca30067625cc0"
+  },
+  "image_id": "sha256:bbdcfaab09a63c124a8e49e693b6e9a51441d7e6d9d014e708c05482e9fdd787",
+  "image_packages": [
+    "annotated-doc==0.0.5",
+    "annotated-types==0.8.0",
+    "anyio==4.15.1",
+    "click==8.5.0",
+    "fastapi==0.141.1",
+    "h11==0.16.0",
+    "idna==3.19",
+    "numpy==2.5.3",
+    "nvidia-nccl-cu12==2.32.3",
+    "pandas==3.0.5",
+    "psycopg==3.3.6",
+    "psycopg-binary==3.3.6",
+    "pydantic==2.13.5",
+    "pydantic_core==2.46.5",
+    "python-dateutil==2.9.0.post0",
+    "scipy==1.17.0",
+    "six==1.17.0",
+    "starlette==1.6.0",
+    "typing-inspection==0.4.4",
+    "typing_extensions==4.16.0",
+    "tzdata==2026.4",
+    "uvicorn==0.53.0",
+    "xgboost==3.0.5"
+  ],
+  "docker_versions": {
+    "Client": {
+      "Version": "29.8.0",
+      "ApiVersion": "1.56",
+      "DefaultAPIVersion": "1.56",
+      "GitCommit": "88096ef",
+      "GoVersion": "go1.26.8",
+      "Os": "windows",
+      "Arch": "amd64",
+      "BuildTime": "Thu Sep  3 21:53:38 2026",
+      "Context": "desktop-linux"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Desktop 4.92.0 (240144)"
+      },
+      "Version": "29.8.0",
+      "ApiVersion": "1.56",
+      "MinAPIVersion": "1.40",
+      "Os": "linux",
+      "Arch": "amd64",
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "29.8.0",
+          "Details": {
+            "ApiVersion": "1.56",
+            "Arch": "amd64",
+            "BuildTime": "Thu Sep  3 21:51:20 2026",
+            "Experimental": "false",
+            "GitCommit": "3ce5872",
+            "GoVersion": "go1.26.8",
+            "KernelVersion": "6.18.33.2-microsoft-standard-WSL2",
+            "MinAPIVersion": "1.40",
+            "Module": "github.com/moby/moby/v2",
+            "ModuleVersion": "v2.0.0+unknown",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.3.5",
+          "Details": {
+            "GitCommit": "1294c24a7da8e5a793ed378161673abe94118892"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.5.1",
+          "Details": {
+            "GitCommit": "v1.5.1-0-g8f2685a4"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "GitCommit": "3ce5872",
+      "GoVersion": "go1.26.8",
+      "KernelVersion": "6.18.33.2-microsoft-standard-WSL2",
+      "BuildTime": "2026-09-03T21:51:20.000000000+00:00"
+    }
+  },
+  "checks": {
+    "image_files_match_checkout": "PASS",
+    "local_real_model_case_equality": "PASS",
+    "loopback_nonroot_readonly": "PASS",
+    "review_saved": "PASS",
+    "duplicate_retry_idempotent": "PASS",
+    "history_survives_container_replacement": "PASS",
+    "session_rotates": "PASS",
+    "missing_token_rejected": "PASS",
+    "stale_revision_rejected": "PASS"
+  },
+  "model_version": "028dc629eae440430584e029fcb592858a007e696da5e2dda0fc9a14ace59f3b",
+  "fraud_score": 0.08834649622440338,
+  "containers_replaced": 1,
+  "cleanup": "PASS",
+  "finished_utc": "2026-09-24T12:21:02.354694+00:00"
+}
