@@ -49,7 +49,7 @@ mocks the HTTP opener: it verifies request construction, not a provider response
 
 Implementation: `src/anthropic_agent.py`.
 Tests: `tests/test_anthropic_agent.py`.
-Runtime instructions: `src/ANTHROPIC_AGENT.md`.
+Runtime instructions: `src/README.md`, section Investigation agent.
 Real run evidence: a fresh user-selected output directory containing `trace.json`.
 
 Offline tests demonstrate application controls on the tested fixtures. They do

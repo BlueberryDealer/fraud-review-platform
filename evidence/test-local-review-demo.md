@@ -34,6 +34,6 @@ These are portable user commands; Windows execution has not yet been observed fo
 
 ## Limitations and next evidence
 
-JavaScript syntax was checked with Node. HTML/static routes and HTTP headers were checked automatically. A browser executable was unavailable, so actual browser layout, rendering and interaction still need the Windows smoke test in `src/LOCAL_REVIEW_DEMO.md`. The committed V3 bundle's real-score path must be run in the user's pinned environment; no runtime version check was bypassed here.
+JavaScript syntax was checked with Node. HTML/static routes and HTTP headers were checked automatically. A browser executable was unavailable, so actual browser layout, rendering and interaction still need the Windows smoke test in `src/README.md`. The committed V3 bundle's real-score path must be run in the user's pinned environment; no runtime version check was bypassed here.
 
 The verification does not establish cloud deployment, authentication/authorisation, service scale, power-loss recovery, calibrated risk bands, model accuracy or agent usefulness. It provides functional integration evidence and a contract for the backend/frontend owners.

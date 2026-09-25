@@ -1,0 +1,125 @@
+# Evidence catalogue
+
+Every test result for the fraud review platform, grouped by assessment criterion. Each
+row links a record (what was tested and why) to its machine-generated artefacts (what
+actually ran). Records written by the team are `.md`; files written by the code are
+`.json` and `.txt` and carry their own timestamps, hashes and environment.
+
+**In summary:** 277 automated tests in 26 files, all passing on SQLite and on a live
+PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
+held-out test transactions, fifteen times the constant-prior baseline. Every push runs
+the full suite and a container build in continuous integration.
+
+## Required test records
+
+| Brief requirement | Record | Status |
+| --- | --- | --- |
+| Functional workflow test | [`test-functional.md`](test-functional.md) | Pipeline and API verified locally; deployed workflow pending |
+| Security control test | [`test-security.md`](test-security.md) | Pending deployment, `docs/aws-deployment.md` phase 12.1 |
+| Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
+| Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Pending deployment, phase 12.2 |
+| Monitoring | [`monitoring.md`](monitoring.md) | Pending deployment, phases 11 and 12.3 |
+| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Pending deployment |
+| Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `docs/architecture.svg` |
+
+## Cloud data and analytics/AI
+
+Model selection used the validation partition only. The test partition was read once,
+at the end.
+
+| Record | What it establishes | Result | Run (UTC) | Artefacts |
+| --- | --- | --- | --- | --- |
+| [`test-data-validation.md`](test-data-validation.md) | Source schema, unique keys, valid labels and numeric fields | PASS | 2026-09-13 | `data-inspection.txt`, `test-inspect-unittest.txt` |
+| — | Chronological 70/15/15 split, fixed before labels were examined | PASS | 2026-09-13 | `data-split.json` |
+| [`test-dummy-baseline.md`](test-dummy-baseline.md) | Constant-prior floor | Validation AP 0.0343 | 2026-09-13 | `dummy-baseline.json`, `test-dummy-baseline-unittest.txt` |
+| [`test-logistic-baseline.md`](test-logistic-baseline.md) | Logistic regression, 12 fields | Validation AP 0.1920 | 2026-09-13 | `logistic-baseline.json`, `test-logistic-unittest.txt` |
+| [`test-xgboost-baseline.md`](test-xgboost-baseline.md) | XGBoost on the same 12 fields | Validation AP 0.2184 | 2026-09-13 | `xgboost-baseline.json`, `test-xgboost-unittest.txt` |
+| [`test-feature-audit.md`](test-feature-audit.md) | Training-only audit of 419 candidate fields; 418 retained | PASS | 2026-09-13 | `feature-audit.json`, `test-feature-audit-unittest.txt` |
+| [`test-expanded-comparison.md`](test-expanded-comparison.md) | 430 audited fields, matched logistic and XGBoost | Validation AP 0.4896 and 0.5175 | 2026-09-13 | `expanded-comparison.json`, `test-expanded-unittest.txt` |
+| [`test-history-features.md`](test-history-features.md) | Strictly-earlier 24-hour `card1` history | PASS | 2026-09-13 | `history-features.json`, `test-history-unittest.txt` |
+| [`test-history-ablation.md`](test-history-ablation.md) | Whether history improves the model | No gain: 0.5170 | 2026-09-14 | `history-ablation.json` |
+| — | Bounded tuning of depth and rounds, plus a blend | Best 0.5671, depth 6, 600 rounds | 2026-09-14 | `model-search.json` |
+| [`test-scoring-export.md`](test-scoring-export.md) | Promoted model saved with its preprocessing and reloaded | PASS | 2026-09-14 | `scoring-export.json`, `scoring-promotion.json` |
+| [`test-categorical-search.md`](test-categorical-search.md) | Native categorical encoding against one-hot | Selected: 0.6037 | 2026-09-14 | `categorical-search.json` |
+| — | Deployed v3 bundle exported and reloaded with identical predictions | PASS | 2026-09-16 | `native-scoring-export.json` |
+| [`test-native-validation-queue.md`](test-native-validation-queue.md) | 886-alert review queue built from the v3 model | PASS, 822 labelled fraud | 2026-09-15 | `validation-queue-v3.json` |
+| [`test-validation-queue.md`](test-validation-queue.md) | Earlier queue from the promoted one-hot model | PASS | 2026-09-14 | `validation-queue.json` |
+| [`test-data-ai.md`](test-data-ai.md) | **One-time held-out test evaluation** | **Test AP 0.5334 (0.5161–0.5506)** | 2026-09-24 | `test-evaluation.json` |
+
+**Model version note.** `validation-queue-v3.json` and `investigation-context.json`
+record the v3 model as version `883794885…`; the deployed bundle and the held-out
+evaluation record `028dc629…`. The queue was built on 15 September and the bundle was
+re-exported on 16 September after `.gitattributes` fixed line-ending conversion, which
+changed the recorded hash of the scoring runtime and therefore the version identifier.
+The model is the same: validation average precision and the budget confusion matrix are
+identical to every recorded digit in both reports.
+
+## Investigation and case summaries
+
+| Record | What it establishes | Result | Run (UTC) | Artefacts |
+| --- | --- | --- | --- | --- |
+| [`test-investigation-tools.md`](test-investigation-tools.md) | Case-scoped evidence tools; no model output or label exposed | PASS | 2026-09-15 | `investigation-context.json` |
+| [`test-case-summary.md`](test-case-summary.md) | Deterministic summaries cite exact evidence values | PASS | 2026-09-15 | `template-summaries.json` |
+| [`test-anthropic-agent.md`](test-anthropic-agent.md) | Agent protocol, case binding, citation checks and failure recording | PASS offline | 2026-09-15 | `tests/test_anthropic_agent.py` (31 tests) |
+
+The agent's protocol and citations are verified. Its usefulness compared with the
+deterministic summary has not been evaluated.
+
+## Cloud implementation and functionality
+
+| Record | What it establishes | Result | Run (UTC) | Artefacts |
+| --- | --- | --- | --- | --- |
+| [`test-functional.md`](test-functional.md) | Pipeline, review database and case API | PASS locally | 2026-09-15 | `tests/test_case_api.py` |
+| [`test-local-review-demo.md`](test-local-review-demo.md) | Score, investigate and review one synthetic case end to end | PASS | 2026-09-15 | `tests/test_local_review_demo.py` |
+| — | Analyst workspace over HTTP: queue, case view, versioned saves, restart | PASS in CI | 2026-09-24 | `tests/test_analyst_workspace.py`, CI run below |
+| [`test-workspace-container.md`](test-workspace-container.md) | Hardened container: model parity and review history across restarts | PASS | 2026-09-23 | `workspace-container.json`, `workspace-container-development.json`, `workspace-container-helper-tests.txt` |
+| — | PostgreSQL storage, including 16 concurrent writers | 11 of 11 PASS | 2026-09-24 | `test-review-storage-postgres.txt` |
+
+## Continuous integration
+
+`.github/workflows/tests.yml` runs on every push and pull request. One job installs the
+pinned dependencies on a clean Ubuntu 24.04 runner and runs every test against SQLite and
+a PostgreSQL 16 service. The other builds the container, which fails if the model bundle
+does not verify, and checks the service answers `/livez` under the production hardening
+settings.
+
+| Run | Commit | Unit tests | Container | Result |
+| --- | --- | --- | --- | --- |
+| 36001846867, 2026-09-24 | `14366fb` | 4 min 19 s | 1 min 22 s | Both passed |
+
+The repository is private, so the run is recorded here rather than linked.
+
+## Automated tests
+
+| File | Tests | Covers |
+| --- | ---: | --- |
+| `test_inspect_data.py` | 10 | Source validation |
+| `test_split_data.py` | 11 | Chronological split and fingerprints |
+| `test_dummy_baseline.py` | 10 | Constant-prior baseline |
+| `test_train_logistic.py` | 10 | Logistic regression and shared metrics |
+| `test_train_xgboost.py` | 8 | XGBoost baseline |
+| `test_profile_features.py` | 10 | Feature audit |
+| `test_train_expanded.py` | 13 | Expanded features and matched comparison |
+| `test_build_history.py` | 13 | Strictly-earlier history features |
+| `test_train_history_ablation.py` | 12 | History ablation |
+| `test_train_model_search.py` | 7 | Bounded model search |
+| `test_train_categorical_search.py` | 11 | Native categorical search |
+| `test_export_scoring_model.py` | 11 | Bundle export and reload |
+| `test_promote_scoring_model.py` | 6 | Model promotion |
+| `test_export_native_scoring.py` | 10 | Native bundle export |
+| `test_build_validation_queue.py` | 7 | Validation queue |
+| `test_build_native_validation_queue.py` | 9 | Native validation queue |
+| `test_evaluate_test.py` | 9 | Held-out evaluation and single-use enforcement |
+| `test_investigation_tools.py` | 12 | Evidence tools |
+| `test_case_summary.py` | 9 | Deterministic summaries |
+| `test_anthropic_agent.py` | 31 | Investigation agent, offline |
+| `test_case_api.py` | 7 | Development API |
+| `test_local_review_demo.py` | 13 | Synthetic review workflow |
+| `test_analyst_workspace.py` | 12 | Analyst workspace |
+| `test_deployment_readiness.py` | 5 | Shared write token, `/livez`, health checks behind a load balancer |
+| `test_workspace_container.py` | 10 | Container helper |
+| `test_review_storage_postgres.py` | 11 | PostgreSQL storage; skipped without `TEST_DATABASE_URL` |
+| **Total** | **277** | |
+
+Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
+cloud account or API key is needed.

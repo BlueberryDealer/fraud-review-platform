@@ -99,7 +99,7 @@ measure LLM reasoning or analyst decision quality.
 - Runtime: `src/case_summary.py`
 - Batch builder: `analytics/build_template_summaries.py`
 - Tests: `tests/test_case_summary.py`
-- Contract: `src/CASE_SUMMARY.md`
+- Contract: `src/README.md`, section Deterministic summaries
 - Full-run report: `evidence/template-summaries.json`
 - Summaries and output manifest: `data/processed/template-summaries-v1/`
 
