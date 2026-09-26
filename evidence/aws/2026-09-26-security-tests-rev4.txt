@@ -1,0 +1,14 @@
+﻿Security tests run 2026-09-26T15:41:44Z from an allowlisted laptop, task definition fraud-review:4
+
+S2. Task on port 8765 directly, bypassing the load balancer. Expect 000 (timed out):
+000
+S3. Database port 5432 from the internet. Expect False:
+False
+S4. Forged Host header through the load balancer. Expect 400:
+400
+S5. Write sent from another website's origin. Expect 403:
+403
+S6. Write without the session write token. Expect 403:
+403
+Control. Ordinary request through the load balancer. Expect 200:
+200
