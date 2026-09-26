@@ -103,9 +103,10 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
 
     @app.get("/")
     def index():
-        # Reuse the approved assets; only the backend label differs from the demo.
+        # Reuse the demo's assets; the badge names the storage actually in use.
+        label = "Shared PostgreSQL" if database.dialect() == "postgresql" else "Local SQLite"
         html = (ASSETS / "index.html").read_text(encoding="utf-8")
-        html = html.replace('class="fr-tag">Local demo', 'class="fr-tag">Local FastAPI')
+        html = html.replace('class="fr-tag">Local demo', f'class="fr-tag">{label}')
         return HTMLResponse(html)
 
     @app.get("/app.css")
@@ -119,7 +120,8 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
     @app.get("/api/session")
     def session():
         return {"actor": ACTOR, "write_token": app.state.write_token,
-                "backend": "fastapi", "authentication": "local_single_user_demo"}
+                "backend": "fastapi", "authentication": "shared_demo_account",
+                "account_note": "shared demo account"}
 
     @app.get("/api/cases")
     def cases():
@@ -138,7 +140,7 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
     async def review(identifier: str, request: Request):
         tokens = request.headers.getlist("x-review-token")
         if len(tokens) != 1 or not secrets.compare_digest(tokens[0].encode(), app.state.write_token.encode()):
-            return JSONResponse({"error": "Missing or invalid local write token. Reload the page."}, status_code=403)
+            return JSONResponse({"error": "Missing or invalid write token. Reload the page."}, status_code=403)
         if (request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json"
                 or request.headers.get("content-encoding") not in (None, "identity")):
             return JSONResponse({"error": "Send uncompressed application/json."}, status_code=415)
