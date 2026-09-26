@@ -49,7 +49,7 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(c.get("/health").json()["backend"], "fastapi")
             page = c.get("/")
             self.assertEqual(page.status_code, 200)
-            for text in ("Risk insights", "AI Agent report", "Local FastAPI", "AI report not generated"):
+            for text in ("Risk insights", "AI Agent report", "Local SQLite", "AI report not generated"):
                 self.assertIn(text, page.text)
             self.assertNotIn("Model evaluation", page.text)
             for path in ("/app.js", "/app.css"):

@@ -63,5 +63,30 @@ class DeploymentReadinessTests(unittest.TestCase):
                                     b.get("/api/session").json()["write_token"])
 
 
+    def test_badge_names_the_storage_in_use(self):
+        with TestClient(self.app(), base_url=BASE) as client:
+            self.assertIn("Local SQLite", client.get("/").text)
+            # Fake PostgreSQL only for the page request, after SQLite startup.
+            with patch("database.dialect", return_value="postgresql"):
+                page = client.get("/").text
+        self.assertIn("Shared PostgreSQL", page)
+        self.assertNotIn("Local", page.split("fr-tag")[1][:40])
+
+    def test_session_describes_a_shared_account_not_a_local_user(self):
+        with TestClient(self.app(), base_url=BASE) as client:
+            session = client.get("/api/session").json()
+        self.assertEqual(session["authentication"], "shared_demo_account")
+        self.assertEqual(session["account_note"], "shared demo account")
+
+    def test_request_ids_do_not_need_a_secure_context(self):
+        # crypto.randomUUID exists only on HTTPS or localhost pages; over plain
+        # HTTP the save handler must fall back to crypto.getRandomValues.
+        script = (ROOT / "src/local_review_assets/app.js").read_text(encoding="utf-8")
+        self.assertIn("request_id:newRequestId()", script)
+        self.assertIn("crypto.getRandomValues", script)
+        self.assertEqual(script.count("crypto.randomUUID()"), 1)
+        self.assertIn("if(typeof crypto.randomUUID==='function')return crypto.randomUUID();", script)
+
+
 if __name__ == "__main__":
     unittest.main()
