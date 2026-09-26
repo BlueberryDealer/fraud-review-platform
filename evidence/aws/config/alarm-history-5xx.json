@@ -1,0 +1,60 @@
+{
+    "AlarmHistoryItems": [
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T14:24:08.439000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from ALARM to OK",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"ALARM\",\"stateReason\":\"Threshold Crossed: 2 out of the last 2 datapoints [60.0 (26/09/26 14:14:00), 44.0 (26/09/26 14:13:00)] were greater than or equal to the threshold (5.0) (minimum 2 datapoints for OK -> ALARM transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:17:08.437+0000\",\"startDate\":\"2026-09-26T14:13:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[44.0,60.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T14:14:00.000+0000\",\"sampleCount\":60.0,\"value\":60.0},{\"timestamp\":\"2026-09-26T14:13:00.000+0000\",\"sampleCount\":44.0,\"value\":44.0}]}},\"newState\":{\"stateValue\":\"OK\",\"stateReason\":\"Threshold Crossed: 1 out of the last 2 datapoints [3.0 (26/09/26 14:21:00)] was not greater than or equal to the threshold (5.0) (minimum 1 datapoint for ALARM -> OK transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:24:08.438+0000\",\"startDate\":\"2026-09-26T14:15:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[17.0,null,null,null,null,null,3.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T14:21:00.000+0000\",\"sampleCount\":3.0,\"value\":3.0}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T14:17:08.438000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from OK to ALARM",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"OK\",\"stateReason\":\"Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [NonBreaching].\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:08:08.437+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T14:05:00.000+0000\"}]}},\"newState\":{\"stateValue\":\"ALARM\",\"stateReason\":\"Threshold Crossed: 2 out of the last 2 datapoints [60.0 (26/09/26 14:14:00), 44.0 (26/09/26 14:13:00)] were greater than or equal to the threshold (5.0) (minimum 2 datapoints for OK -> ALARM transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:17:08.437+0000\",\"startDate\":\"2026-09-26T14:13:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[44.0,60.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T14:14:00.000+0000\",\"sampleCount\":60.0,\"value\":60.0},{\"timestamp\":\"2026-09-26T14:13:00.000+0000\",\"sampleCount\":44.0,\"value\":44.0}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T14:08:08.438000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from INSUFFICIENT_DATA to OK",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"INSUFFICIENT_DATA\",\"stateReason\":\"Insufficient Data: 2 datapoints were unknown.\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:02:52.748+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T13:59:00.000+0000\"},{\"timestamp\":\"2026-09-26T13:58:00.000+0000\"}]}},\"newState\":{\"stateValue\":\"OK\",\"stateReason\":\"Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [NonBreaching].\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:08:08.437+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T14:05:00.000+0000\"}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T14:02:52.750000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from ALARM to INSUFFICIENT_DATA",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"ALARM\",\"stateReason\":\"Threshold Crossed: 1 out of the last 2 datapoints [9.0 (26/09/26 13:52:00)] was greater than or equal to the threshold (5.0) (minimum 2 datapoints for OK -> ALARM transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T13:56:52.748+0000\",\"startDate\":\"2026-09-26T13:52:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[9.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T13:53:00.000+0000\"},{\"timestamp\":\"2026-09-26T13:52:00.000+0000\",\"sampleCount\":9.0,\"value\":9.0}]}},\"newState\":{\"stateValue\":\"INSUFFICIENT_DATA\",\"stateReason\":\"Insufficient Data: 2 datapoints were unknown.\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T14:02:52.748+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T13:59:00.000+0000\"},{\"timestamp\":\"2026-09-26T13:58:00.000+0000\"}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T13:56:52.749000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from INSUFFICIENT_DATA to ALARM",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"INSUFFICIENT_DATA\",\"stateReason\":\"Insufficient Data: 2 datapoints were unknown.\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T08:44:39.466+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T08:41:00.000+0000\"},{\"timestamp\":\"2026-09-26T08:40:00.000+0000\"}]}},\"newState\":{\"stateValue\":\"ALARM\",\"stateReason\":\"Threshold Crossed: 1 out of the last 2 datapoints [9.0 (26/09/26 13:52:00)] was greater than or equal to the threshold (5.0) (minimum 2 datapoints for OK -> ALARM transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T13:56:52.748+0000\",\"startDate\":\"2026-09-26T13:52:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[9.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T13:53:00.000+0000\"},{\"timestamp\":\"2026-09-26T13:52:00.000+0000\",\"sampleCount\":9.0,\"value\":9.0}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T08:44:39.467000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from OK to INSUFFICIENT_DATA",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"OK\",\"stateReason\":\"Threshold Crossed: 1 out of the last 2 datapoints [3.0 (26/09/26 08:34:00)] was not greater than or equal to the threshold (5.0) (minimum 1 datapoint for ALARM -> OK transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T08:37:39.465+0000\",\"startDate\":\"2026-09-26T08:34:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[3.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T08:34:00.000+0000\",\"sampleCount\":3.0,\"value\":3.0}]}},\"newState\":{\"stateValue\":\"INSUFFICIENT_DATA\",\"stateReason\":\"Insufficient Data: 2 datapoints were unknown.\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T08:44:39.466+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T08:41:00.000+0000\"},{\"timestamp\":\"2026-09-26T08:40:00.000+0000\"}]}}}"
+        },
+        {
+            "AlarmName": "fraud-review-target-5xx",
+            "AlarmType": "MetricAlarm",
+            "Timestamp": "2026-09-26T08:37:39.468000+00:00",
+            "HistoryItemType": "StateUpdate",
+            "HistorySummary": "Alarm updated from INSUFFICIENT_DATA to OK",
+            "HistoryData": "{\"version\":\"1.0\",\"oldState\":{\"stateValue\":\"INSUFFICIENT_DATA\",\"stateReason\":\"Unchecked: Initial alarm creation\"},\"newState\":{\"stateValue\":\"OK\",\"stateReason\":\"Threshold Crossed: 1 out of the last 2 datapoints [3.0 (26/09/26 08:34:00)] was not greater than or equal to the threshold (5.0) (minimum 1 datapoint for ALARM -> OK transition).\",\"stateReasonData\":{\"version\":\"1.0\",\"queryDate\":\"2026-09-26T08:37:39.465+0000\",\"startDate\":\"2026-09-26T08:34:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[3.0],\"threshold\":5.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-09-26T08:34:00.000+0000\",\"sampleCount\":3.0,\"value\":3.0}]}}}"
+        }
+    ]
+}

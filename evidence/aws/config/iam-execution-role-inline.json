@@ -1,0 +1,18 @@
+{
+    "RoleName": "fraud-review-task-execution-role",
+    "PolicyName": "read-fraud-review-secrets",
+    "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Sid": "ReadFraudReviewSecretsOnly",
+                "Effect": "Allow",
+                "Action": "secretsmanager:GetSecretValue",
+                "Resource": [
+                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/database-url-OIOD9i",
+                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/write-token-QD7b7u"
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "DBSubnetGroups": [
+        {
+            "DBSubnetGroupName": "fraud-review-db-subnets",
+            "DBSubnetGroupDescription": "Private subnets for the review database",
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SubnetGroupStatus": "Complete",
+            "Subnets": [
+                {
+                    "SubnetIdentifier": "subnet-0c99a3781bdc8e0a1",
+                    "SubnetAvailabilityZone": {
+                        "Name": "ap-southeast-1a"
+                    },
+                    "SubnetOutpost": {},
+                    "SubnetStatus": "Active"
+                },
+                {
+                    "SubnetIdentifier": "subnet-0d872de42e0cb15f7",
+                    "SubnetAvailabilityZone": {
+                        "Name": "ap-southeast-1b"
+                    },
+                    "SubnetOutpost": {},
+                    "SubnetStatus": "Active"
+                }
+            ],
+            "DBSubnetGroupArn": "arn:aws:rds:ap-southeast-1:<account-id>:subgrp:fraud-review-db-subnets",
+            "SupportedNetworkTypes": [
+                "IPV4"
+            ]
+        }
+    ]
+}

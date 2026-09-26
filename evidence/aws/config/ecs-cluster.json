@@ -1,0 +1,27 @@
+{
+    "clusters": [
+        {
+            "clusterArn": "arn:aws:ecs:ap-southeast-1:<account-id>:cluster/fraud-review",
+            "clusterName": "fraud-review",
+            "status": "ACTIVE",
+            "registeredContainerInstancesCount": 0,
+            "runningTasksCount": 2,
+            "pendingTasksCount": 0,
+            "activeServicesCount": 1,
+            "statistics": [],
+            "tags": [],
+            "settings": [
+                {
+                    "name": "containerInsights",
+                    "value": "enabled"
+                }
+            ],
+            "capacityProviders": [
+                "FARGATE",
+                "FARGATE_SPOT"
+            ],
+            "defaultCapacityProviderStrategy": []
+        }
+    ],
+    "failures": []
+}

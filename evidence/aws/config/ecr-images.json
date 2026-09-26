@@ -1,0 +1,132 @@
+{
+    "imageDetails": [
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:639c923339ec03e8759c56f21faaf22d9078f765652627d6b5c573a0a7379b21",
+            "imageSizeInBytes": 1875,
+            "imagePushedAt": "2026-09-25T16:58:59.469000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.docker.attestation.manifest.v1+json",
+            "subjectManifestDigest": "sha256:718d69269851c60548fc0299b94fbdb158293b3dc6d40d424e7c669abda5f9ef",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:a8804d4cd9c639432ce800414bdcdbd8b7fa37fa89acecd98727405b7fc661f5",
+            "imageSizeInBytes": 591054249,
+            "imagePushedAt": "2026-09-25T18:47:10.944000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.oci.image.config.v1+json",
+            "lastRecordedPullTime": "2026-09-26T07:52:34.913000+00:00",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:be43eeabe372233e3465f5d1eee3b35f251622d4ed68cbf1e4aed8c0aa4935fc",
+            "imageSizeInBytes": 591054482,
+            "imagePushedAt": "2026-09-26T07:51:43.191000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.oci.image.config.v1+json",
+            "lastRecordedPullTime": "2026-09-26T13:45:29.102000+00:00",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:718d69269851c60548fc0299b94fbdb158293b3dc6d40d424e7c669abda5f9ef",
+            "imageSizeInBytes": 591053109,
+            "imagePushedAt": "2026-09-25T16:58:59.467000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.oci.image.config.v1+json",
+            "lastRecordedPullTime": "2026-09-25T18:33:39.447000+00:00",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:af2e4e192ea19620494edc8a374bf54d97226dc91e72c254f70841668c0787ba",
+            "imageSizeInBytes": 1875,
+            "imagePushedAt": "2026-09-26T07:58:26.133000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.docker.attestation.manifest.v1+json",
+            "subjectManifestDigest": "sha256:be43eeabe372233e3465f5d1eee3b35f251622d4ed68cbf1e4aed8c0aa4935fc",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:5a47a320e10793742a436e15d5ee9a4632456fa9cb5383d9e74ecbc3357fe7ec",
+            "imageSizeInBytes": 1875,
+            "imagePushedAt": "2026-09-25T18:47:10.963000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.docker.attestation.manifest.v1+json",
+            "subjectManifestDigest": "sha256:a8804d4cd9c639432ce800414bdcdbd8b7fa37fa89acecd98727405b7fc661f5",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:252283a61b9c2e3b323abfede0feec14b8863c1064b8a904c70eddb1fa6c6c41",
+            "imageSizeInBytes": 1875,
+            "imagePushedAt": "2026-09-26T07:51:43.277000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+            "artifactMediaType": "application/vnd.docker.attestation.manifest.v1+json",
+            "subjectManifestDigest": "sha256:be43eeabe372233e3465f5d1eee3b35f251622d4ed68cbf1e4aed8c0aa4935fc",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:eb410d6324ed412597b08cf5d2a0d92c1494afc6bf19b3a411dcd6492d5a4e31",
+            "imageTags": [
+                "033d294bf736"
+            ],
+            "imageSizeInBytes": 591054482,
+            "imagePushedAt": "2026-09-26T07:51:43.462000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:1326c0dded1d7638a86bf1f7452ab7506f1c4d27e26e36c2b1e34e05cf72bc35",
+            "imageTags": [
+                "1e119c1d9002"
+            ],
+            "imageSizeInBytes": 591054482,
+            "imagePushedAt": "2026-09-26T07:58:26.349000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+            "lastRecordedPullTime": "2026-09-26T13:45:29.260000+00:00",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:347941ddefe0912cf24a520bf1ce76be37eef3b365f33da4473e2fe8f3cf9d0b",
+            "imageTags": [
+                "948f0522b698"
+            ],
+            "imageSizeInBytes": 591054249,
+            "imagePushedAt": "2026-09-25T18:47:11.172000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+            "lastRecordedPullTime": "2026-09-26T07:52:35.011000+00:00",
+            "imageStatus": "ACTIVE"
+        },
+        {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:b5905014096ddc44a24b7b98d4c2941e283f6453d045b5a53131436d31b67917",
+            "imageTags": [
+                "924382269c6e"
+            ],
+            "imageSizeInBytes": 591053109,
+            "imagePushedAt": "2026-09-25T16:58:59.737000+00:00",
+            "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+            "lastRecordedPullTime": "2026-09-25T18:33:39.292000+00:00",
+            "imageStatus": "ACTIVE"
+        }
+    ]
+}

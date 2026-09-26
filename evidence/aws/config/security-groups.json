@@ -1,0 +1,138 @@
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0c7c9f32df28fce5a",
+            "IpPermissionsEgress": [],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0c7c9f32df28fce5a",
+            "OwnerId": "<account-id>",
+            "GroupName": "fraud-db-sg",
+            "Description": "Database: port 5432 from the tasks only",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 5432,
+                    "ToPort": 5432,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account-id>",
+                            "GroupId": "sg-00608b653bd07e560"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-00608b653bd07e560",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-00608b653bd07e560",
+            "OwnerId": "<account-id>",
+            "GroupName": "fraud-task-sg",
+            "Description": "Tasks: port 8765 from the load balancer only",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8765,
+                    "ToPort": 8765,
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account-id>",
+                            "GroupId": "sg-081c178555e517d9d"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-0e7a9200afad5a412",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0e7a9200afad5a412",
+            "OwnerId": "<account-id>",
+            "GroupName": "default",
+            "Description": "default VPC security group",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [
+                        {
+                            "UserId": "<account-id>",
+                            "GroupId": "sg-0e7a9200afad5a412"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        },
+        {
+            "GroupId": "sg-081c178555e517d9d",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-081c178555e517d9d",
+            "OwnerId": "<account-id>",
+            "GroupName": "fraud-alb-sg",
+            "Description": "Load balancer: team IP addresses only",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 80,
+                    "ToPort": 80,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "mowli",
+                            "CidrIp": "<public-ip>/32"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}

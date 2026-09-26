@@ -1,0 +1,8 @@
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "fraud-review-push-image",
+            "PolicyArn": "arn:aws:iam::<account-id>:policy/fraud-review-push-image"
+        }
+    ]
+}

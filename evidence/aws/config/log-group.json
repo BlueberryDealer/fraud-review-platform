@@ -1,0 +1,16 @@
+{
+    "logGroups": [
+        {
+            "logGroupName": "/ecs/fraud-review",
+            "creationTime": 1790356786714,
+            "retentionInDays": 14,
+            "metricFilterCount": 0,
+            "arn": "arn:aws:logs:ap-southeast-1:<account-id>:log-group:/ecs/fraud-review:*",
+            "storedBytes": 675956,
+            "logGroupClass": "STANDARD",
+            "logGroupArn": "arn:aws:logs:ap-southeast-1:<account-id>:log-group:/ecs/fraud-review",
+            "deletionProtectionEnabled": false,
+            "bearerTokenAuthenticationEnabled": false
+        }
+    ]
+}

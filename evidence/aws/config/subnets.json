@@ -1,0 +1,132 @@
+{
+    "Subnets": [
+        {
+            "AvailabilityZoneId": "apse1-az2",
+            "MapCustomerOwnedIpOnLaunch": false,
+            "OwnerId": "<account-id>",
+            "AssignIpv6AddressOnCreation": false,
+            "Ipv6CidrBlockAssociationSet": [],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-subnet-public1-ap-southeast-1a"
+                }
+            ],
+            "SubnetArn": "arn:aws:ec2:ap-southeast-1:<account-id>:subnet/subnet-08ed3e8952aee3447",
+            "EnableDns64": false,
+            "Ipv6Native": false,
+            "PrivateDnsNameOptionsOnLaunch": {
+                "HostnameType": "ip-name",
+                "EnableResourceNameDnsARecord": false,
+                "EnableResourceNameDnsAAAARecord": false
+            },
+            "BlockPublicAccessStates": {
+                "InternetGatewayBlockMode": "off"
+            },
+            "SubnetId": "subnet-08ed3e8952aee3447",
+            "State": "available",
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "CidrBlock": "10.0.1.0/24",
+            "AvailableIpAddressCount": 249,
+            "AvailabilityZone": "ap-southeast-1a",
+            "DefaultForAz": false,
+            "MapPublicIpOnLaunch": false
+        },
+        {
+            "AvailabilityZoneId": "apse1-az2",
+            "MapCustomerOwnedIpOnLaunch": false,
+            "OwnerId": "<account-id>",
+            "AssignIpv6AddressOnCreation": false,
+            "Ipv6CidrBlockAssociationSet": [],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-subnet-private1-ap-southeast-1a"
+                }
+            ],
+            "SubnetArn": "arn:aws:ec2:ap-southeast-1:<account-id>:subnet/subnet-0c99a3781bdc8e0a1",
+            "EnableDns64": false,
+            "Ipv6Native": false,
+            "PrivateDnsNameOptionsOnLaunch": {
+                "HostnameType": "ip-name",
+                "EnableResourceNameDnsARecord": false,
+                "EnableResourceNameDnsAAAARecord": false
+            },
+            "BlockPublicAccessStates": {
+                "InternetGatewayBlockMode": "off"
+            },
+            "SubnetId": "subnet-0c99a3781bdc8e0a1",
+            "State": "available",
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "CidrBlock": "10.0.11.0/24",
+            "AvailableIpAddressCount": 251,
+            "AvailabilityZone": "ap-southeast-1a",
+            "DefaultForAz": false,
+            "MapPublicIpOnLaunch": false
+        },
+        {
+            "AvailabilityZoneId": "apse1-az1",
+            "MapCustomerOwnedIpOnLaunch": false,
+            "OwnerId": "<account-id>",
+            "AssignIpv6AddressOnCreation": false,
+            "Ipv6CidrBlockAssociationSet": [],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-subnet-public2-ap-southeast-1b"
+                }
+            ],
+            "SubnetArn": "arn:aws:ec2:ap-southeast-1:<account-id>:subnet/subnet-04cbbf3b74ea00024",
+            "EnableDns64": false,
+            "Ipv6Native": false,
+            "PrivateDnsNameOptionsOnLaunch": {
+                "HostnameType": "ip-name",
+                "EnableResourceNameDnsARecord": false,
+                "EnableResourceNameDnsAAAARecord": false
+            },
+            "BlockPublicAccessStates": {
+                "InternetGatewayBlockMode": "off"
+            },
+            "SubnetId": "subnet-04cbbf3b74ea00024",
+            "State": "available",
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "CidrBlock": "10.0.2.0/24",
+            "AvailableIpAddressCount": 249,
+            "AvailabilityZone": "ap-southeast-1b",
+            "DefaultForAz": false,
+            "MapPublicIpOnLaunch": false
+        },
+        {
+            "AvailabilityZoneId": "apse1-az1",
+            "MapCustomerOwnedIpOnLaunch": false,
+            "OwnerId": "<account-id>",
+            "AssignIpv6AddressOnCreation": false,
+            "Ipv6CidrBlockAssociationSet": [],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-subnet-private2-ap-southeast-1b"
+                }
+            ],
+            "SubnetArn": "arn:aws:ec2:ap-southeast-1:<account-id>:subnet/subnet-0d872de42e0cb15f7",
+            "EnableDns64": false,
+            "Ipv6Native": false,
+            "PrivateDnsNameOptionsOnLaunch": {
+                "HostnameType": "ip-name",
+                "EnableResourceNameDnsARecord": false,
+                "EnableResourceNameDnsAAAARecord": false
+            },
+            "BlockPublicAccessStates": {
+                "InternetGatewayBlockMode": "off"
+            },
+            "SubnetId": "subnet-0d872de42e0cb15f7",
+            "State": "available",
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "CidrBlock": "10.0.12.0/24",
+            "AvailableIpAddressCount": 250,
+            "AvailabilityZone": "ap-southeast-1b",
+            "DefaultForAz": false,
+            "MapPublicIpOnLaunch": false
+        }
+    ]
+}

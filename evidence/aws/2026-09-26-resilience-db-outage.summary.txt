@@ -1,0 +1,3 @@
+Probe of 2 path(s) for 900s, finished 2026-09-26T14:25:19+00:00
+/livez: 631 requests, 631 returned 200 (100.00% available), longest continuous failure 0s
+/health: 631 requests, 355 returned 200 (56.26% available), longest continuous failure 546s, non-200 statuses seen: [0, 503]

@@ -88,5 +88,38 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertIn("if(typeof crypto.randomUUID==='function')return crypto.randomUUID();", script)
 
 
+    def test_server_keeps_idle_connections_longer_than_the_load_balancer(self):
+        import run_container_workspace as launcher
+        captured = {}
+
+        class FakeServer:
+            started = True
+
+            def __init__(self, config):
+                captured["config"] = config
+
+            def run(self):
+                pass
+
+        with patch.object(launcher, "create_workspace_app", return_value=object()), \
+                patch.object(launcher.uvicorn, "Server", FakeServer):
+            self.assertEqual(launcher.main(), 0)
+        load_balancer_idle_timeout = 60
+        self.assertGreater(captured["config"].timeout_keep_alive, load_balancer_idle_timeout)
+
+    def test_database_connection_attempts_are_short(self):
+        import database
+        calls = {}
+
+        def fake_connect(url, **kwargs):
+            calls.update(kwargs)
+            return object()
+
+        fake_psycopg = type("FakePsycopg", (), {"connect": staticmethod(fake_connect)})
+        with patch.object(database, "psycopg", fake_psycopg):
+            database.PostgresConnection("postgresql://reviewer@db.invalid/reviews")
+        self.assertEqual(calls["connect_timeout"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

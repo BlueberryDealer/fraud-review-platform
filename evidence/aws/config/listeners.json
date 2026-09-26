@@ -1,0 +1,29 @@
+{
+    "Listeners": [
+        {
+            "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813",
+            "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
+            "Port": 80,
+            "Protocol": "HTTP",
+            "DefaultActions": [
+                {
+                    "Type": "forward",
+                    "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                    "Order": 1,
+                    "ForwardConfig": {
+                        "TargetGroups": [
+                            {
+                                "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                                "Weight": 1
+                            }
+                        ],
+                        "TargetGroupStickinessConfig": {
+                            "Enabled": false,
+                            "DurationSeconds": 3600
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

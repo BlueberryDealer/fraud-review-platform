@@ -1,0 +1,137 @@
+{
+    "RouteTables": [
+        {
+            "Associations": [
+                {
+                    "Main": false,
+                    "RouteTableAssociationId": "rtbassoc-08a9f7a4711b3ca25",
+                    "RouteTableId": "rtb-01a874b3cd4de8a7b",
+                    "SubnetId": "subnet-08ed3e8952aee3447",
+                    "AssociationState": {
+                        "State": "associated"
+                    }
+                },
+                {
+                    "Main": false,
+                    "RouteTableAssociationId": "rtbassoc-0f1450f99aa45af34",
+                    "RouteTableId": "rtb-01a874b3cd4de8a7b",
+                    "SubnetId": "subnet-04cbbf3b74ea00024",
+                    "AssociationState": {
+                        "State": "associated"
+                    }
+                }
+            ],
+            "PropagatingVgws": [],
+            "RouteTableId": "rtb-01a874b3cd4de8a7b",
+            "Routes": [
+                {
+                    "DestinationCidrBlock": "10.0.0.0/16",
+                    "GatewayId": "local",
+                    "Origin": "CreateRouteTable",
+                    "State": "active"
+                },
+                {
+                    "DestinationCidrBlock": "0.0.0.0/0",
+                    "GatewayId": "igw-08b7f8ad2e0440fcd",
+                    "Origin": "CreateRoute",
+                    "State": "active"
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-rtb-public"
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "OwnerId": "<account-id>"
+        },
+        {
+            "Associations": [
+                {
+                    "Main": false,
+                    "RouteTableAssociationId": "rtbassoc-05e61c824d36e21a6",
+                    "RouteTableId": "rtb-0742e32f167f40589",
+                    "SubnetId": "subnet-0c99a3781bdc8e0a1",
+                    "AssociationState": {
+                        "State": "associated"
+                    }
+                }
+            ],
+            "PropagatingVgws": [],
+            "RouteTableId": "rtb-0742e32f167f40589",
+            "Routes": [
+                {
+                    "DestinationCidrBlock": "10.0.0.0/16",
+                    "GatewayId": "local",
+                    "Origin": "CreateRouteTable",
+                    "State": "active"
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-rtb-private1-ap-southeast-1a"
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "OwnerId": "<account-id>"
+        },
+        {
+            "Associations": [
+                {
+                    "Main": false,
+                    "RouteTableAssociationId": "rtbassoc-001aa390bd8e5f86c",
+                    "RouteTableId": "rtb-0e0c901deacdabc8a",
+                    "SubnetId": "subnet-0d872de42e0cb15f7",
+                    "AssociationState": {
+                        "State": "associated"
+                    }
+                }
+            ],
+            "PropagatingVgws": [],
+            "RouteTableId": "rtb-0e0c901deacdabc8a",
+            "Routes": [
+                {
+                    "DestinationCidrBlock": "10.0.0.0/16",
+                    "GatewayId": "local",
+                    "Origin": "CreateRouteTable",
+                    "State": "active"
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "fraud-review-rtb-private2-ap-southeast-1b"
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "OwnerId": "<account-id>"
+        },
+        {
+            "Associations": [
+                {
+                    "Main": true,
+                    "RouteTableAssociationId": "rtbassoc-0583b8ec3542f78cf",
+                    "RouteTableId": "rtb-0b0bb9d95d3daeda5",
+                    "AssociationState": {
+                        "State": "associated"
+                    }
+                }
+            ],
+            "PropagatingVgws": [],
+            "RouteTableId": "rtb-0b0bb9d95d3daeda5",
+            "Routes": [
+                {
+                    "DestinationCidrBlock": "10.0.0.0/16",
+                    "GatewayId": "local",
+                    "Origin": "CreateRouteTable",
+                    "State": "active"
+                }
+            ],
+            "Tags": [],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "OwnerId": "<account-id>"
+        }
+    ]
+}

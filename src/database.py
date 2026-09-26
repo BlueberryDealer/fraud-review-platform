@@ -18,6 +18,11 @@ except ImportError:  # SQLite-only environments, including the offline test suit
 
 DB_PATH = Path("data/processed/analyst_reviews.sqlite")
 
+# The database is in the same network and normally connects in milliseconds.
+# A short limit means an unreachable database fails a request quickly instead
+# of holding it open.
+CONNECT_TIMEOUT_SECONDS = 2
+
 # PostgreSQL has no BEGIN IMMEDIATE. A transaction-scoped advisory lock gives the
 # same guarantee: one writer at a time, released automatically at commit or
 # rollback, held across every task sharing the database.
@@ -62,7 +67,7 @@ class PostgresConnection:
     """A psycopg connection with the parts of the sqlite3 interface used here."""
 
     def __init__(self, url):
-        self._conn = psycopg.connect(url, row_factory=_row_factory, connect_timeout=5)
+        self._conn = psycopg.connect(url, row_factory=_row_factory, connect_timeout=CONNECT_TIMEOUT_SECONDS)
 
     def execute(self, sql, params=()):
         return self._conn.execute(sql.replace("?", "%s"), params)

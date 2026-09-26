@@ -1,0 +1,11 @@
+{
+    "Subscriptions": [
+        {
+            "SubscriptionArn": "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts:fcf06702-5358-4e7e-b1cd-e0e121372d31",
+            "Owner": "<account-id>",
+            "Protocol": "email",
+            "Endpoint": "<email>",
+            "TopicArn": "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+        }
+    ]
+}
