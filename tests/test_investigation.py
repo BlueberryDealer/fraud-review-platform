@@ -230,6 +230,20 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(worker.process(store, ScriptedModel(), "3000001"), "skipped")
         self.assertEqual(store.pending_investigations(older_than_seconds=0), [])
 
+    def test_an_operator_can_retry_cases_that_ran_out_of_attempts(self):
+        queue = FakeQueue()
+        self.ingest(queue, record("3000001", 1000.0))
+        store = WorkspaceStore.existing(self.path)
+        denied = ScriptedModel(fail=RuntimeError("Bedrock AccessDeniedException: not available for this account"))
+        for attempt in (1, 2, 3):
+            worker.handle(store, denied, queue, ("3000001", f"r{attempt}", attempt))
+        self.assertEqual(worker.process(store, ScriptedModel(), "3000001"), "skipped")
+        self.assertEqual(store.retry_failed_investigations(), ["3000001"])
+        self.assertEqual(self.view("3000001")[0]["investigation"]["attempts"], 0)
+        self.assertEqual(worker.process(store, ScriptedModel(), "3000001"), "PASS")
+        self.assertEqual(self.view("3000001")[0]["investigation"]["status"], "done")
+        self.assertEqual(store.retry_failed_investigations(), [], "a finished case is never reset")
+
     def test_duplicate_and_unreadable_messages_are_harmless(self):
         queue = FakeQueue()
         self.ingest(queue, record("3000001", 1000.0))

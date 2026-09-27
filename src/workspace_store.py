@@ -277,6 +277,19 @@ class WorkspaceStore:
                           canonical(trace), None if passed else str(trace.get("error", "Investigation failed."))[:500],
                           identifier))
 
+    def retry_failed_investigations(self):
+        """Give every failed investigation a fresh set of attempts; returns their IDs.
+
+        For an operator who has fixed what made them fail, such as model access.
+        """
+        with closing(self.connect()) as conn, conn:
+            database.begin_write(conn)
+            rows = conn.execute("SELECT case_id FROM workspace_investigations WHERE status='failed' "
+                                "ORDER BY case_id").fetchall()
+            conn.execute("UPDATE workspace_investigations SET status='queued', attempts=0, requested_utc=?, "
+                         "started_utc=NULL, error=NULL WHERE status='failed'", (utc(),))
+        return [row["case_id"] for row in rows]
+
     def pending_investigations(self, older_than_seconds=STALE_SECONDS):
         """Queued or stuck investigations, for a worker's sweep in case a queue message was lost."""
         with closing(self.connect()) as conn, conn:

@@ -11,6 +11,8 @@ inbound network access. Configuration comes from the environment:
     BEDROCK_MODEL_ID         Claude Sonnet 5 model or inference profile ID, for Bedrock
     BEDROCK_REGION           optional; defaults to the queue's region
     BEDROCK_BETA             optional comma-separated Anthropic beta flags
+    RETRY_FAILED_INVESTIGATIONS  set to 1 to give failed cases fresh attempts at startup,
+                             after fixing what made them fail; remove it afterwards
 
 Each attempt is recorded in the database. A message is deleted once its case is
 done or out of attempts; otherwise SQS delivers it again after the visibility
@@ -53,6 +55,7 @@ def process(store, client, case_id):
     """Investigate one case if it still needs it; returns the outcome."""
     case = store.claim_investigation(case_id)
     if case is None:
+        log(case_id=case_id, status="skipped", reason="done, out of attempts, running elsewhere, or not requested")
         return "skipped"
     trace = investigation.investigate(case, client)
     store.finish_investigation(case_id, trace)
@@ -86,6 +89,11 @@ def main():
             log(event="waiting_for_database", reason=str(failure)[:200])
             time.sleep(15)
     log(event="started", model=client.model_id, route=client.route)
+    if os.environ.get("RETRY_FAILED_INVESTIGATIONS") == "1":
+        retried = store.retry_failed_investigations()
+        log(event="retrying_failed", cases=len(retried))
+        for case_id in retried:
+            process(store, client, case_id)
     last_sweep = 0.0
     while not stopping:
         try:
