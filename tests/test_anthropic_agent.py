@@ -262,6 +262,22 @@ class AgentTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "network failure"):
                 agent.AnthropicClient("private-key").complete({})
 
+    def test_http_errors_report_the_apis_own_error_and_nothing_else(self):
+        import io
+        structured = io.BytesIO(json.dumps({"type": "error", "error": {
+            "type": "invalid_request_error", "message": "output_config.format: unsupported"}}).encode())
+        with patch.object(agent.request, "build_opener") as factory:
+            factory.return_value.open.side_effect = HTTPError(agent.ENDPOINT, 400, "Bad Request", {}, structured)
+            with self.assertRaisesRegex(RuntimeError, "HTTP 400 invalid_request_error: output_config.format: unsupported"):
+                agent.AnthropicClient("private-key").complete({})
+        with patch.object(agent.request, "build_opener") as factory:
+            factory.return_value.open.side_effect = HTTPError(agent.ENDPOINT, 502, "Bad Gateway", {},
+                                                              io.BytesIO(b"<html>secret-in-body</html>"))
+            with self.assertRaises(RuntimeError) as raised:
+                agent.AnthropicClient("private-key").complete({})
+            self.assertNotIn("secret", str(raised.exception))
+            self.assertNotIn("private-key", str(raised.exception))
+
     def test_http_success_uses_direct_headers_and_bounded_body(self):
         reply = calls(list(agent.TOOL_METHODS))
         with patch.object(agent.request, "build_opener") as factory:

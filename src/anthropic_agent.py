@@ -268,6 +268,19 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
+def api_error_detail(failure):
+    """The API's own error type and message, only from its structured JSON error body."""
+    try:
+        body = loads(failure.read(8192).decode("utf-8"))
+        problem = body["error"]
+        kind, message = problem["type"], problem["message"]
+        if body.get("type") == "error" and isinstance(kind, str) and isinstance(message, str) and kind.isidentifier():
+            return f" {kind}: {message[:200]}"
+    except Exception:  # not the API's error format: report the status code only
+        pass
+    return ""
+
+
 class AnthropicClient:
     def __init__(self, api_key, timeout=45):
         require(isinstance(api_key, str) and api_key.strip(), "ANTHROPIC_API_KEY is not set.")
@@ -283,9 +296,9 @@ class AnthropicClient:
                 require(len(raw) <= 2_000_000, "API response exceeds the configured size limit.")
                 return loads(raw.decode("utf-8"))
         except error.HTTPError as failure:
-            code = failure.code
+            code, detail = failure.code, api_error_detail(failure)
             failure.close()
-            raise RuntimeError(f"Anthropic HTTP {code}; no automatic retry. Check Console billing, key access and model availability.") from None
+            raise RuntimeError(f"Anthropic HTTP {code}{detail}; no automatic retry. Check Console billing, key access and model availability.") from None
         except TimeoutError:
             raise RuntimeError(f"Anthropic request timed out (configured socket timeout {self.timeout}s); no automatic retry.") from None
         except error.URLError as failure:

@@ -124,6 +124,15 @@ class BedrockClientTests(unittest.TestCase):
         self.assertIn("AccessDeniedException", str(raised.exception))
         self.assertEqual(len(runtime.calls), 1)
 
+    def test_the_worker_uses_anthropics_api_when_a_key_is_configured(self):
+        direct = worker.make_client({"ANTHROPIC_API_KEY": "sk-test-" + "x" * 30}, "ap-southeast-1")
+        self.assertIsInstance(direct, agent.AnthropicClient)
+        self.assertEqual((direct.route, direct.model_id), ("anthropic_api", "claude-sonnet-5"))
+        bedrock = worker.make_client({"BEDROCK_MODEL_ID": "anthropic.claude-sonnet-5"}, "ap-southeast-1")
+        self.assertEqual(bedrock.route, "amazon_bedrock")
+        with self.assertRaises(ValueError):
+            worker.make_client({}, "ap-southeast-1")
+
     def test_real_client_is_configured_for_a_single_attempt(self):
         client = BedrockClient("anthropic.claude-sonnet-5", "ap-southeast-1")
         self.assertEqual(client.runtime.meta.config.retries["total_max_attempts"], 1)
@@ -187,7 +196,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(report["status"], "done")
         self.assertEqual(report["report"]["recommended_action"], "request_more_information")
         self.assertEqual(report["checks"]["citation_paths_and_values"], "PASS")
-        self.assertEqual(report["model"], "apac.anthropic.claude-sonnet-5")
+        self.assertEqual((report["model"], report["route"]), ("apac.anthropic.claude-sonnet-5", "anthropic_api"))
         self.assertEqual(next(q for q in listing if q["transaction_id"] == "3000001")["investigation_status"], "done")
         self.assertFalse(any("fraud_score" in agent.canonical(body) for body in model.bodies),
                          "the agent must never see the model score")

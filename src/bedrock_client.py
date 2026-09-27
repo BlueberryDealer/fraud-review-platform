@@ -20,6 +20,8 @@ MAX_RESPONSE_BYTES = 2_000_000
 
 
 class BedrockClient:
+    route = "amazon_bedrock"
+
     def __init__(self, model_id, region, timeout=90, beta=(), runtime=None):
         require(isinstance(model_id, str) and FAMILY in model_id,
                 "BEDROCK_MODEL_ID must name Claude Sonnet 5 or an inference profile for it.")

@@ -300,7 +300,8 @@ def investigation_view(job):
             "finished_utc": job["finished_utc"], "error": job["error"]}
     if job["trace_json"]:
         trace = loads(job["trace_json"])
-        view.update(model=trace.get("bedrock_model_id"), checks=trace.get("checks"), usage=trace.get("usage"),
+        view.update(model=trace.get("model_id"), route=trace.get("billing_route"), checks=trace.get("checks"),
+                    usage=trace.get("usage"),
                     elapsed_seconds=trace.get("elapsed_seconds"))
     if job["status"] == "done" and job["report_json"]:
         view["report"] = loads(job["report_json"])
