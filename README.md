@@ -17,7 +17,7 @@ every analyst decision. The model advises; a person decides.
 | Held-out average precision | **0.533** (95% interval 0.516–0.551), fifteen times the constant-prior baseline of 0.035 |
 | Review budget of 886 alerts | **777 labelled fraud** (precision 87.7%), against 24 for the baseline |
 | Evaluation | 88,581 test transactions, read once after the model was chosen on a separate validation period |
-| Automated tests | 299, run on every push against SQLite and PostgreSQL, plus a container build |
+| Automated tests | 300, run on every push against SQLite and PostgreSQL, plus a container build |
 | Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation |
 | Security on AWS | 8 of 8 attacks stopped by their controls: network, application and IAM |
 | Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
@@ -100,7 +100,7 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation |
 | `data/` | Data description, field dictionary and one synthetic case; raw data is not committed |
 | `evidence/` | Test records and generated results; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 299 automated tests |
+| `tests/` | 300 automated tests |
 | `docs/` | AWS deployment runbook and editable architecture diagram |
 | `.github/workflows/` | Continuous integration |
 

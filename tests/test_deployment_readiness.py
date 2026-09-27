@@ -121,5 +121,30 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertEqual(calls["connect_timeout"], 2)
 
 
+    def test_image_contains_every_module_the_service_imports(self):
+        # The Dockerfile copies source files by name, so a new module must be added
+        # there too; otherwise the image builds but the service fails at startup.
+        import ast
+        import re
+        copied = set(re.findall(r"src/([A-Za-z_]+\.py)", (ROOT / "Dockerfile.workspace").read_text(encoding="utf-8")))
+        local = {path.stem for path in (ROOT / "src").glob("*.py")}
+        needed, pending = set(), ["run_container_workspace"]
+        while pending:
+            module = pending.pop()
+            if module in needed:
+                continue
+            needed.add(module)
+            tree = ast.parse((ROOT / "src" / f"{module}.py").read_text(encoding="utf-8"))
+            for item in ast.walk(tree):
+                if isinstance(item, ast.Import):
+                    names = [alias.name for alias in item.names]
+                elif isinstance(item, ast.ImportFrom) and item.module:
+                    names = [item.module]
+                else:
+                    continue
+                pending.extend(name.split(".")[0] for name in names if name.split(".")[0] in local)
+        self.assertEqual(sorted(f"{module}.py" for module in needed if f"{module}.py" not in copied), [])
+
+
 if __name__ == "__main__":
     unittest.main()

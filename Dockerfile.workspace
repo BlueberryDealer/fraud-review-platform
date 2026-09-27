@@ -15,7 +15,7 @@ COPY requirements.workspace.txt /app/requirements.workspace.txt
 RUN python -m pip install --no-cache-dir -r requirements.workspace.txt \
     && python -m pip check
 
-COPY src/api.py src/database.py src/analyst_workspace.py src/workspace_store.py \
+COPY src/api.py src/database.py src/analyst_workspace.py src/workspace_store.py src/case_builder.py \
      src/local_review_demo.py src/investigation_tools.py src/case_summary.py \
      src/fraud_scoring.py src/fraud_scoring_native.py src/run_container_workspace.py /app/src/
 COPY src/local_review_assets/ /app/src/local_review_assets/

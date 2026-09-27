@@ -5,7 +5,7 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 299 automated tests in 28 files, all passing on SQLite and on a live
+**In summary:** 300 automated tests in 28 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
 held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
 attacks were each stopped by their control, losing a task caused no failed request, and
@@ -135,10 +135,10 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_functional_check.py` | 5 | The functional check against a real local server, including a deliberate failure |
 | `test_ingestion.py` | 11 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
 | `test_replay_transactions.py` | 5 | Choosing test-period transactions and sending them in batches |
-| `test_deployment_readiness.py` | 10 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, keep-alive and database timeouts |
+| `test_deployment_readiness.py` | 11 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, timeouts, and every imported module present in the image |
 | `test_workspace_container.py` | 10 | Container helper |
 | `test_review_storage_postgres.py` | 14 | PostgreSQL storage, concurrent ingestion and schema upgrade; skipped without `TEST_DATABASE_URL` |
-| **Total** | **299** | |
+| **Total** | **300** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.
