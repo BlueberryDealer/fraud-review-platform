@@ -122,11 +122,13 @@ class DeploymentReadinessTests(unittest.TestCase):
 
 
     def test_image_contains_every_module_the_service_imports(self):
-        # The Dockerfile copies source files by name, so a new module must be added
-        # there too; otherwise the image builds but the service fails at startup.
+        # Source files reach the image only if the default-deny .dockerignore allows
+        # them into the build and the Dockerfile copies them; a new module needs both.
         import ast
         import re
         copied = set(re.findall(r"src/([A-Za-z_]+\.py)", (ROOT / "Dockerfile.workspace").read_text(encoding="utf-8")))
+        allowed = set(re.findall(r"^!src/([A-Za-z_]+\.py)$",
+                                 (ROOT / "Dockerfile.workspace.dockerignore").read_text(encoding="utf-8"), re.M))
         local = {path.stem for path in (ROOT / "src").glob("*.py")}
         needed, pending = set(), ["run_container_workspace"]
         while pending:
@@ -143,7 +145,10 @@ class DeploymentReadinessTests(unittest.TestCase):
                 else:
                     continue
                 pending.extend(name.split(".")[0] for name in names if name.split(".")[0] in local)
-        self.assertEqual(sorted(f"{module}.py" for module in needed if f"{module}.py" not in copied), [])
+        self.assertEqual(sorted(f"{module}.py" for module in needed if f"{module}.py" not in copied), [],
+                         "missing from the Dockerfile COPY list")
+        self.assertEqual(sorted(f"{module}.py" for module in needed if f"{module}.py" not in allowed), [],
+                         "not allowed into the build by Dockerfile.workspace.dockerignore")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ src/**
 !src/database.py
 !src/analyst_workspace.py
 !src/workspace_store.py
+!src/case_builder.py
 !src/local_review_demo.py
 !src/investigation_tools.py
 !src/case_summary.py
