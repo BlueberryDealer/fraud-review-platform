@@ -17,7 +17,11 @@ every analyst decision. The model advises; a person decides.
 | Held-out average precision | **0.533** (95% interval 0.516–0.551), fifteen times the constant-prior baseline of 0.035 |
 | Review budget of 886 alerts | **777 labelled fraud** (precision 87.7%), against 24 for the baseline |
 | Evaluation | 88,581 test transactions, read once after the model was chosen on a separate validation period |
-| Automated tests | 277, run on every push against SQLite and PostgreSQL, plus a container build |
+| Automated tests | 287, run on every push against SQLite and PostgreSQL, plus a container build |
+| Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation |
+| Security on AWS | 8 of 8 attacks stopped by their controls: network, application and IAM |
+| Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
+| Monitoring | Server-error alarm emailed the team about 4 minutes after an outage began, and again on recovery |
 
 Details and every supporting record: [`evidence/README.md`](evidence/README.md).
 
@@ -39,9 +43,10 @@ Contributions: [`TEAM_CONTRIBUTIONS.md`](TEAM_CONTRIBUTIONS.md). AI use:
 
 Analysts reach an Application Load Balancer from allowlisted addresses. It routes to two
 Fargate tasks in different availability zones, each running the analyst workspace with
-the model baked into its image. Reviews are stored in a Multi-AZ PostgreSQL database in
-private subnets. Secrets come from Secrets Manager, logs and alarms go to CloudWatch, and
-the task count scales between two and four. Model training and the investigation agent run
+the model baked into its image. Reviews are stored in PostgreSQL in a private subnet with
+no route to the internet. Secrets come from Secrets Manager, logs go to CloudWatch, alarms
+email the team, and the task count scales between two and four. The service runs in
+Singapore, `ap-southeast-1`, on a personal AWS account. Model training and the investigation agent run
 offline; the deployed service makes no LLM calls. Step-by-step deployment:
 [`docs/aws-deployment.md`](docs/aws-deployment.md).
 
@@ -78,8 +83,8 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 | Model | Python 3.13, XGBoost 3.0.5, scikit-learn 1.8.0, pandas 3.0.5, NumPy 2.5.3 |
 | Service | FastAPI 0.141.1, Uvicorn 0.53.0 |
 | Storage | PostgreSQL through psycopg 3.3.6 in the cloud; SQLite locally and in tests |
-| Container | Docker, base image pinned by digest, non-root, read-only filesystem |
-| AWS | ECS Fargate, Application Load Balancer, RDS PostgreSQL Multi-AZ, Secrets Manager, ECR, CloudWatch, Application Auto Scaling; Cognito optional |
+| Container | Docker, Debian 13 base image pinned by digest, non-root, read-only filesystem |
+| AWS | ECS Fargate, Application Load Balancer, RDS PostgreSQL, Secrets Manager, ECR, CloudWatch, SNS, Application Auto Scaling, IAM |
 | Delivery | GitHub Actions |
 | Investigation agent | Anthropic Messages API, `claude-sonnet-5`, run offline |
 | Data | IEEE-CIS Fraud Detection, Vesta Corporation, via Kaggle |
@@ -93,7 +98,7 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation |
 | `data/` | Data description, field dictionary and one synthetic case; raw data is not committed |
 | `evidence/` | Test records and generated results; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 277 automated tests |
+| `tests/` | 287 automated tests |
 | `docs/` | AWS deployment runbook and editable architecture diagram |
 | `.github/workflows/` | Continuous integration |
 
@@ -112,5 +117,9 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
   illustrative, not a validated threshold.
 - The investigation agent's citations and protocol are verified, but its usefulness
   compared with the deterministic summary has not been evaluated.
-- AWS Academy Learner Lab restricts NAT gateways and custom IAM roles, so tasks run in
-  public subnets behind a restrictive security group and use the lab's pre-made role.
+- The service is served over plain HTTP, so review notes and the write token cross the
+  internet unencrypted between the analyst and the load balancer.
+- The database runs in one availability zone, because Multi-AZ requires a paid account
+  plan. The service stays up while the database is down, but no review can be saved.
+- Tasks run in public subnets rather than behind a NAT gateway, saving about a dollar a
+  day per zone. Their security group admits nothing except the load balancer.

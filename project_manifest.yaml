@@ -21,15 +21,16 @@ team:
 architecture:
   diagram: "evidence/architecture.png"
   service_model: "PaaS: containers on Amazon ECS Fargate with managed Amazon RDS; the offline investigation agent consumes a SaaS LLM API"
-  deployment_model: "Public cloud (AWS), single region (us-east-1), multi-AZ"
+  deployment_model: "Public cloud (AWS), single region (ap-southeast-1); two availability zones for the service, one for the database"
   components:
     - "Application Load Balancer fraud-review-alb, health checks on /livez"
     - "Analyst workspace on ECS Fargate, two tasks in two availability zones (src/analyst_workspace.py, src/run_container_workspace.py, Dockerfile.workspace)"
     - "Scoring model bundle, XGBoost with native categorical features (src/models/scoring-model-v3)"
-    - "Review database, Amazon RDS PostgreSQL Multi-AZ (src/database.py, src/workspace_store.py)"
+    - "Review database, Amazon RDS PostgreSQL fraud-review-db, single-AZ in a private subnet (src/database.py, src/workspace_store.py)"
     - "AWS Secrets Manager: fraud-review/database-url, fraud-review/write-token"
     - "Amazon ECR repository fraud-review, images tagged with the git commit"
-    - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights and alarms"
+    - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights, and two alarms emailed through SNS topic fraud-review-alerts"
+    - "IAM: task execution role fraud-review-task-execution-role; no task role; push-only user fraud-review-image-pusher"
     - "Application Auto Scaling, 2 to 4 tasks on requests per target"
     - "Offline analytics pipeline (analytics/)"
     - "Offline investigation agent (src/anthropic_agent.py)"
@@ -62,7 +63,12 @@ run:
 deployment:
   runbook: "docs/aws-deployment.md"
   container: "Dockerfile.workspace"
-  region: "us-east-1"
+  region: "ap-southeast-1"
+  account: "Personal AWS account on the free plan"
+  ecs_service: "fraud-review-service-s70gg4vi"
+  task_definition: "fraud-review:4"
+  image_tag: "a7535bde89df"
+  configuration_export: "evidence/aws/config"
 declarations:
   ai_use: "AI_USE_DECLARATION.md"
   contributions: "TEAM_CONTRIBUTIONS.md"

@@ -86,8 +86,8 @@ limited, text is rendered safely, and a restrictive Content-Security-Policy is s
 endpoints are exempt from the Host check because the load balancer addresses tasks by IP.
 
 The reviewer is currently recorded as `local-demo-analyst` for every decision. Recording
-the signed-in analyst requires the load balancer sign-in described in
-`docs/aws-deployment.md` and a small change to read its identity header.
+the signed-in analyst requires sign-in at the load balancer, which is not
+set up, and a small change to read the identity header it adds.
 
 ### Configuration
 

@@ -49,7 +49,7 @@ def summarise(path, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--base", required=True, help="e.g. http://my-alb-123.us-east-1.elb.amazonaws.com")
+    parser.add_argument("--base", required=True, help="e.g. http://my-alb-123.ap-southeast-1.elb.amazonaws.com")
     parser.add_argument("--paths", nargs="+", default=["/livez"])
     parser.add_argument("--seconds", type=int, default=300)
     parser.add_argument("--timeout", type=float, default=3.0)

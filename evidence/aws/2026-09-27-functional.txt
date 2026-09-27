@@ -1,0 +1,37 @@
+Functional check run 2026-09-27T02:36:23+00:00 against the deployed service, task definition fraud-review:4
+Result: PASS, 17 of 17 checks passed
+
+F1   PASS  Service is alive
+      expected 200 alive; actual 200 alive
+F2   PASS  Service is ready and reports its storage
+      expected 200 ready, postgresql; actual 200 postgresql
+F3   PASS  Analyst workspace page loads
+      expected 200 page; actual 200 page
+F4   PASS  Session issues a write token (value not shown)
+      expected 200 with token of 32+ characters; actual 200 token issued
+F5   PASS  Review queue lists at least one case
+      expected 200, 1 or more cases; actual 200, 1 case(s)
+F6   PASS  Case shows a model score and its review history
+      expected 200, score between 0 and 1; actual 200, score 0.08834649622440338, revision 3, 3 history entries
+F7   PASS  Valid review is saved as the next revision
+      expected 200, revision 4, not a replay; actual 200, revision 4, replayed False
+F8   PASS  Retrying the same request does not save it twice
+      expected 200, replayed, revision still 4; actual 200, replayed True, revision 4
+F9   PASS  A request ID cannot be reused for a different decision
+      expected 409; actual 409
+F10  PASS  Saving over someone else's newer review is refused
+      expected 409; actual 409
+F11  PASS  Unknown review status is rejected
+      expected 400; actual 400
+F12  PASS  Blank note is rejected
+      expected 400; actual 400
+F13  PASS  Note over 2,000 characters is rejected
+      expected 400; actual 400
+F14  PASS  Unexpected fields are rejected
+      expected 400; actual 400
+F15  PASS  Review for an unknown case is rejected
+      expected 404; actual 404
+F16  PASS  Non-JSON request body is rejected
+      expected 415; actual 415
+F17  PASS  Saved review is returned on every one of 6 reloads
+      expected 6 of 6 show revision 4; actual 6 of 6

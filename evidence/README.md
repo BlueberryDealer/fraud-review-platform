@@ -5,22 +5,39 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 277 automated tests in 26 files, all passing on SQLite and on a live
+**In summary:** 287 automated tests in 27 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
-held-out test transactions, fifteen times the constant-prior baseline. Every push runs
+held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
+attacks were each stopped by their control, losing a task caused no failed request, and
+a nine-minute database outage left the service's health check at 100%. Every push runs
 the full suite and a container build in continuous integration.
 
 ## Required test records
 
 | Brief requirement | Record | Status |
 | --- | --- | --- |
-| Functional workflow test | [`test-functional.md`](test-functional.md) | Pipeline and API verified locally; deployed workflow pending |
-| Security control test | [`test-security.md`](test-security.md) | Pending deployment, `docs/aws-deployment.md` phase 12.1 |
+| Functional workflow test | [`test-functional.md`](test-functional.md) | Complete: 17 of 17 on AWS |
+| Security control test | [`test-security.md`](test-security.md) | Complete: 8 of 8 on AWS |
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
-| Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Pending deployment, phase 12.2 |
-| Monitoring | [`monitoring.md`](monitoring.md) | Pending deployment, phases 11 and 12.3 |
-| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Pending deployment |
+| Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
+| Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarm fired and cleared by email during a real outage |
+| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 31 threats, verified against the exported configuration |
 | Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `docs/architecture.svg` |
+
+## Deployed service on AWS
+
+Run against the live service in `ap-southeast-1` on 25 and 26 September 2026.
+
+| Record | What it establishes | Result | Artefacts |
+| --- | --- | --- | --- |
+| [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt` |
+| [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack | 8 of 8 stopped | `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
+| [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
+| [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began; OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json` |
+| [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable | `aws/config/` |
+
+`aws/config/` holds 31 read-only exports of the live configuration, with the account ID,
+addresses and email redacted.
 
 ## Cloud data and analytics/AI
 
@@ -116,10 +133,11 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_case_api.py` | 7 | Development API |
 | `test_local_review_demo.py` | 13 | Synthetic review workflow |
 | `test_analyst_workspace.py` | 12 | Analyst workspace |
-| `test_deployment_readiness.py` | 5 | Shared write token, `/livez`, health checks behind a load balancer |
+| `test_functional_check.py` | 5 | The functional check against a real local server, including a deliberate failure |
+| `test_deployment_readiness.py` | 10 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, keep-alive and database timeouts |
 | `test_workspace_container.py` | 10 | Container helper |
 | `test_review_storage_postgres.py` | 11 | PostgreSQL storage; skipped without `TEST_DATABASE_URL` |
-| **Total** | **277** | |
+| **Total** | **287** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.

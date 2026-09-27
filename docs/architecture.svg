@@ -1,61 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1010" width="1600" height="1010" font-family="Segoe UI, Calibri, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A8090"/></marker></defs>
 <rect width="1600" height="1010" fill="#FFF"/>
-<text x="40" y="42" font-size="19" font-weight="700" fill="#1B1E26" text-anchor="start">Fraud review platform — deployment architecture</text>
-<text x="40" y="64" font-size="12.5" font-weight="400" fill="#6E7585" text-anchor="start">Dashed borders are trust boundaries. Labels match repository paths and resource names in docs/aws-deployment.md.</text>
+<text x="40" y="42" font-size="19" font-weight="700" fill="#1B1E26" text-anchor="start">Fraud review platform — deployed architecture</text>
+<text x="40" y="64" font-size="12.5" font-weight="400" fill="#6E7585" text-anchor="start">As deployed on 26 September 2026. Dashed borders are trust boundaries; names match the AWS resources and repository paths.</text>
 <circle cx="86" cy="266" r="13" fill="#FFF" stroke="#1B1E26" stroke-width="1.8"/>
 <path d="M86 279 L86 314 M66 294 L106 294 M86 314 L70 342 M86 314 L102 342" stroke="#1B1E26" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 <text x="86" y="364" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="middle">Fraud analyst</text>
 <text x="86" y="381" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="middle">browser, allowlisted IP</text>
 <rect x="190" y="92" width="1060" height="660" rx="8" fill="#FCFCFD" stroke="#9AA2B1" stroke-width="1.6"/>
-<text x="206" y="116" font-size="13" font-weight="700" fill="#1B1E26" text-anchor="start">AWS Region — us-east-1 (Learner Lab)</text>
+<text x="206" y="116" font-size="13" font-weight="700" fill="#1B1E26" text-anchor="start">AWS Region — ap-southeast-1 (Singapore)</text>
 <rect x="210" y="132" width="690" height="600" rx="6" fill="#FBFCFE" stroke="#3B6FA8" stroke-width="1.6" stroke-dasharray="6 4"/>
 <text x="226" y="155" font-size="12.5" font-weight="700" fill="#3B6FA8" text-anchor="start">VPC fraud-review-vpc  10.0.0.0/16 — trust boundary</text>
 <rect x="236" y="170" width="640" height="58" rx="5" fill="#F2F6FB" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="236" y="170" width="4" height="58" rx="2" fill="#3B6FA8"/>
 <text x="251" y="191" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Application Load Balancer  fraud-review-alb</text>
-<text x="251" y="208" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">team IPs only · health checks on /livez · spans both zones · optional HTTPS with Cognito sign-in</text>
+<text x="251" y="208" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">team IPs only · health checks on /livez · both zones · invalid headers dropped</text>
 <rect x="236" y="246" width="310" height="356" rx="5" fill="#FFF" stroke="#B9C2D2" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text x="250" y="268" font-size="11.5" font-weight="700" fill="#6E7585" text-anchor="start">Availability zone A</text>
+<text x="250" y="268" font-size="11.5" font-weight="700" fill="#6E7585" text-anchor="start">Zone ap-southeast-1a</text>
 <rect x="248" y="280" width="286" height="156" rx="4" fill="#F9FBF9" stroke="#CFD8D1" stroke-width="1.1"/>
 <text x="260" y="298" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Public subnet 10.0.1.0/24</text>
 <rect x="260" y="306" width="262" height="120" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="260" y="306" width="4" height="120" rx="2" fill="#3F7D52"/>
 <text x="275" y="327" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">ECS Fargate task — workspace</text>
-<text x="275" y="344" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">non-root, read-only filesystem</text>
-<text x="275" y="360" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">capabilities dropped · 0.5 vCPU, 1 GB</text>
-<text x="275" y="376" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/analyst_workspace.py</text>
-<text x="275" y="391" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/models/scoring-model-v3</text>
+<text x="275" y="344" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">scores cases with the v3 model</text>
+<text x="275" y="360" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">non-root · read-only · 0.5 vCPU, 1 GB</text>
+<text x="275" y="376" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">image fraud-review:a7535bde89df</text>
+<text x="275" y="391" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">task definition fraud-review:4</text>
 <rect x="248" y="448" width="286" height="146" rx="4" fill="#FAF9FC" stroke="#D6D1DD" stroke-width="1.1"/>
-<text x="260" y="466" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Private subnet 10.0.11.0/24 · no internet route</text>
-<rect x="260" y="474" width="262" height="108" rx="5" fill="#F2F6FB" stroke="#C9CFDA" stroke-width="1.4"/>
-<rect x="260" y="474" width="4" height="108" rx="2" fill="#3B6FA8"/>
-<text x="275" y="495" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">RDS PostgreSQL — primary</text>
-<text x="275" y="512" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">reviews, history and audit trail</text>
-<text x="275" y="528" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">encrypted at rest, TLS in transit</text>
+<text x="260" y="466" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Private 10.0.11.0/24 · no route out</text>
 <rect x="566" y="246" width="310" height="356" rx="5" fill="#FFF" stroke="#B9C2D2" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text x="580" y="268" font-size="11.5" font-weight="700" fill="#6E7585" text-anchor="start">Availability zone B</text>
+<text x="580" y="268" font-size="11.5" font-weight="700" fill="#6E7585" text-anchor="start">Zone ap-southeast-1b</text>
 <rect x="578" y="280" width="286" height="156" rx="4" fill="#F9FBF9" stroke="#CFD8D1" stroke-width="1.1"/>
 <text x="590" y="298" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Public subnet 10.0.2.0/24</text>
 <rect x="590" y="306" width="262" height="120" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="590" y="306" width="4" height="120" rx="2" fill="#3F7D52"/>
 <text x="605" y="327" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">ECS Fargate task — workspace</text>
-<text x="605" y="344" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">non-root, read-only filesystem</text>
-<text x="605" y="360" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">capabilities dropped · 0.5 vCPU, 1 GB</text>
-<text x="605" y="376" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">image fraud-review:&lt;git-commit&gt;</text>
-<text x="605" y="391" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/workspace_store.py</text>
+<text x="605" y="344" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">scores cases with the v3 model</text>
+<text x="605" y="360" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">non-root · read-only · 0.5 vCPU, 1 GB</text>
+<text x="605" y="376" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">image fraud-review:a7535bde89df</text>
+<text x="605" y="391" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">task definition fraud-review:4</text>
 <rect x="578" y="448" width="286" height="146" rx="4" fill="#FAF9FC" stroke="#D6D1DD" stroke-width="1.1"/>
-<text x="590" y="466" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Private subnet 10.0.12.0/24 · no internet route</text>
+<text x="590" y="466" font-size="10.5" font-weight="600" fill="#6E7585" text-anchor="start">Private 10.0.12.0/24 · no route out</text>
+<rect x="260" y="474" width="262" height="108" rx="5" fill="#FFFFFF" stroke="#C9CFDA" stroke-width="1.4" stroke-dasharray="4 3"/>
+<rect x="260" y="474" width="4" height="108" rx="2" fill="#8A909C"/>
+<text x="275" y="495" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">No database instance</text>
+<text x="275" y="512" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">reserved for a Multi-AZ standby,</text>
+<text x="275" y="528" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">which needs a paid account plan</text>
 <rect x="590" y="474" width="262" height="108" rx="5" fill="#F2F6FB" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="590" y="474" width="4" height="108" rx="2" fill="#3B6FA8"/>
-<text x="605" y="495" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">RDS PostgreSQL — standby</text>
-<text x="605" y="512" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">Multi-AZ synchronous replica</text>
-<text x="605" y="528" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">promoted automatically on failover</text>
+<text x="605" y="495" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">RDS PostgreSQL  fraud-review-db</text>
+<text x="605" y="512" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">single-AZ, db.t4g.micro</text>
+<text x="605" y="528" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">encrypted at rest, TLS required</text>
+<text x="605" y="544" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">1-day automated backups</text>
 <rect x="236" y="612" width="640" height="108" rx="5" fill="#FFFFFF" stroke="#C9CFDA" stroke-width="1.2"/>
 <text x="250" y="634" font-size="12" font-weight="700" fill="#1B1E26" text-anchor="start">Security group chain</text>
-<text x="250" y="656" font-size="11.5" font-weight="400" fill="#1B1E26" text-anchor="start" font-family="Consolas, monospace">fraud-alb-sg   admits team IPs on 80 / 443</text>
+<text x="250" y="656" font-size="11.5" font-weight="400" fill="#1B1E26" text-anchor="start" font-family="Consolas, monospace">fraud-alb-sg   admits team IPs on 80</text>
 <text x="250" y="676" font-size="11.5" font-weight="400" fill="#1B1E26" text-anchor="start" font-family="Consolas, monospace">fraud-task-sg  admits 8765 from fraud-alb-sg only</text>
-<text x="250" y="696" font-size="11.5" font-weight="400" fill="#1B1E26" text-anchor="start" font-family="Consolas, monospace">fraud-db-sg    admits 5432 from fraud-task-sg only</text>
+<text x="250" y="696" font-size="11.5" font-weight="400" fill="#1B1E26" text-anchor="start" font-family="Consolas, monospace">fraud-db-sg    admits 5432 from fraud-task-sg only; no outbound</text>
 <rect x="930" y="170" width="300" height="66" rx="5" fill="#FDF6E8" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="930" y="170" width="4" height="66" rx="2" fill="#B07A18"/>
 <text x="945" y="191" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">AWS Secrets Manager</text>
@@ -64,42 +65,44 @@
 <rect x="930" y="252" width="300" height="66" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="930" y="252" width="4" height="66" rx="2" fill="#3F7D52"/>
 <text x="945" y="273" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Amazon ECR  fraud-review</text>
-<text x="945" y="290" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">image tagged with the git commit</text>
-<text x="945" y="306" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">vulnerability scan on push</text>
+<text x="945" y="290" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">immutable tags, scan on push</text>
+<text x="945" y="306" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">Debian 13 base, provenance attached</text>
 <rect x="930" y="334" width="300" height="82" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="930" y="334" width="4" height="82" rx="2" fill="#3F7D52"/>
 <text x="945" y="355" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Amazon CloudWatch</text>
-<text x="945" y="372" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">log group /ecs/fraud-review</text>
+<text x="945" y="372" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">logs /ecs/fraud-review, 14 days</text>
 <text x="945" y="388" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">Container Insights</text>
-<text x="945" y="404" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">alarms: unhealthy targets, target 5xx</text>
+<text x="945" y="404" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">2 alarms, emailed through SNS</text>
 <rect x="930" y="432" width="300" height="66" rx="5" fill="#F7F3FA" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="930" y="432" width="4" height="66" rx="2" fill="#7C5899"/>
 <text x="945" y="453" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Application Auto Scaling</text>
 <text x="945" y="470" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">2 to 4 tasks</text>
-<text x="945" y="486" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">target: ALB requests per target</text>
-<rect x="930" y="514" width="300" height="66" rx="5" fill="#FDF6E8" stroke="#C9CFDA" stroke-width="1.4" stroke-dasharray="4 3"/>
-<rect x="930" y="514" width="4" height="66" rx="2" fill="#B07A18"/>
-<text x="945" y="535" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Amazon Cognito (optional)</text>
-<text x="945" y="552" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">analyst sign-in at the load balancer</text>
-<text x="945" y="568" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">docs/aws-deployment.md, phase 13</text>
+<text x="945" y="486" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">target: 50 requests per task</text>
+<rect x="930" y="514" width="300" height="98" rx="5" fill="#FDF6E8" stroke="#C9CFDA" stroke-width="1.4"/>
+<rect x="930" y="514" width="4" height="98" rx="2" fill="#B07A18"/>
+<text x="945" y="535" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">AWS IAM</text>
+<text x="945" y="552" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">execution role: pull, log, 2 secrets</text>
+<text x="945" y="568" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">task role: none — app holds no AWS access</text>
+<text x="945" y="584" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">push user: one repository only</text>
 <rect x="1280" y="92" width="292" height="660" rx="8" fill="#FFFFFF" stroke="#8A909C" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1296" y="116" font-size="13" font-weight="700" fill="#1B1E26" text-anchor="start">Outside AWS — run by the team</text>
+<text x="1296" y="116" font-size="13" font-weight="700" fill="#1B1E26" text-anchor="start">Development — outside AWS</text>
 <rect x="1294" y="134" width="264" height="96" rx="5" fill="#F7F3FA" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="1294" y="134" width="4" height="96" rx="2" fill="#7C5899"/>
-<text x="1309" y="155" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Analytics pipeline</text>
+<text x="1309" y="155" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Model training, run once</text>
 <text x="1309" y="172" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">IEEE-CIS data, chronological split</text>
-<text x="1309" y="188" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">baselines, model selection</text>
+<text x="1309" y="188" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">test set evaluated once</text>
 <text x="1309" y="204" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">analytics/*.py</text>
 <rect x="1294" y="262" width="264" height="80" rx="5" fill="#F7F3FA" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="1294" y="262" width="4" height="80" rx="2" fill="#7C5899"/>
-<text x="1309" y="283" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Scoring model bundle</text>
-<text x="1309" y="300" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">verified at image build time</text>
-<text x="1309" y="316" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/models/scoring-model-v3</text>
+<text x="1309" y="283" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Trained model file</text>
+<text x="1309" y="300" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">copied into the image; scoring</text>
+<text x="1309" y="316" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">runs in AWS, not here</text>
+<text x="1309" y="332" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/models/scoring-model-v3</text>
 <rect x="1294" y="392" width="264" height="96" rx="5" fill="#F7F3FA" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="1294" y="392" width="4" height="96" rx="2" fill="#7C5899"/>
 <text x="1309" y="413" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Investigation agent (batch)</text>
 <text x="1309" y="430" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">case-scoped tools, cited output</text>
-<text x="1309" y="446" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">traces committed as evidence</text>
+<text x="1309" y="446" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">not called by the service</text>
 <text x="1309" y="462" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">src/anthropic_agent.py</text>
 <rect x="1294" y="530" width="264" height="112" rx="6" fill="#FFF" stroke="#B3202B" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="1426" y="552" font-size="11" font-weight="700" fill="#B3202B" text-anchor="middle">Outside trust boundary</text>
@@ -111,7 +114,7 @@
 <rect x="1294" y="662" width="264" height="74" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="1294" y="662" width="4" height="74" rx="2" fill="#3F7D52"/>
 <text x="1309" y="683" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Continuous integration</text>
-<text x="1309" y="700" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">268 tests on SQLite and PostgreSQL</text>
+<text x="1309" y="700" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">287 tests on SQLite and PostgreSQL</text>
 <text x="1309" y="716" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">container build on every push</text>
 <text x="1309" y="732" font-size="10.5" font-weight="400" fill="#3B6FA8" text-anchor="start" font-family="Consolas, monospace">.github/workflows/tests.yml</text>
 <line x1="132" y1="278" x2="236" y2="202" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
@@ -121,63 +124,57 @@
 <circle cx="440" cy="262" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="440" y="266" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">2</text>
 <line x1="770" y1="228" x2="770" y2="306" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="440" y1="426" x2="440" y2="474" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
-<circle cx="440" cy="438" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="440" y="442" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">3</text>
-<line x1="700" y1="426" x2="522" y2="510" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="520" y1="528" x2="590" y2="528" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="4 3"/>
-<circle cx="555" cy="516" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="555" y="520" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">4</text>
+<line x1="500" y1="426" x2="640" y2="474" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="506" cy="437" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
+<text x="506" y="441" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">3</text>
+<line x1="721" y1="426" x2="721" y2="474" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="852" y1="322" x2="930" y2="205" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="890" cy="258" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="890" y="262" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">5</text>
+<text x="890" y="262" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">4</text>
 <line x1="930" y1="285" x2="852" y2="346" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="890" cy="312" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="890" y="316" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">6</text>
+<text x="890" y="316" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">5</text>
 <line x1="852" y1="370" x2="930" y2="375" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="890" cy="366" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="890" y="370" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">7</text>
+<text x="890" y="370" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">6</text>
 <line x1="930" y1="465" x2="852" y2="400" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="890" cy="440" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="890" y="444" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">8</text>
+<text x="890" y="444" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">7</text>
 <line x1="1426" y1="230" x2="1426" y2="262" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="1294" y1="300" x2="1230" y2="285" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="1262" cy="285" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="1262" y="289" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">9</text>
+<text x="1262" y="289" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">8</text>
 <line x1="1426" y1="488" x2="1426" y2="562" stroke="#7A8090" stroke-width="1.5" marker-end="url(#a)"/>
 <circle cx="1426" cy="512" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="1426" y="516" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">10</text>
+<text x="1426" y="516" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">9</text>
 <text x="40" y="774" font-size="12.5" font-weight="700" fill="#6E7585" text-anchor="start">Request and data flow</text>
 <circle cx="49" cy="788" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="49" y="792" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">1</text>
 <text x="66" y="792" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Analyst reaches the load balancer from an allowlisted address</text>
 <circle cx="829" cy="788" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="829" y="792" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">2</text>
-<text x="846" y="792" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Load balancer routes to a healthy task; checks /livez, which never queries the database</text>
+<text x="846" y="792" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Load balancer routes to a healthy task; /livez never queries the database</text>
 <circle cx="49" cy="814" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="49" y="818" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">3</text>
-<text x="66" y="818" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Task reads and writes reviews over TLS; both tasks use the primary</text>
+<text x="66" y="818" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Both tasks read and write reviews on the one database, over TLS</text>
 <circle cx="829" cy="814" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="829" y="818" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">4</text>
-<text x="846" y="818" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Synchronous replication to the standby in the other zone</text>
+<text x="846" y="818" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Secrets injected at task start by the execution role, never stored in the image</text>
 <circle cx="49" cy="840" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="49" y="844" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">5</text>
-<text x="66" y="844" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Secrets injected into each task at start, never stored in the image</text>
+<text x="66" y="844" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Task image pulled from ECR</text>
 <circle cx="829" cy="840" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="829" y="844" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">6</text>
-<text x="846" y="844" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Task image pulled from ECR</text>
+<text x="846" y="844" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Logs and metrics to CloudWatch; alarms email the team on failure and recovery</text>
 <circle cx="49" cy="866" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="49" y="870" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">7</text>
-<text x="66" y="870" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Logs and metrics to CloudWatch; alarms on unhealthy targets and 5xx</text>
+<text x="66" y="870" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Task count adjusted between 2 and 4 by request load</text>
 <circle cx="829" cy="866" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="829" y="870" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">8</text>
-<text x="846" y="870" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Task count adjusted between 2 and 4 by request load</text>
+<text x="846" y="870" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Model trained offline, copied into the image, which is pushed tagged with the commit</text>
 <circle cx="49" cy="892" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="49" y="896" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">9</text>
-<text x="66" y="896" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Bundle built offline, baked into the image, pushed tagged with the commit</text>
-<circle cx="829" cy="892" r="9.5" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
-<text x="829" y="896" font-size="11" font-weight="700" fill="#1B1E26" text-anchor="middle">10</text>
-<text x="846" y="896" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Batch agent calls the provider; traces saved as evidence</text>
-<text x="40" y="972" font-size="11" font-weight="400" fill="#6E7585" text-anchor="start">Tasks sit in public subnets and reach AWS services directly because Learner Lab restricts NAT gateways; the task security group still admits nothing but the load balancer.</text>
-<text x="40" y="990" font-size="11" font-weight="400" fill="#6E7585" text-anchor="start">Region shown is the Learner Lab default. Confirm it with phase 2 of docs/aws-deployment.md before submission.</text>
+<text x="66" y="896" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Batch agent calls the provider; traces saved as evidence</text>
+<text x="40" y="972" font-size="11" font-weight="400" fill="#6E7585" text-anchor="start">Tasks sit in public subnets and reach AWS services directly: a NAT gateway was rejected on cost, about a dollar a day per zone. The task security group still admits nothing but the load balancer.</text>
+<text x="40" y="990" font-size="11" font-weight="400" fill="#6E7585" text-anchor="start">Personal AWS account on the free plan. The database is single-AZ because Multi-AZ requires a paid plan; the tasks remain in two zones.</text>
 </svg>
