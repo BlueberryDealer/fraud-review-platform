@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import api
 import case_builder
 import local_review_demo
+import workspace_store
 
 BASE = "http://127.0.0.1:8765"
 KEY = "k" * 40
@@ -173,10 +174,30 @@ class UpgradeTests(unittest.TestCase):
                 detail = c.get(f"/api/cases/{case['transaction_id']}").json()
             with closing(sqlite3.connect(path)) as conn:
                 version = conn.execute("SELECT version FROM workspace_meta").fetchone()[0]
-        self.assertEqual(version, 2)
+        self.assertEqual(version, workspace_store.SCHEMA_VERSION)
         self.assertEqual([(q["transaction_id"], q["source"], q["review_status"]) for q in queue],
                          [(case["transaction_id"], "synthetic", "closed_no_action")])
         self.assertEqual(detail["review"]["history"][0]["note"], "Reviewed before the upgrade.")
+
+    def test_version_2_database_gains_investigations_and_keeps_everything(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reviews.sqlite"
+            with patch.dict(os.environ, {"INGEST_KEY": KEY}):
+                app = api.create_workspace_app(scoring="fixture", database_path=path)
+                with TestClient(app, base_url=BASE) as c:
+                    c.post("/api/transactions", headers={"X-Ingest-Key": KEY},
+                           json={"transactions": [record("3000001", 1000.0)]})
+            with closing(sqlite3.connect(path)) as conn, conn:
+                conn.execute("DROP TABLE workspace_investigations")
+                conn.execute("UPDATE workspace_meta SET version=2")
+            with TestClient(api.create_workspace_app(scoring="fixture", database_path=path), base_url=BASE) as c:
+                queue = c.get("/api/cases").json()
+                detail = c.get("/api/cases/3000001").json()
+            with closing(sqlite3.connect(path)) as conn:
+                version = conn.execute("SELECT version FROM workspace_meta").fetchone()[0]
+        self.assertEqual(version, 3)
+        self.assertEqual({q["transaction_id"] for q in queue}, {"3000001", "demo-transaction-001"})
+        self.assertEqual(detail["investigation"], {"status": "not_requested"})
 
 
 if __name__ == "__main__":

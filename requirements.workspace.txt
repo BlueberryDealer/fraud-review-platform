@@ -23,5 +23,11 @@ h11==0.16.0
 # PostgreSQL review storage when DATABASE_URL is set; SQLite needs nothing extra.
 psycopg==3.3.6
 psycopg-binary==3.3.6
+# AWS SDK: SQS for investigations and Bedrock for the agent, signed with the task's IAM role.
+boto3==1.43.103
+botocore==1.43.103
+s3transfer==0.19.2
+jmespath==1.1.0
+urllib3==2.8.0
 # The Linux XGBoost wheel may also install platform-specific dependencies.
 # Record `pip freeze` from the built image; this is not a hash-locked wheel set.

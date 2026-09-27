@@ -12,7 +12,10 @@ from local_review_demo import canonical, hash_value, loads, require, utc, STATUS
 ACTOR = "local-demo-analyst"
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+INVESTIGATE_BANDS = ("High",)
+MAX_ATTEMPTS = 3
+STALE_SECONDS = 600
 MAX_QUEUE = 500
 
 
@@ -45,12 +48,12 @@ class WorkspaceStore:
                     "Existing database is not an analyst workspace. Choose a new database path.")
             conn.execute("CREATE TABLE IF NOT EXISTS workspace_meta (version INTEGER PRIMARY KEY)")
             versions = [r[0] for r in conn.execute("SELECT version FROM workspace_meta")]
-            require(versions in ([], [1], [SCHEMA_VERSION]), "Unsupported workspace database version.")
+            require(versions in ([], [1], [2], [SCHEMA_VERSION]), "Unsupported workspace database version.")
             if not versions:
                 conn.execute("INSERT INTO workspace_meta VALUES (?)", (SCHEMA_VERSION,))
-            elif versions == [1]:
-                # Version 2 adds received transactions and the queue; existing cases
-                # and reviews are kept and given queue entries below.
+            elif versions[0] < SCHEMA_VERSION:
+                # Version 2 added received transactions and the queue; version 3 adds
+                # investigations. Existing cases and reviews are kept.
                 conn.execute("UPDATE workspace_meta SET version=?", (SCHEMA_VERSION,))
             database.create_review_schema(conn)
             conn.execute("""CREATE TABLE IF NOT EXISTS workspace_cases (
@@ -77,6 +80,10 @@ class WorkspaceStore:
                 case_id TEXT PRIMARY KEY REFERENCES workspace_cases(id),
                 fraud_score DOUBLE PRECISION NOT NULL, risk_band TEXT NOT NULL, amount TEXT,
                 identity_present INTEGER NOT NULL, source TEXT NOT NULL, received_utc TEXT NOT NULL)""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS workspace_investigations (
+                case_id TEXT PRIMARY KEY REFERENCES workspace_cases(id), status TEXT NOT NULL,
+                attempts INTEGER NOT NULL, requested_utc TEXT NOT NULL, started_utc TEXT, finished_utc TEXT,
+                report_json TEXT, trace_json TEXT, error TEXT)""")
             missing = conn.execute("SELECT c.id, c.snapshot FROM workspace_cases c LEFT JOIN workspace_queue q "
                                    "ON q.case_id = c.id WHERE q.case_id IS NULL").fetchall()
             for row in missing:
@@ -104,7 +111,9 @@ class WorkspaceStore:
             history = [dict(r) for r in conn.execute(
                 "SELECT revision,status,note,actor,created_utc FROM workspace_reviews WHERE case_id=? ORDER BY revision DESC",
                 (identifier,))]
-        return {**case, "review": {"status": row["status"], "revision": row["revision"], "history": history}}
+            job = conn.execute("SELECT * FROM workspace_investigations WHERE case_id=?", (identifier,)).fetchone()
+        return {**case, "review": {"status": row["status"], "revision": row["revision"], "history": history},
+                "investigation": investigation_view(job)}
 
     def save_review(self, identifier, payload):
         require(isinstance(payload, dict) and set(payload) == {"status", "note", "expected_revision", "request_id"},
@@ -143,21 +152,35 @@ class WorkspaceStore:
                 replayed = False
         return {"case": self.get_case(identifier), "replayed": replayed}
 
+    @classmethod
+    def existing(cls, path):
+        """Attach to a database the web service has already created, without seeding or upgrading it."""
+        store = cls.__new__(cls)
+        store.path = None if path is None else Path(path)
+        store.case_id = None
+        with closing(store.connect()) as conn, conn:
+            database.begin_read(conn)
+            require("workspace_meta" in database.list_tables(conn), "The workspace database has not been created yet.")
+            versions = [r[0] for r in conn.execute("SELECT version FROM workspace_meta")]
+            require(versions == [SCHEMA_VERSION], "The workspace database is not at the expected version yet.")
+        return store
+
     def list_cases(self, limit=MAX_QUEUE):
         """The review queue, highest score first."""
         with closing(self.connect()) as conn, conn:
             database.begin_read(conn)
             rows = conn.execute(
                 "SELECT q.case_id, q.fraud_score, q.risk_band, q.amount, q.identity_present, q.source, "
-                "q.received_utc, c.status, c.revision FROM workspace_queue q JOIN workspace_cases c "
-                "ON c.id = q.case_id ORDER BY q.fraud_score DESC, q.received_utc DESC, q.case_id LIMIT ?",
+                "q.received_utc, c.status, c.revision, i.status AS investigation FROM workspace_queue q "
+                "JOIN workspace_cases c ON c.id = q.case_id LEFT JOIN workspace_investigations i ON i.case_id = q.case_id "
+                "ORDER BY q.fraud_score DESC, q.received_utc DESC, q.case_id LIMIT ?",
                 (limit,)).fetchall()
         return [{"transaction_id": r["case_id"], "fraud_score": r["fraud_score"], "risk_band": r["risk_band"],
                  "review_status": r["status"], "revision": r["revision"], "amount": r["amount"],
                  "identity_present": bool(r["identity_present"]), "source": r["source"],
-                 "received_utc": r["received_utc"]} for r in rows]
+                 "received_utc": r["received_utc"], "investigation_status": r["investigation"]} for r in rows]
 
-    def ingest(self, items):
+    def ingest(self, items, investigate=False):
         """Store received transactions as cases, in transaction-time order.
 
         items holds (record, scoring result) pairs, already validated and scored.
@@ -179,7 +202,7 @@ class WorkspaceStore:
                     queued = conn.execute("SELECT fraud_score, risk_band FROM workspace_queue WHERE case_id=?",
                                           (tid,)).fetchone()
                     outcomes[tid] = {"transaction_id": tid, "status": "duplicate",
-                                     "fraud_score": queued[0], "risk_band": queued[1]}
+                                     "fraud_score": queued[0], "risk_band": queued[1], "investigation": None}
                     continue
                 require(conn.execute("SELECT 1 FROM workspace_cases WHERE id=?", (tid,)).fetchone() is None,
                         "TransactionID is already used by another case.")
@@ -199,6 +222,86 @@ class WorkspaceStore:
                              (tid, canonical(case), hash_value(case), "awaiting_review", 0))
                 conn.execute("INSERT INTO workspace_queue VALUES (?,?,?,?,?,?,?)",
                              queue_values(case, "received", received))
+                queued = investigate and case["risk_band"] in INVESTIGATE_BANDS
+                if queued:
+                    conn.execute("INSERT INTO workspace_investigations (case_id, status, attempts, requested_utc) "
+                                 "VALUES (?,?,?,?)", (tid, "queued", 0, received))
                 outcomes[tid] = {"transaction_id": tid, "status": "created",
-                                 "fraud_score": case["scoring"]["fraud_score"], "risk_band": case["risk_band"]}
+                                 "fraud_score": case["scoring"]["fraud_score"], "risk_band": case["risk_band"],
+                                 "investigation": "queued" if queued else None}
         return [outcomes[tid] for tid in order]
+
+    def request_missing_investigations(self):
+        """Queue investigations for High-risk received cases that have none; returns their IDs."""
+        with closing(self.connect()) as conn, conn:
+            database.begin_write(conn)
+            rows = conn.execute("SELECT q.case_id FROM workspace_queue q LEFT JOIN workspace_investigations i "
+                                "ON i.case_id = q.case_id WHERE q.source='received' AND i.case_id IS NULL "
+                                f"AND q.risk_band IN ({','.join('?' * len(INVESTIGATE_BANDS))}) ORDER BY q.case_id",
+                                INVESTIGATE_BANDS).fetchall()
+            requested = utc()
+            for row in rows:
+                conn.execute("INSERT INTO workspace_investigations (case_id, status, attempts, requested_utc) "
+                             "VALUES (?,?,?,?)", (row["case_id"], "queued", 0, requested))
+        return [row["case_id"] for row in rows]
+
+    def claim_investigation(self, identifier, max_attempts=MAX_ATTEMPTS, stale_seconds=STALE_SECONDS):
+        """Mark a queued investigation as running and return its case, or None to skip it.
+
+        Skips cases never queued, already done, out of attempts, or running on
+        another worker less than stale_seconds ago.
+        """
+        with closing(self.connect()) as conn, conn:
+            database.begin_write(conn)
+            job = conn.execute("SELECT status, attempts, started_utc FROM workspace_investigations WHERE case_id=?",
+                               (identifier,)).fetchone()
+            if job is None or job["status"] == "done":
+                return None
+            if job["status"] == "running" and job["started_utc"] and seconds_since(job["started_utc"]) < stale_seconds:
+                return None
+            if job["attempts"] >= max_attempts:
+                conn.execute("UPDATE workspace_investigations SET status='failed' WHERE case_id=?", (identifier,))
+                return None
+            conn.execute("UPDATE workspace_investigations SET status='running', attempts=attempts+1, started_utc=?, "
+                         "error=NULL WHERE case_id=?", (utc(), identifier))
+        return self.get_case(identifier)
+
+    def finish_investigation(self, identifier, trace):
+        """Store the trace; the report is shown only when every check passed."""
+        passed = trace.get("status") == "PASS"
+        with closing(self.connect()) as conn, conn:
+            database.begin_write(conn)
+            conn.execute("UPDATE workspace_investigations SET status=?, finished_utc=?, report_json=?, trace_json=?, "
+                         "error=? WHERE case_id=?",
+                         ("done" if passed else "failed", utc(), canonical(trace["summary"]) if passed else None,
+                          canonical(trace), None if passed else str(trace.get("error", "Investigation failed."))[:500],
+                          identifier))
+
+    def pending_investigations(self, older_than_seconds=STALE_SECONDS):
+        """Queued or stuck investigations, for a worker's sweep in case a queue message was lost."""
+        with closing(self.connect()) as conn, conn:
+            database.begin_read(conn)
+            rows = conn.execute("SELECT case_id, status, requested_utc, started_utc, attempts "
+                                "FROM workspace_investigations WHERE status IN ('queued', 'running', 'failed')").fetchall()
+        return [r["case_id"] for r in rows if r["attempts"] < MAX_ATTEMPTS
+                and seconds_since(r["started_utc"] or r["requested_utc"]) >= older_than_seconds]
+
+
+def seconds_since(stamp):
+    from datetime import datetime, timezone
+    return (datetime.now(timezone.utc) - datetime.fromisoformat(stamp)).total_seconds()
+
+
+def investigation_view(job):
+    """What the analyst page needs; the full trace stays in the database."""
+    if job is None:
+        return {"status": "not_requested"}
+    view = {"status": job["status"], "attempts": job["attempts"], "requested_utc": job["requested_utc"],
+            "finished_utc": job["finished_utc"], "error": job["error"]}
+    if job["trace_json"]:
+        trace = loads(job["trace_json"])
+        view.update(model=trace.get("bedrock_model_id"), checks=trace.get("checks"), usage=trace.get("usage"),
+                    elapsed_seconds=trace.get("elapsed_seconds"))
+    if job["status"] == "done" and job["report_json"]:
+        view["report"] = loads(job["report_json"])
+    return view

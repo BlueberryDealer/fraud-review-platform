@@ -38,7 +38,7 @@ class PostgresStorageTests(unittest.TestCase):
         self.case = prepare_case(ROOT / "data/synthetic/local-review-case.json", None, "fixture")
         self.case_id = self.case["transaction_id"]
         with closing(database.get_db_connection()) as conn, conn:
-            conn.execute("DROP TABLE IF EXISTS workspace_queue, workspace_events, workspace_reviews, "
+            conn.execute("DROP TABLE IF EXISTS workspace_investigations, workspace_queue, workspace_events, workspace_reviews, "
                          "workspace_cases, workspace_meta, case_reviews CASCADE")
 
     def store(self):
@@ -180,7 +180,7 @@ class PostgresStorageTests(unittest.TestCase):
                           "2026-09-26T13:00:00+00:00", str(uuid.uuid4()), "{}"))
         store = self.store()
         with closing(self.database.get_db_connection()) as conn:
-            self.assertEqual(conn.execute("SELECT version FROM workspace_meta").fetchone()[0], 2)
+            self.assertEqual(conn.execute("SELECT version FROM workspace_meta").fetchone()[0], 3)
         self.assertEqual([(q["transaction_id"], q["review_status"]) for q in store.list_cases()],
                          [(self.case_id, "escalated")])
         self.assertEqual(store.get_case(self.case_id)["review"]["history"][0]["note"], "Before the upgrade.")

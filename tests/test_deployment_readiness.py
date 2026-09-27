@@ -121,7 +121,7 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertEqual(calls["connect_timeout"], 2)
 
 
-    def test_image_contains_every_module_the_service_imports(self):
+    def test_image_contains_every_module_either_service_imports(self):
         # Source files reach the image only if the default-deny .dockerignore allows
         # them into the build and the Dockerfile copies them; a new module needs both.
         import ast
@@ -130,7 +130,7 @@ class DeploymentReadinessTests(unittest.TestCase):
         allowed = set(re.findall(r"^!src/([A-Za-z_]+\.py)$",
                                  (ROOT / "Dockerfile.workspace.dockerignore").read_text(encoding="utf-8"), re.M))
         local = {path.stem for path in (ROOT / "src").glob("*.py")}
-        needed, pending = set(), ["run_container_workspace"]
+        needed, pending = set(), ["run_container_workspace", "run_agent_worker"]
         while pending:
             module = pending.pop()
             if module in needed:

@@ -1,0 +1,5 @@
+Replay finished 2026-09-27T04:26:21+00:00 to the deployed service
+Transactions sent: 200; created 200, already present 0
+Test-period time covered: 0.23 days of transaction time, in time order
+Risk bands: High 5, Medium 2, Low 193
+Score: median 0.0026, 90th percentile 0.0262, maximum 0.9651

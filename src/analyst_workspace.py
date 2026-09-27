@@ -12,6 +12,8 @@ from starlette.concurrency import run_in_threadpool
 
 import case_builder
 import database
+import investigation
+import logging
 from local_review_demo import prepare_case, loads, require, Conflict, ASSETS, ROOT
 from workspace_store import WorkspaceStore, ACTOR
 
@@ -20,7 +22,7 @@ MAX_INGEST_BODY = 2_000_000
 MAX_BATCH = 50
 
 
-def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_path=None, port=8765):
+def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_path=None, port=8765, investigation_queue=None):
     require(scoring in ("fixture", "model"), "Choose model or fixture scoring.")
     require(type(port) is int and 1 <= port <= 65535, "Invalid local port.")
     sample = Path(sample) if sample else ROOT / "data/synthetic/local-review-case.json"
@@ -50,6 +52,14 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         ingest_key = os.environ.get("INGEST_KEY", "")
         require(not ingest_key or len(ingest_key) >= 32, "INGEST_KEY must be at least 32 characters.")
         app.state.ingest_key = ingest_key or None
+        # High-risk received cases are sent for investigation when a queue is configured.
+        queue_url = os.environ.get("INVESTIGATION_QUEUE_URL", "")
+        app.state.investigations = investigation_queue or (
+            investigation.InvestigationQueue(queue_url) if queue_url else None)
+        if app.state.investigations is not None:
+            # Cases received before investigations were enabled are queued once.
+            for case_id in app.state.store.request_missing_investigations():
+                send_investigation(case_id)
         if scoring == "model":
             from fraud_scoring_native import Scorer
             app.state.scorer = Scorer(bundle)
@@ -62,6 +72,7 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
             app.state.ready = False
             app.state.write_token = None
             app.state.ingest_key = None
+            app.state.investigations = None
             app.state.scorer = None
             app.state.store = None
 
@@ -138,6 +149,13 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
                 "backend": "fastapi", "authentication": "shared_demo_account",
                 "account_note": "shared demo account"}
 
+    def send_investigation(case_id):
+        try:
+            app.state.investigations.send(case_id)
+        except Exception as failure:  # recorded as queued; the worker's sweep picks it up
+            logging.getLogger("uvicorn.error").warning(
+                "Could not queue investigation for %s: %s", case_id, type(failure).__name__)
+
     @app.get("/api/cases")
     def cases():
         return app.state.store.list_cases()
@@ -149,7 +167,11 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         else:
             outputs = app.state.scorer.score([case_builder.scoring_request(record) for record in records])
             results = [case_builder.model_result(output) for output in outputs]
-        return {"results": app.state.store.ingest(list(zip(records, results)))}
+        outcomes = app.state.store.ingest(list(zip(records, results)), investigate=app.state.investigations is not None)
+        for outcome in outcomes:
+            if outcome["investigation"] == "queued":
+                send_investigation(outcome["transaction_id"])
+        return {"results": outcomes}
 
     @app.post("/api/transactions")
     async def receive(request: Request):
