@@ -4,16 +4,29 @@ from contextlib import closing
 from pathlib import Path
 import uuid
 
+import case_builder
 import database
+from investigation_tools import WINDOW
 from local_review_demo import canonical, hash_value, loads, require, utc, STATUSES, Conflict
 
 ACTOR = "local-demo-analyst"
 
 
-class WorkspaceStore:
-    """One immutable synthetic case and append-only review records.
+SCHEMA_VERSION = 2
+MAX_QUEUE = 500
 
-    The existing case_reviews table remains a current-state projection in the
+
+def queue_values(case, source, received_utc):
+    facts = case["evidence"]["transaction_facts"]["facts"]
+    return (case["transaction_id"], case["scoring"]["fraud_score"], case["risk_band"],
+            facts["TransactionAmt"], 1 if facts["identity_record_present"] else 0, source, received_utc)
+
+
+class WorkspaceStore:
+    """Immutable cases with append-only review records.
+
+    The synthetic demo case is seeded at startup; received transactions are added
+    by ingest(). The case_reviews table remains a current-state projection in the
     same database. Writes to that projection and the history commit together.
     """
 
@@ -32,9 +45,13 @@ class WorkspaceStore:
                     "Existing database is not an analyst workspace. Choose a new database path.")
             conn.execute("CREATE TABLE IF NOT EXISTS workspace_meta (version INTEGER PRIMARY KEY)")
             versions = [r[0] for r in conn.execute("SELECT version FROM workspace_meta")]
-            require(versions in ([], [1]), "Unsupported workspace database version.")
+            require(versions in ([], [1], [SCHEMA_VERSION]), "Unsupported workspace database version.")
             if not versions:
-                conn.execute("INSERT INTO workspace_meta VALUES (1)")
+                conn.execute("INSERT INTO workspace_meta VALUES (?)", (SCHEMA_VERSION,))
+            elif versions == [1]:
+                # Version 2 adds received transactions and the queue; existing cases
+                # and reviews are kept and given queue entries below.
+                conn.execute("UPDATE workspace_meta SET version=?", (SCHEMA_VERSION,))
             database.create_review_schema(conn)
             conn.execute("""CREATE TABLE IF NOT EXISTS workspace_cases (
                 id TEXT PRIMARY KEY, snapshot TEXT NOT NULL, fingerprint TEXT NOT NULL,
@@ -53,6 +70,19 @@ class WorkspaceStore:
                         "Database belongs to another synthetic case.")
                 conn.execute("INSERT INTO workspace_cases VALUES (?,?,?,?,?)",
                              (self.case_id, encoded, fingerprint, "awaiting_review", 0))
+            conn.execute("""CREATE TABLE IF NOT EXISTS workspace_events (
+                tid TEXT PRIMARY KEY, dt DOUBLE PRECISION NOT NULL, amount TEXT NOT NULL, card1 TEXT,
+                facts_json TEXT NOT NULL, request_sha256 TEXT NOT NULL, received_utc TEXT NOT NULL)""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS workspace_queue (
+                case_id TEXT PRIMARY KEY REFERENCES workspace_cases(id),
+                fraud_score DOUBLE PRECISION NOT NULL, risk_band TEXT NOT NULL, amount TEXT,
+                identity_present INTEGER NOT NULL, source TEXT NOT NULL, received_utc TEXT NOT NULL)""")
+            missing = conn.execute("SELECT c.id, c.snapshot FROM workspace_cases c LEFT JOIN workspace_queue q "
+                                   "ON q.case_id = c.id WHERE q.case_id IS NULL").fetchall()
+            for row in missing:
+                case = loads(row["snapshot"])
+                conn.execute("INSERT INTO workspace_queue VALUES (?,?,?,?,?,?,?)",
+                             queue_values(case, "synthetic" if case.get("synthetic") else "received", utc()))
 
     def connect(self):
         conn = database.get_db_connection(self.path)
@@ -112,3 +142,63 @@ class WorkspaceStore:
                 database.write_review(conn, identifier, payload["status"], ACTOR, note.strip(), now)
                 replayed = False
         return {"case": self.get_case(identifier), "replayed": replayed}
+
+    def list_cases(self, limit=MAX_QUEUE):
+        """The review queue, highest score first."""
+        with closing(self.connect()) as conn, conn:
+            database.begin_read(conn)
+            rows = conn.execute(
+                "SELECT q.case_id, q.fraud_score, q.risk_band, q.amount, q.identity_present, q.source, "
+                "q.received_utc, c.status, c.revision FROM workspace_queue q JOIN workspace_cases c "
+                "ON c.id = q.case_id ORDER BY q.fraud_score DESC, q.received_utc DESC, q.case_id LIMIT ?",
+                (limit,)).fetchall()
+        return [{"transaction_id": r["case_id"], "fraud_score": r["fraud_score"], "risk_band": r["risk_band"],
+                 "review_status": r["status"], "revision": r["revision"], "amount": r["amount"],
+                 "identity_present": bool(r["identity_present"]), "source": r["source"],
+                 "received_utc": r["received_utc"]} for r in rows]
+
+    def ingest(self, items):
+        """Store received transactions as cases, in transaction-time order.
+
+        items holds (record, scoring result) pairs, already validated and scored.
+        Resending an identical transaction is reported as a duplicate; resending
+        a different one under a known ID fails the whole request, storing nothing.
+        """
+        order = [record["TransactionID"] for record, _ in items]
+        require(len(set(order)) == len(order), "Each TransactionID may appear once per request.")
+        outcomes = {}
+        with closing(self.connect()) as conn, conn:
+            database.begin_write(conn)
+            for record, result in sorted(items, key=lambda item: (item[0]["TransactionDT"], item[0]["TransactionID"])):
+                tid, moment = record["TransactionID"], record["TransactionDT"]
+                fingerprint = case_builder.record_fingerprint(record)
+                known = conn.execute("SELECT request_sha256 FROM workspace_events WHERE tid=?", (tid,)).fetchone()
+                if known:
+                    if known[0] != fingerprint:
+                        raise Conflict(f"Transaction {tid} was already received with different contents.")
+                    queued = conn.execute("SELECT fraud_score, risk_band FROM workspace_queue WHERE case_id=?",
+                                          (tid,)).fetchone()
+                    outcomes[tid] = {"transaction_id": tid, "status": "duplicate",
+                                     "fraud_score": queued[0], "risk_band": queued[1]}
+                    continue
+                require(conn.execute("SELECT 1 FROM workspace_cases WHERE id=?", (tid,)).fetchone() is None,
+                        "TransactionID is already used by another case.")
+                facts = case_builder.event_facts(record["transaction"])
+                first = conn.execute("SELECT MIN(dt) FROM workspace_events").fetchone()[0]
+                history = []
+                if facts["card1"] is not None:
+                    history = [(r["tid"], r["dt"], loads(r["facts_json"])) for r in conn.execute(
+                        "SELECT tid, dt, facts_json FROM workspace_events WHERE card1=? AND dt>=? AND dt<? "
+                        "ORDER BY dt, tid", (facts["card1"], moment - WINDOW, moment))]
+                case = case_builder.make_case(record, result, history, moment if first is None else first)
+                received = utc()
+                conn.execute("INSERT INTO workspace_events VALUES (?,?,?,?,?,?,?)",
+                             (tid, moment, facts["TransactionAmt"], facts["card1"], canonical(facts),
+                              fingerprint, received))
+                conn.execute("INSERT INTO workspace_cases VALUES (?,?,?,?,?)",
+                             (tid, canonical(case), hash_value(case), "awaiting_review", 0))
+                conn.execute("INSERT INTO workspace_queue VALUES (?,?,?,?,?,?,?)",
+                             queue_values(case, "received", received))
+                outcomes[tid] = {"transaction_id": tid, "status": "created",
+                                 "fraud_score": case["scoring"]["fraud_score"], "risk_band": case["risk_band"]}
+        return [outcomes[tid] for tid in order]

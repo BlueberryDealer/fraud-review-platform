@@ -20,7 +20,7 @@ Each step ends with a check. Do not continue past a check that fails.
 | VPC, 2 public + 2 private subnets | `fraud-review-vpc` | Network across two availability zones |
 | Security groups | `fraud-alb-sg`, `fraud-task-sg`, `fraud-db-sg` | Internet → load balancer → tasks → database, each admitting only the one before |
 | RDS PostgreSQL | `fraud-review-db` | Review state shared by every task |
-| Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token` | Connection URL and shared write token |
+| Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token`, `fraud-review/ingest-key` | Connection URL, shared write token, key for sending transactions |
 | ECR repository | `fraud-review` | Images, tagged with the git commit |
 | IAM | `fraud-review-task-execution-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS and for pushing images |
 | Load balancer, target group | `fraud-review-alb`, `fraud-review-tg` | Entry point and health checks |
@@ -113,6 +113,7 @@ the value must be the bare string, never key/value JSON.
 | Secret | Value |
 | --- | --- |
 | `fraud-review/write-token` | `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `fraud-review/ingest-key` | Another value generated the same way; it must differ from the write token |
 | `fraud-review/database-url` | `postgresql://reviewadmin:<password>@<endpoint>:5432/reviews?sslmode=require` |
 
 Build the URL rather than editing it by hand. This takes the password from the clipboard,
@@ -128,7 +129,7 @@ if ($pw -match '^[0-9a-f]{32}$') {
 Delete the password from anywhere else once it is stored. Never paste secret values into
 chats, tickets or screenshots; if one leaks, replace it (step 12).
 
-**Check:** two secrets listed. After step 9, their **Last retrieved** column shows a date.
+**Check:** three secrets listed. After step 9, their **Last retrieved** column shows a date.
 
 ## 5. Image
 
@@ -222,7 +223,7 @@ invalid header fields** on.
   "Statement": [{
     "Sid": "ReadFraudReviewSecretsOnly", "Effect": "Allow",
     "Action": "secretsmanager:GetSecretValue",
-    "Resource": ["<database-url secret ARN>", "<write-token secret ARN>"]
+    "Resource": ["<database-url secret ARN>", "<write-token secret ARN>", "<ingest-key secret ARN>"]
   }]
 }
 ```
@@ -261,7 +262,8 @@ Linux capabilities, so JSON is used:
     ],
     "secrets": [
       {"name": "DATABASE_URL", "valueFrom": "<database-url secret ARN>"},
-      {"name": "WORKSPACE_WRITE_TOKEN", "valueFrom": "<write-token secret ARN>"}
+      {"name": "WORKSPACE_WRITE_TOKEN", "valueFrom": "<write-token secret ARN>"},
+      {"name": "INGEST_KEY", "valueFrom": "<ingest-key secret ARN>"}
     ],
     "linuxParameters": {"initProcessEnabled": true, "capabilities": {"drop": ["ALL"]}},
     "mountPoints": [
@@ -340,6 +342,17 @@ before continuing, or the change is discarded.
 3. The security, resilience and monitoring tests are recorded in `evidence/`; their
    commands are in each record, and `scripts/probe_availability.py` measures availability
    during a test.
+4. Send transactions. With the Kaggle files in `data/raw/` and the ingest key copied from
+   Secrets Manager:
+
+```powershell
+$env:INGEST_KEY = (Get-Clipboard).Trim()
+python scripts/replay_transactions.py --base http://<load balancer DNS name> --count 200 --out evidence/aws/<date>-replay.txt
+Remove-Item Env:INGEST_KEY
+```
+
+   The queue fills with received transactions, highest score first. The key is read from
+   the environment so it never appears in the shell history.
 
 ## 12. Releasing a new version
 

@@ -1,4 +1,4 @@
-"""FastAPI analyst workflow for one synthetic case; no live LLM or cloud access."""
+"""FastAPI analyst workspace: received transactions are scored, queued and reviewed."""
 
 import asyncio
 import os
@@ -10,11 +10,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
+import case_builder
 import database
 from local_review_demo import prepare_case, loads, require, Conflict, ASSETS, ROOT
 from workspace_store import WorkspaceStore, ACTOR
 
 MAX_BODY = 8192
+MAX_INGEST_BODY = 2_000_000
+MAX_BATCH = 50
 
 
 def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_path=None, port=8765):
@@ -42,12 +45,24 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
         shared = os.environ.get("WORKSPACE_WRITE_TOKEN", "")
         require(not shared or len(shared) >= 32, "WORKSPACE_WRITE_TOKEN must be at least 32 characters.")
         app.state.write_token = shared or secrets.token_urlsafe(32)
+        # Machine clients send transactions with this key; it is never the
+        # analysts' write token. Ingestion is disabled when it is not set.
+        ingest_key = os.environ.get("INGEST_KEY", "")
+        require(not ingest_key or len(ingest_key) >= 32, "INGEST_KEY must be at least 32 characters.")
+        app.state.ingest_key = ingest_key or None
+        if scoring == "model":
+            from fraud_scoring_native import Scorer
+            app.state.scorer = Scorer(bundle)
+        else:
+            app.state.scorer = None
         app.state.ready = True
         try:
             yield
         finally:
             app.state.ready = False
             app.state.write_token = None
+            app.state.ingest_key = None
+            app.state.scorer = None
             app.state.store = None
 
     app = FastAPI(title="Fraud review analyst workspace", lifespan=lifespan,
@@ -125,9 +140,51 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
 
     @app.get("/api/cases")
     def cases():
-        case = app.state.store.get_case(app.state.store.case_id)
-        return [{"transaction_id": case["transaction_id"], "fraud_score": case["scoring"]["fraud_score"],
-                 "risk_band": case["risk_band"], "review_status": case["review"]["status"]}]
+        return app.state.store.list_cases()
+
+    def score_and_store(transactions):
+        records = [case_builder.validate_record(record) for record in transactions]
+        if app.state.scorer is None:
+            results = [case_builder.fixture_result(record["TransactionID"]) for record in records]
+        else:
+            outputs = app.state.scorer.score([case_builder.scoring_request(record) for record in records])
+            results = [case_builder.model_result(output) for output in outputs]
+        return {"results": app.state.store.ingest(list(zip(records, results)))}
+
+    @app.post("/api/transactions")
+    async def receive(request: Request):
+        if app.state.ingest_key is None:
+            return JSONResponse({"error": "Transaction ingestion is not enabled."}, status_code=404)
+        keys = request.headers.getlist("x-ingest-key")
+        if len(keys) != 1 or not secrets.compare_digest(keys[0].encode(), app.state.ingest_key.encode()):
+            return JSONResponse({"error": "Missing or invalid ingest key."}, status_code=403)
+        if (request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json"
+                or request.headers.get("content-encoding") not in (None, "identity")):
+            return JSONResponse({"error": "Send uncompressed application/json."}, status_code=415)
+        lengths = request.headers.getlist("content-length")
+        if lengths and (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 10):
+            return JSONResponse({"error": "Invalid content length."}, status_code=400)
+        if lengths and int(lengths[0]) > MAX_INGEST_BODY:
+            return JSONResponse({"error": "Request is too large."}, status_code=413)
+        body = bytearray()
+        try:
+            async with asyncio.timeout(30):
+                async for block in request.stream():
+                    if len(body) + len(block) > MAX_INGEST_BODY:
+                        return JSONResponse({"error": "Request is too large."}, status_code=413)
+                    body.extend(block)
+            payload = loads(body.decode("utf-8"))
+            require(isinstance(payload, dict) and set(payload) == {"transactions"}
+                    and isinstance(payload["transactions"], list), 'Send {"transactions": [...]}.')
+            if not 1 <= len(payload["transactions"]) <= MAX_BATCH:
+                return JSONResponse({"error": f"Send 1 to {MAX_BATCH} transactions per request."}, status_code=400)
+            return await run_in_threadpool(score_and_store, payload["transactions"])
+        except TimeoutError:
+            return JSONResponse({"error": "Request timed out."}, status_code=408)
+        except Conflict as error:
+            return JSONResponse({"error": str(error)}, status_code=409)
+        except (ValueError, TypeError, KeyError, RecursionError) as error:
+            return JSONResponse({"error": f"Invalid transactions: {error}"[:300]}, status_code=400)
 
     @app.get("/api/cases/{identifier}")
     def details(identifier: str):

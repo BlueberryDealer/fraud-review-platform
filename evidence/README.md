@@ -5,7 +5,7 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 287 automated tests in 27 files, all passing on SQLite and on a live
+**In summary:** 299 automated tests in 28 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
 held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
 attacks were each stopped by their control, losing a task caused no failed request, and
@@ -21,7 +21,7 @@ the full suite and a container build in continuous integration.
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
 | Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarm fired and cleared by email during a real outage |
-| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 31 threats, verified against the exported configuration |
+| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 36 threats, verified against the exported configuration |
 | Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `docs/architecture.svg` |
 
 ## Deployed service on AWS
@@ -86,7 +86,7 @@ deterministic summary has not been evaluated.
 
 | Record | What it establishes | Result | Run (UTC) | Artefacts |
 | --- | --- | --- | --- | --- |
-| [`test-functional.md`](test-functional.md) | Pipeline, review database and case API | PASS locally | 2026-09-15 | `tests/test_case_api.py` |
+| [`test-functional.md`](test-functional.md) | Review workflow and input validation through the load balancer | 17 of 17 on AWS | 2026-09-27 | `aws/2026-09-27-functional.txt` |
 | [`test-local-review-demo.md`](test-local-review-demo.md) | Score, investigate and review one synthetic case end to end | PASS | 2026-09-15 | `tests/test_local_review_demo.py` |
 | — | Analyst workspace over HTTP: queue, case view, versioned saves, restart | PASS in CI | 2026-09-24 | `tests/test_analyst_workspace.py`, CI run below |
 | [`test-workspace-container.md`](test-workspace-container.md) | Hardened container: model parity and review history across restarts | PASS | 2026-09-23 | `workspace-container.json`, `workspace-container-development.json`, `workspace-container-helper-tests.txt` |
@@ -130,14 +130,15 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_investigation_tools.py` | 12 | Evidence tools |
 | `test_case_summary.py` | 9 | Deterministic summaries |
 | `test_anthropic_agent.py` | 31 | Investigation agent, offline |
-| `test_case_api.py` | 7 | Development API |
 | `test_local_review_demo.py` | 13 | Synthetic review workflow |
 | `test_analyst_workspace.py` | 12 | Analyst workspace |
 | `test_functional_check.py` | 5 | The functional check against a real local server, including a deliberate failure |
+| `test_ingestion.py` | 11 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
+| `test_replay_transactions.py` | 5 | Choosing test-period transactions and sending them in batches |
 | `test_deployment_readiness.py` | 10 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, keep-alive and database timeouts |
 | `test_workspace_container.py` | 10 | Container helper |
-| `test_review_storage_postgres.py` | 11 | PostgreSQL storage; skipped without `TEST_DATABASE_URL` |
-| **Total** | **287** | |
+| `test_review_storage_postgres.py` | 14 | PostgreSQL storage, concurrent ingestion and schema upgrade; skipped without `TEST_DATABASE_URL` |
+| **Total** | **299** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.

@@ -32,13 +32,16 @@ plain HTTP; the next is the single-AZ database.
 | P4 | Script injection in the UI | Content-Security-Policy; text rendered as text, never as HTML | `src/analyst_workspace.py`, `src/local_review_assets/` | `tests/test_analyst_workspace.py` | — |
 | P5 | Repudiation of review decisions | Append-only review history with revision, time and request ID | `src/workspace_store.py` | `tests/test_review_storage_postgres.py` | Every decision is recorded as one shared identity, `local-demo-analyst`, so a decision cannot be tied to a person |
 | P6 | Conflicting or duplicated saves | Versioned saves reject stale revisions; request IDs make retries idempotent; writers are serialised | `src/workspace_store.py` | 16 concurrent writers, `tests/test_review_storage_postgres.py` | — |
+| P7 | Unauthorised transactions injected into the queue | A separate ingest key from Secrets Manager, never the analysts' write token; the load balancer admits only allowlisted addresses | `src/analyst_workspace.py`, `task-definition.json` | `tests/test_ingestion.py` | Anyone holding the key can add transactions; the key is long-lived |
+| P8 | Malformed or oversized input | 1 to 50 transactions and 2 MB per request; exact envelope; full scorer schema; the whole request is validated and scored before anything is stored | `src/analyst_workspace.py`, `src/case_builder.py` | `tests/test_ingestion.py` | — |
+| P9 | A received transaction altered after the fact | Each transaction's fingerprint is stored; an identical resend is a duplicate, a changed one is refused and the request stores nothing | `src/workspace_store.py` | 8 concurrent ingestions of one transaction store it once, `tests/test_review_storage_postgres.py` | — |
 
 ## Identity and secrets
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
 | I1 | A compromised container uses AWS | The task definition sets **no task role**: the application holds no AWS credentials | `task-definition.json` | Configuration | — |
-| I2 | ECS's own role over-used | Execution role limited to the ECS managed policy plus `GetSecretValue` on two named secrets | `iam-execution-role-attached.json`, `iam-execution-role-inline.json` | Configuration | — |
+| I2 | ECS's own role over-used | Execution role limited to the ECS managed policy plus `GetSecretValue` on three named secrets | `iam-execution-role-attached.json`, `iam-execution-role-inline.json` | Configuration | — |
 | I3 | Secrets leak through code, image or task definition | Values stored in Secrets Manager and injected by ARN at start | `task-definition.json`, `secret-*-metadata.json` | Configuration; "last retrieved" in the console | No automatic rotation |
 | I4 | Deployment credential over-privileged | Push-only IAM user, one repository, no console access | `iam-push-policy.json`, `iam-push-user-attached.json` | S7 | Long-lived access key on one laptop; should be deactivated when not deploying |
 | I5 | Database credentials intercepted in transit | TLS required on every database connection (`sslmode=require`) | `fraud-review/database-url` | Configuration | Server identity not verified; `verify-full` with the RDS certificate bundle would add it |

@@ -38,8 +38,8 @@ class PostgresStorageTests(unittest.TestCase):
         self.case = prepare_case(ROOT / "data/synthetic/local-review-case.json", None, "fixture")
         self.case_id = self.case["transaction_id"]
         with closing(database.get_db_connection()) as conn, conn:
-            conn.execute("DROP TABLE IF EXISTS workspace_reviews, workspace_cases, "
-                         "workspace_meta, case_reviews CASCADE")
+            conn.execute("DROP TABLE IF EXISTS workspace_queue, workspace_events, workspace_reviews, "
+                         "workspace_cases, workspace_meta, case_reviews CASCADE")
 
     def store(self):
         # The path argument is ignored in PostgreSQL mode.
@@ -48,11 +48,13 @@ class PostgresStorageTests(unittest.TestCase):
     def test_dialect_is_postgresql(self):
         self.assertEqual(self.database.dialect(), "postgresql")
 
-    def test_legacy_review_functions(self):
+    def test_current_state_projection_upserts(self):
         self.database.init_db()
         self.assertIsNone(self.database.get_case_review("004"))
-        self.database.update_case_review("004", "escalated", "analyst-a", "First note")
-        self.database.update_case_review("004", "closed_no_action", "analyst-b", "Second note")
+        for status, reviewer, note in (("escalated", "analyst-a", "First note"),
+                                       ("closed_no_action", "analyst-b", "Second note")):
+            with closing(self.database.get_db_connection()) as conn, conn:
+                self.database.write_review(conn, "004", status, reviewer, note, "2026-01-01T00:00:00+00:00")
         row = self.database.get_case_review("004")
         self.assertEqual((row["status"], row["reviewer_id"], row["notes"]),
                          ("closed_no_action", "analyst-b", "Second note"))
@@ -131,6 +133,57 @@ class PostgresStorageTests(unittest.TestCase):
         changed = {**self.case, "tampered": True}
         with self.assertRaises(ValueError):
             self.Store("unused.sqlite", changed)
+
+    def received(self, tid, dt, score, card1="1234", amount="25.00"):
+        import copy, json
+        import case_builder
+        template = json.loads((ROOT / "src/models/scoring-model-v3/synthetic-request.json").read_text(encoding="utf-8"))[0]
+        transaction = copy.deepcopy(template["transaction"])
+        transaction.update(card1=card1, TransactionAmt=amount)
+        record = {"TransactionID": tid, "TransactionDT": dt, "transaction": transaction, "identity": None}
+        return record, {**case_builder.fixture_result(tid), "fraud_score": score}
+
+    def test_received_transactions_are_queued_by_score(self):
+        store = self.store()
+        results = store.ingest([self.received("3000001", 1000.0, 0.15), self.received("3000002", 5000.0, 0.91)])
+        self.assertEqual([r["status"] for r in results], ["created", "created"])
+        queue = store.list_cases()
+        self.assertEqual([q["transaction_id"] for q in queue], ["3000002", self.case_id, "3000001"])
+        history = store.get_case("3000002")["evidence"]["prior_card1_history"]["facts"]
+        self.assertEqual((history["card1_prior_24h_count"], history["card1_prior_24h_amount_sum"]), (1, 25.0))
+
+    def test_concurrent_ingestion_of_the_same_transaction_stores_it_once(self):
+        stores = [self.store() for _ in range(4)]
+        item = self.received("3000001", 1000.0, 0.5)
+        with ThreadPoolExecutor(8) as pool:
+            outcomes = list(pool.map(lambda n: stores[n % 4].ingest([item])[0]["status"], range(8)))
+        self.assertEqual(outcomes.count("created"), 1)
+        self.assertEqual(outcomes.count("duplicate"), 7)
+        self.assertEqual(sum(q["transaction_id"] == "3000001" for q in stores[0].list_cases()), 1)
+
+    def test_version_1_database_upgrades_in_place(self):
+        from local_review_demo import canonical, hash_value
+        with closing(self.database.get_db_connection()) as conn, conn:
+            conn.execute("CREATE TABLE workspace_meta (version INTEGER PRIMARY KEY)")
+            conn.execute("INSERT INTO workspace_meta VALUES (1)")
+            self.database.create_review_schema(conn)
+            conn.execute("CREATE TABLE workspace_cases (id TEXT PRIMARY KEY, snapshot TEXT NOT NULL, "
+                         "fingerprint TEXT NOT NULL, status TEXT NOT NULL, revision INTEGER NOT NULL)")
+            conn.execute("CREATE TABLE workspace_reviews (case_id TEXT NOT NULL REFERENCES workspace_cases(id), "
+                         "revision INTEGER NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, actor TEXT NOT NULL, "
+                         "created_utc TEXT NOT NULL, request_id TEXT NOT NULL, request_json TEXT NOT NULL, "
+                         "PRIMARY KEY(case_id, revision), UNIQUE(case_id, request_id))")
+            conn.execute("INSERT INTO workspace_cases VALUES (?,?,?,?,?)",
+                         (self.case_id, canonical(self.case), hash_value(self.case), "escalated", 1))
+            conn.execute("INSERT INTO workspace_reviews VALUES (?,?,?,?,?,?,?,?)",
+                         (self.case_id, 1, "escalated", "Before the upgrade.", "local-demo-analyst",
+                          "2026-09-26T13:00:00+00:00", str(uuid.uuid4()), "{}"))
+        store = self.store()
+        with closing(self.database.get_db_connection()) as conn:
+            self.assertEqual(conn.execute("SELECT version FROM workspace_meta").fetchone()[0], 2)
+        self.assertEqual([(q["transaction_id"], q["review_status"]) for q in store.list_cases()],
+                         [(self.case_id, "escalated")])
+        self.assertEqual(store.get_case(self.case_id)["review"]["history"][0]["note"], "Before the upgrade.")
 
     def test_workspace_health_reports_postgresql(self):
         from fastapi.testclient import TestClient

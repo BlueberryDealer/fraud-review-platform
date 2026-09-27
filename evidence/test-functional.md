@@ -81,9 +81,9 @@ history itself records when the test ran.
 
 Before deployment, Derrick verified the data pipeline and the earlier development API
 locally on 2026-09-15: the chronological split, native model scoring, evidence generation
-and the review database schema, using `tests/test_build_native_validation_queue.py` and
-`tests/test_case_api.py`. That development API was not deployed; the analyst workspace
-tested above replaced it.
+and the review database schema, using `tests/test_build_native_validation_queue.py` and the
+development API's own tests. That development API was never deployed, and has since been
+removed with its tests; the analyst workspace tested above replaced it.
 
 ## Limitations
 

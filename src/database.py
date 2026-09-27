@@ -8,7 +8,6 @@ manager commits on success and rolls back on error without closing.
 import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -135,7 +134,7 @@ def init_db():
 
 
 def create_review_schema(conn):
-    """Current-state review table shared by the API and the workspace."""
+    """Current-state projection of each case's latest review, written with its history."""
     conn.execute("""
             CREATE TABLE IF NOT EXISTS case_reviews (
                 transaction_id TEXT PRIMARY KEY,
@@ -145,13 +144,6 @@ def create_review_schema(conn):
                 updated_at_utc TEXT NOT NULL
             )
         """)
-
-
-def update_case_review(transaction_id: str, status: str, reviewer_id: str, notes: str):
-    """Upsert a review decision and note for a case."""
-    with closing(get_db_connection()) as conn, conn:
-        write_review(conn, transaction_id, status, reviewer_id, notes,
-                     datetime.now(timezone.utc).isoformat())
 
 
 def write_review(conn, transaction_id, status, reviewer_id, notes, updated_at_utc):

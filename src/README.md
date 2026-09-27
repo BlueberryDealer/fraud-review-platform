@@ -11,7 +11,8 @@ batch job and is not part of the deployed service.
 | File | Role | In the container image |
 | --- | --- | --- |
 | `analyst_workspace.py` | FastAPI application: UI, review API, health endpoints, request boundary checks | Yes |
-| `api.py` | `create_workspace_app()` entry point; also a separate development API, see below | Yes |
+| `api.py` | `create_workspace_app()` entry point | Yes |
+| `case_builder.py` | Turns a received transaction into a scored case with evidence | Yes |
 | `run_container_workspace.py` | Container launcher | Yes |
 | `workspace_store.py` | Versioned review storage with append-only history | Yes |
 | `database.py` | Connection layer: SQLite locally, PostgreSQL when `DATABASE_URL` is set | Yes |
@@ -54,8 +55,11 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Analyst workspace
 
-The workspace serves one synthetic transaction (`data/synthetic/local-review-case.json`),
-scored live by the v3 model, with its evidence and a deterministic summary.
+The workspace holds a queue of cases, highest score first. Transactions arrive through
+`POST /api/transactions`; each is scored by the v3 model on arrival, given evidence built
+from the transactions received before it, and queued for an analyst. A synthetic demo
+case (`data/synthetic/local-review-case.json`) is always present, so the queue is never
+empty.
 
 | Route | Behaviour |
 | --- | --- |
@@ -66,6 +70,7 @@ scored live by the v3 model, with its evidence and a deterministic summary.
 | `GET /api/cases` | Review queue |
 | `GET /api/cases/{id}` | Score, evidence, summary and review history |
 | `POST /api/cases/{id}/reviews` | Save a review decision |
+| `POST /api/transactions` | Receive 1 to 50 transactions for scoring; needs the ingest key |
 
 A review has a status (`in_review`, `needs_information`, `escalated`, `closed_no_action`)
 and a note of up to 2,000 characters. Saves are versioned: each carries the revision it
@@ -95,13 +100,38 @@ set up, and a small change to read the identity header it adds.
 | --- | --- | --- |
 | `DATABASE_URL` | unset (SQLite) | `postgresql://…` selects PostgreSQL |
 | `WORKSPACE_WRITE_TOKEN` | random per process | Shared token so any task accepts a save; at least 32 characters |
+| `INGEST_KEY` | unset, ingestion off | Key machine clients send as `X-Ingest-Key`; at least 32 characters |
 | `ALLOWED_HOSTS` | `127.0.0.1:8765` | Comma-separated Host values, such as the load balancer's DNS name |
 | `ALLOWED_ORIGINS` | `http://127.0.0.1:8765` | Comma-separated origins allowed to write |
 | `ACCESS_LOG` | off | `1` enables request logging |
 | `TRUST_PROXY` | off | `1` reads client addresses from `X-Forwarded-For`; only behind the load balancer |
 
-In AWS, `DATABASE_URL` and `WORKSPACE_WRITE_TOKEN` come from Secrets Manager, never from
-the image or the task definition.
+In AWS, `DATABASE_URL`, `WORKSPACE_WRITE_TOKEN` and `INGEST_KEY` come from Secrets
+Manager, never from the image or the task definition.
+
+## Receiving transactions
+
+A client sends `{"transactions": [...]}` with 1 to 50 entries, each holding
+`TransactionID`, `TransactionDT` in seconds, the `transaction` fields and an `identity`
+record or `null` — the scorer's input format plus the transaction time. The request
+must carry the ingest key, which is separate from the analysts' write token: a machine
+feeding transactions never needs the ability to record decisions, and an analyst's page
+never holds the key to add transactions.
+
+A request is all or nothing. Every entry is validated and scored before anything is
+stored, and the batch is written in one transaction in transaction-time order, so each
+entry's evidence includes the ones before it. Resending an identical transaction is
+reported as a duplicate and changes nothing; resending a different transaction under a
+known ID is refused with 409 and stores nothing from that request.
+
+A case's earlier activity is the transactions this service has already received on the
+same card within 24 hours, built by the same case-scoped tools the agent uses. The
+evidence therefore never includes anything the service had not seen when the
+transaction arrived.
+
+`scripts/replay_transactions.py` sends test-period transactions from the local Kaggle
+files, earliest first, to simulate a live feed. It reads the key from the `INGEST_KEY`
+environment variable and records only counts and score ranges.
 
 ## Review storage
 
@@ -118,6 +148,10 @@ stores: exactly one succeeds and the rest receive a conflict.
 
 A stored case snapshot is fixed. If the model or evidence changes, the service refuses to
 start against the old database rather than attach old reviews to a different case.
+
+The schema is versioned. Version 2 added received transactions and the queue; a version 1
+database is upgraded in place at startup, under the same write lock as saves, keeping
+its cases and reviews.
 
 ## Scoring runtime
 
@@ -207,19 +241,11 @@ python src/anthropic_agent.py --transaction-id 3480693 --output <new-directory> 
 A live run needs `ANTHROPIC_API_KEY` in the environment. Each run writes a full trace to a
 fresh directory; traces contain case data and should be reviewed before sharing.
 
-## Development API (not deployed)
-
-`api.py` also defines `app`, an earlier development API over the 886-case validation
-queue, exercised by `tests/test_case_api.py`. It is not mounted in the workspace and does
-not run in the container. It has known weaknesses that the workspace does not: the client
-supplies its own `reviewer_id`, notes have no length limit, its status values differ from
-the workspace's, and it has no write token or origin check. Start the workspace with the
-commands above, not `uvicorn api:app`.
-
 ## Limitations
 
-- The deployed workspace serves one synthetic case; the full validation queue is available
-  only through the development API.
+- The investigation agent does not yet run in the service: received cases show the
+  deterministic evidence summary, and the AI report page says so.
+- A card's earlier activity covers only transactions this service has received.
 - Every decision is recorded as `local-demo-analyst` until sign-in identity is wired in.
 - Display bands are illustrative, not a validated operating threshold.
 - Review history can be altered by anyone with direct database access; it is not a
