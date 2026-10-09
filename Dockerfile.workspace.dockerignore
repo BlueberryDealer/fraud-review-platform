@@ -12,7 +12,6 @@ src/**
 !src/case_builder.py
 !src/anthropic_agent.py
 !src/investigation.py
-!src/bedrock_client.py
 !src/run_agent_worker.py
 !src/local_review_demo.py
 !src/investigation_tools.py

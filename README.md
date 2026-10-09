@@ -17,9 +17,10 @@ every analyst decision. The model advises; a person decides.
 | Held-out average precision | **0.533** (95% interval 0.516–0.551), fifteen times the constant-prior baseline of 0.035 |
 | Review budget of 886 alerts | **777 labelled fraud** (precision 87.7%), against 24 for the baseline |
 | Evaluation | 88,581 test transactions, read once after the model was chosen on a separate validation period |
-| Automated tests | 300, run on every push against SQLite and PostgreSQL, plus a container build |
+| Automated tests | 325, run on every push against SQLite and PostgreSQL, plus a container build |
 | Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation |
-| Security on AWS | 8 of 8 attacks stopped by their controls: network, application and IAM |
+| Security on AWS | 14 of 14 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
+| AI investigation on AWS | High-risk cases investigated by Claude Sonnet 5 in a worker service; a report is shown only if every cited value matches the evidence |
 | Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
 | Monitoring | Server-error alarm emailed the team about 4 minutes after an outage began, and again on recovery |
 
@@ -41,16 +42,31 @@ Contributions: [`TEAM_CONTRIBUTIONS.md`](TEAM_CONTRIBUTIONS.md). AI use:
 
 ![Deployment architecture](evidence/architecture.png)
 
-Analysts reach an Application Load Balancer from allowlisted addresses. It routes to two
-Fargate tasks in different availability zones, each running the analyst workspace with
-the model baked into its image. Transactions arrive through an ingestion endpoint, are
+Analysts reach an Application Load Balancer over HTTPS and sign in with Amazon Cognito,
+using a one-time code emailed to an SIT address. It routes to two Fargate tasks in
+different availability zones, each running the analyst workspace with the model baked into
+its image. Transactions arrive through an ingestion endpoint, are
 scored on arrival and queued highest risk first for an analyst to review. Reviews are
 stored in PostgreSQL in a private subnet with
 no route to the internet. Secrets come from Secrets Manager, logs go to CloudWatch, alarms
 email the team, and the task count scales between two and four. The service runs in
-Singapore, `ap-southeast-1`, on a personal AWS account. Model training and the investigation agent run
-offline; the deployed service makes no LLM calls. Step-by-step deployment:
+Singapore, `ap-southeast-1`, on a personal AWS account. High-risk cases are sent to an
+Amazon SQS queue; a separate worker service asks Claude Sonnet 5, through Anthropic's API,
+for a cited evidence summary, and stores it only if every citation checks out. Model
+training runs offline. Step-by-step deployment:
 [`docs/aws-deployment.md`](docs/aws-deployment.md).
+
+## Using the deployed service
+
+Open **https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com**.
+
+1. The browser warns that the connection is not private: the certificate is self-signed.
+   Choose **Advanced → Proceed**. Traffic is still encrypted.
+2. Choose **Create an account** and enter an SIT email address
+   (`@sit.singaporetech.edu.sg` or `@singaporetech.edu.sg`; other addresses are refused).
+3. Enter the code emailed to you. **Check the junk folder**: it comes from an AWS address.
+4. The workspace opens: the queue, each case's evidence, AI reports on High-risk cases,
+   and the review form. Later visits need only the email address and a new code.
 
 ## Quickstart
 
@@ -63,7 +79,7 @@ python3.13 -m venv .venv
 ```
 
 On Windows use `py -3.13 -m venv .venv` and `.\.venv\Scripts\python.exe`. Expect
-`OK (skipped=11)`; the 11 PostgreSQL tests run when `TEST_DATABASE_URL` points at a
+`OK (skipped=14)`; the 14 PostgreSQL tests run when `TEST_DATABASE_URL` points at a
 disposable database.
 
 Run the service in Docker, with the same hardening used in production, then open
@@ -86,9 +102,9 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 | Service | FastAPI 0.141.1, Uvicorn 0.53.0 |
 | Storage | PostgreSQL through psycopg 3.3.6 in the cloud; SQLite locally and in tests |
 | Container | Docker, Debian 13 base image pinned by digest, non-root, read-only filesystem |
-| AWS | ECS Fargate, Application Load Balancer, RDS PostgreSQL, Secrets Manager, ECR, CloudWatch, SNS, Application Auto Scaling, IAM |
+| AWS | ECS Fargate, Application Load Balancer, RDS PostgreSQL, SQS, Cognito, Lambda, Certificate Manager, Secrets Manager, ECR, CloudWatch, SNS, Application Auto Scaling, IAM |
 | Delivery | GitHub Actions |
-| Investigation agent | Anthropic Messages API, `claude-sonnet-5`, run offline |
+| Investigation agent | Anthropic Messages API, `claude-sonnet-5`, called from a worker service in AWS |
 | Data | IEEE-CIS Fraud Detection, Vesta Corporation, via Kaggle |
 
 ## Repository
@@ -100,8 +116,9 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation |
 | `data/` | Data description, field dictionary and one synthetic case; raw data is not committed |
 | `evidence/` | Test records and generated results; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 300 automated tests |
-| `docs/` | AWS deployment runbook and editable architecture diagram |
+| `tests/` | 325 automated tests |
+| `docs/` | AWS deployment runbook, database schema, and the architecture diagram with its generator |
+| `infra/` | Cognito pre sign-up function, run in AWS Lambda |
 | `.github/workflows/` | Continuous integration |
 
 ## Known limitations
@@ -113,17 +130,18 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
   transactions. They are not independently verified outcomes.
 - Many model inputs are masked fields engineered by the provider. Whether they would be
   available at a real scoring moment is not established.
-- The investigation agent does not yet run in the deployed service, so received cases show
-  a deterministic evidence summary rather than an AI report.
-- Every decision is recorded as `local-demo-analyst` until analyst sign-in is connected
-  to the audit trail.
+- Analysts sign in individually, but every decision is still recorded as
+  `local-demo-analyst`; the application does not yet read the signed-in identity.
 - A card's earlier activity covers only transactions the service has received.
 - Scores are uncalibrated and used for ranking. The UI's Low, Medium and High bands are
   illustrative, not a validated threshold.
 - The investigation agent's citations and protocol are verified, but its usefulness
   compared with the deterministic summary has not been evaluated.
-- The service is served over plain HTTP, so review notes and the write token cross the
-  internet unencrypted between the analyst and the load balancer.
+- HTTPS uses a self-signed certificate, since no domain is registered: traffic is
+  encrypted, but browsers show a warning and cannot verify the server.
+- Claude on Amazon Bedrock was the preferred design, keeping requests inside AWS with no
+  API key, but the account was refused access to the model; the worker uses Anthropic's API
+  with a key held in Secrets Manager.
 - The database runs in one availability zone, because Multi-AZ requires a paid account
   plan. The service stays up while the database is down, but no review can be saved.
 - Tasks run in public subnets rather than behind a NAT gateway, saving about a dollar a

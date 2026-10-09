@@ -20,21 +20,23 @@ team:
       role: "Cloud deployment, security, scaling and resilience"
 architecture:
   diagram: "evidence/architecture.png"
-  service_model: "PaaS: containers on Amazon ECS Fargate with managed Amazon RDS; the offline investigation agent consumes a SaaS LLM API"
+  service_model: "PaaS: containers on Amazon ECS Fargate with managed Amazon RDS, SQS, Cognito and Lambda; the investigation worker consumes a SaaS LLM API (Anthropic)"
   deployment_model: "Public cloud (AWS), single region (ap-southeast-1); two availability zones for the service, one for the database"
   components:
-    - "Application Load Balancer fraud-review-alb, health checks on /livez"
+    - "Application Load Balancer fraud-review-alb: HTTPS with a self-signed certificate in ACM, HTTP redirected to HTTPS, Cognito sign-in on every path except ingestion, health checks on /livez"
+    - "Amazon Cognito user pool fraud-review-analysts-v2: passwordless email codes; sign-up limited to SIT addresses by Lambda fraud-review-presignup (infra/cognito-presignup/)"
     - "Analyst workspace on ECS Fargate, two tasks in two availability zones (src/analyst_workspace.py, src/run_container_workspace.py, Dockerfile.workspace)"
     - "Scoring model bundle, XGBoost with native categorical features (src/models/scoring-model-v3)"
     - "Review database, Amazon RDS PostgreSQL fraud-review-db, single-AZ in a private subnet (src/database.py, src/workspace_store.py)"
-    - "AWS Secrets Manager: fraud-review/database-url, fraud-review/write-token, fraud-review/ingest-key"
-    - "Transaction ingestion, POST /api/transactions with a separate ingest key: each transaction scored on arrival and queued (src/case_builder.py, scripts/replay_transactions.py)"
+    - "AWS Secrets Manager: fraud-review/database-url, fraud-review/write-token, fraud-review/ingest-key, fraud-review/anthropic-api-key"
+    - "Transaction ingestion, POST /api/transactions with a separate ingest key, from team addresses only: each transaction scored on arrival and queued (src/case_builder.py, scripts/replay_transactions.py)"
+    - "Amazon SQS queue fraud-review-investigations with dead-letter queue fraud-review-investigations-dlq"
+    - "Investigation worker on ECS Fargate, service fraud-review-agent-service, no inbound access; Claude Sonnet 5 through Anthropic's API (src/run_agent_worker.py, src/investigation.py, src/anthropic_agent.py)"
     - "Amazon ECR repository fraud-review, images tagged with the git commit"
     - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights, and two alarms emailed through SNS topic fraud-review-alerts"
-    - "IAM: task execution role fraud-review-task-execution-role; no task role; push-only user fraud-review-image-pusher"
+    - "IAM: execution role fraud-review-task-execution-role (four named secrets); task roles fraud-review-web-task-role (send to the queue) and fraud-review-agent-task-role (receive from it); push-only user fraud-review-image-pusher"
     - "Application Auto Scaling, 2 to 4 tasks on requests per target"
     - "Offline analytics pipeline (analytics/)"
-    - "Offline investigation agent (src/anthropic_agent.py)"
 evidence:
   functional_test: "evidence/test-functional.md"
   security_test: "evidence/test-security.md"
@@ -46,12 +48,12 @@ evidence:
   continuous_integration: ".github/workflows/tests.yml"
 data_ai:
   dataset: "data/README.md"
-  method: "XGBoost with native categorical handling over 430 audited source fields (755 model inputs), chosen from 13 configurations compared on a chronological validation partition; an offline LLM investigation agent summarises case-scoped evidence with exact citations"
+  method: "XGBoost with native categorical handling over 430 audited source fields (755 model inputs), chosen from 13 configurations compared on a chronological validation partition; in AWS, an LLM investigation agent summarises each High-risk case's evidence with exact, verified citations"
   evaluation: "Held-out test partition of 88,581 transactions, evaluated once after selection: average precision 0.533 (95% bootstrap interval 0.516 to 0.551) against a constant-prior baseline of 0.035; 777 labelled fraud among 886 alerts at the 1% review budget (precision 87.7%). See evidence/test-data-ai.md"
   reproducible_command: "python -m unittest discover -s tests -p \"test_*.py\""
 security:
   threat_control_map: "evidence/threat-control-map.md"
-  secrets_handling: "The database URL and shared write token are stored in AWS Secrets Manager and injected into ECS tasks by ARN at start; values never appear in source, the image, the repository or the task definition. Locally the agent reads ANTHROPIC_API_KEY from the environment; src/.env.example holds placeholders only."
+  secrets_handling: "The database URL, write token, ingest key and Anthropic API key are stored in AWS Secrets Manager and injected into ECS tasks by ARN at start; the API key only into the worker. Values never appear in source, the image, the repository or the task definition. src/.env.example holds placeholders only."
 run:
   prerequisites:
     - "Python 3.13 with requirements.workspace.txt and analytics/requirements.txt installed"
@@ -63,12 +65,15 @@ run:
     - "python src/run_analyst_workspace.py --scoring fixture"
 deployment:
   runbook: "docs/aws-deployment.md"
+  database_schema: "docs/database-schema.md"
   container: "Dockerfile.workspace"
   region: "ap-southeast-1"
   account: "Personal AWS account on the free plan"
   ecs_service: "fraud-review-service-s70gg4vi"
-  task_definition: "fraud-review:4"
-  image_tag: "a7535bde89df"
+  task_definition: "fraud-review:11"
+  agent_task_definition: "fraud-review-agent:4"
+  image_tag: "3cdb6cad1442"
+  url: "https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com (Cognito sign-in with an SIT email address)"
   configuration_export: "evidence/aws/config"
 declarations:
   ai_use: "AI_USE_DECLARATION.md"

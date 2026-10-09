@@ -5,7 +5,7 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 300 automated tests in 28 files, all passing on SQLite and on a live
+**In summary:** 325 automated tests in 30 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
 held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
 attacks were each stopped by their control, losing a task caused no failed request, and
@@ -17,11 +17,11 @@ the full suite and a container build in continuous integration.
 | Brief requirement | Record | Status |
 | --- | --- | --- |
 | Functional workflow test | [`test-functional.md`](test-functional.md) | Complete: 17 of 17 on AWS |
-| Security control test | [`test-security.md`](test-security.md) | Complete: 8 of 8 on AWS |
+| Security control test | [`test-security.md`](test-security.md) | Complete: 14 of 14 on AWS, in two rounds |
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
 | Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarm fired and cleared by email during a real outage |
-| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 36 threats, verified against the exported configuration |
+| Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 42 threats, verified against the exported configuration |
 | Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `docs/architecture.svg` |
 
 ## Deployed service on AWS
@@ -31,7 +31,7 @@ Run against the live service in `ap-southeast-1` on 25 and 26 September 2026.
 | Record | What it establishes | Result | Artefacts |
 | --- | --- | --- | --- |
 | [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt` |
-| [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack | 8 of 8 stopped | `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
+| [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 14 of 14 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
 | [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
 | [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began; OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json` |
 | [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable | `aws/config/` |
@@ -129,16 +129,18 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_evaluate_test.py` | 9 | Held-out evaluation and single-use enforcement |
 | `test_investigation_tools.py` | 12 | Evidence tools |
 | `test_case_summary.py` | 9 | Deterministic summaries |
-| `test_anthropic_agent.py` | 31 | Investigation agent, offline |
+| `test_anthropic_agent.py` | 32 | Investigation agent: protocol, citations, API errors |
 | `test_local_review_demo.py` | 13 | Synthetic review workflow |
 | `test_analyst_workspace.py` | 12 | Analyst workspace |
-| `test_functional_check.py` | 5 | The functional check against a real local server, including a deliberate failure |
-| `test_ingestion.py` | 11 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
-| `test_replay_transactions.py` | 5 | Choosing test-period transactions and sending them in batches |
-| `test_deployment_readiness.py` | 11 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, timeouts, and every imported module present in the image |
+| `test_functional_check.py` | 7 | The functional check against a real server, a deliberate failure, sign-in redirects and the session cookie |
+| `test_ingestion.py` | 12 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
+| `test_replay_transactions.py` | 6 | Choosing test-period transactions and sending them in batches |
+| `test_deployment_readiness.py` | 11 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, timeouts, and every module either service imports present in the image |
 | `test_workspace_container.py` | 10 | Container helper |
 | `test_review_storage_postgres.py` | 14 | PostgreSQL storage, concurrent ingestion and schema upgrade; skipped without `TEST_DATABASE_URL` |
-| **Total** | **300** | |
+| `test_cognito_presignup.py` | 7 | Sign-up limited to SIT addresses, including look-alike domains |
+| `test_investigation.py` | 13 | Worker: queueing High-risk cases, retries, operator retry, reports reaching the analyst, score never sent |
+| **Total** | **325** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.

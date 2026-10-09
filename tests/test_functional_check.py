@@ -77,6 +77,29 @@ class FunctionalCheckTests(unittest.TestCase):
         self.assertNotIn(base, text)
         self.assertIn("17 of 17 checks passed", text)
 
+    def test_a_redirect_to_sign_in_is_reported_not_followed(self):
+        import http.server
+        class SignIn(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header("Location", "https://example.auth.ap-southeast-1.amazoncognito.com/oauth2/authorize")
+                self.end_headers()
+            def log_message(self, *args):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), SignIn)
+        thread = threading.Thread(target=server.handle_request, daemon=True)
+        thread.start()
+        with self.assertRaises(functional_check.SignInRequired):
+            functional_check.run(f"http://127.0.0.1:{server.server_port}")
+        server.server_close()
+
+    def test_the_session_cookie_is_sent_but_never_reported(self):
+        with LiveServer(self.directory.name) as base:
+            results = functional_check.run(base, cookie="AWSELBAuthSessionCookie-0=secret-session")
+            text = functional_check.report(results, "a local server", "now")
+        self.assertTrue(all(r["passed"] for r in results))
+        self.assertNotIn("secret-session", text)
+
     def test_unreachable_service_fails_cleanly(self):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))

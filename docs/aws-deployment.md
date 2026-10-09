@@ -1,8 +1,11 @@
 # AWS deployment runbook
 
-This is how the fraud review platform was deployed on 25–26 September 2026: two Fargate
-tasks in two availability zones behind an Application Load Balancer, PostgreSQL on RDS in a
-private subnet, secrets in Secrets Manager, and logs and alarms in CloudWatch. Every
+This is how the fraud review platform was deployed between 25 September and 9 October
+2026: two Fargate web tasks in two availability zones behind an Application Load Balancer,
+PostgreSQL on RDS in a private subnet, an SQS queue feeding an investigation worker that
+calls Claude through Anthropic's API, HTTPS with Cognito sign-in for analysts, secrets in
+Secrets Manager, and logs and alarms in CloudWatch. Steps 0–14 build the core service;
+steps 15–18 add the investigation worker, HTTPS, sign-in and public access. Every
 resource was created in the AWS console; the only commands are the image build and push,
 and read-only exports for evidence.
 
@@ -20,9 +23,11 @@ Each step ends with a check. Do not continue past a check that fails.
 | VPC, 2 public + 2 private subnets | `fraud-review-vpc` | Network across two availability zones |
 | Security groups | `fraud-alb-sg`, `fraud-task-sg`, `fraud-db-sg` | Internet → load balancer → tasks → database, each admitting only the one before |
 | RDS PostgreSQL | `fraud-review-db` | Review state shared by every task |
-| Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token`, `fraud-review/ingest-key` | Connection URL, shared write token, key for sending transactions |
+| Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token`, `fraud-review/ingest-key`, `fraud-review/anthropic-api-key` | Connection URL, shared write token, key for sending transactions, the worker's model API key |
 | ECR repository | `fraud-review` | Images, tagged with the git commit |
-| IAM | `fraud-review-task-execution-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS and for pushing images |
+| IAM | `fraud-review-task-execution-role`, `fraud-review-web-task-role`, `fraud-review-agent-task-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS, each service, and pushing images |
+| SQS | `fraud-review-investigations`, `fraud-review-investigations-dlq` | High-risk cases waiting for the agent; repeated failures |
+| Cognito and Lambda | `fraud-review-analysts-v2`, `fraud-review-presignup` | Passwordless sign-in for SIT email addresses only |
 | Load balancer, target group | `fraud-review-alb`, `fraud-review-tg` | Entry point and health checks |
 | ECS cluster and service | `fraud-review`, `fraud-review-service-s70gg4vi` | Keeps two tasks running |
 | CloudWatch and SNS | `/ecs/fraud-review`, two alarms, `fraud-review-alerts` | Logs, metrics, email alerts |
@@ -67,7 +72,7 @@ VPC → Security groups → Create, in this order, each in `fraud-review-vpc`:
 
 | Name | Inbound | Outbound |
 | --- | --- | --- |
-| `fraud-alb-sg` | HTTP 80 from each team member's address as `/32` | Default |
+| `fraud-alb-sg` | HTTP 80 from each team member's address as `/32`; replaced in step 18 by HTTPS 443 and HTTP 80 from anywhere, once sign-in is required | Default |
 | `fraud-task-sg` | TCP 8765 from `fraud-alb-sg` | Default: tasks reach ECR, Secrets Manager and CloudWatch |
 | `fraud-db-sg` | PostgreSQL 5432 from `fraud-task-sg` | **Delete the default rule**; security groups are stateful, so replies still flow |
 
@@ -214,8 +219,8 @@ invalid header fields** on.
 2. IAM → Roles → Create role → AWS service → Elastic Container Service → **Elastic
    Container Service Task**. Attach only **`AmazonECSTaskExecutionRolePolicy`**. Name it
    `fraud-review-task-execution-role`.
-3. Add an inline policy, `read-fraud-review-secrets`, naming both secret ARNs exactly as
-   copied from Secrets Manager:
+3. Add an inline policy, `read-fraud-review-secrets`, naming each secret ARN exactly as
+   copied from Secrets Manager (the fourth is added in step 15):
 
 ```json
 {
@@ -228,8 +233,8 @@ invalid header fields** on.
 }
 ```
 
-There is deliberately **no task role**: the application calls no AWS API, so it holds no
-AWS credentials.
+At this stage the web service needs no task role: it calls no AWS API. Step 15 gives each
+service a narrow task role once the investigation queue exists.
 
 **Check:** the role has exactly two policies.
 
@@ -256,7 +261,7 @@ Linux capabilities, so JSON is used:
     "portMappings": [{"containerPort": 8765, "protocol": "tcp"}],
     "environment": [
       {"name": "ALLOWED_HOSTS", "value": "<load balancer DNS name>"},
-      {"name": "ALLOWED_ORIGINS", "value": "http://<load balancer DNS name>"},
+      {"name": "ALLOWED_ORIGINS", "value": "http://<load balancer DNS name>"},  # https:// after step 16
       {"name": "ACCESS_LOG", "value": "1"},
       {"name": "TRUST_PROXY", "value": "1"}
     ],
@@ -348,6 +353,7 @@ before continuing, or the change is discarded.
 ```powershell
 $env:INGEST_KEY = (Get-Clipboard).Trim()
 python scripts/replay_transactions.py --base http://<load balancer DNS name> --count 200 --out evidence/aws/<date>-replay.txt
+# after step 16: --base https://<load balancer DNS name> --insecure  (self-signed certificate)
 Remove-Item Env:INGEST_KEY
 ```
 
@@ -391,6 +397,104 @@ log group, alarms and SNS topic; delete the IAM user's access key, the user, the
 the execution role; delete the VPC, which removes its subnets, route tables, gateway and
 security groups.
 
+## 15. Investigation queue and worker
+
+**Queues** — SQS → Create queue, Standard, first `fraud-review-investigations-dlq` (retention
+14 days), then `fraud-review-investigations`: visibility timeout **10 minutes**, receive wait
+**20 seconds**, retention 4 days, dead-letter queue **enabled** → the DLQ, **maximum receives
+4**. Four is one more than the worker's three attempts, so the worker records its own failure
+first and the dead-letter queue catches only messages that crash it.
+
+**Model API key** — create a key in the Anthropic Console for the worker alone and store it as
+`fraud-review/anthropic-api-key` (Other type of secret, Plaintext). Add its ARN to
+`read-fraud-review-secrets` as the fourth resource.
+
+**Task roles** — IAM → Create role → Elastic Container Service Task, with no managed policies,
+then one inline policy each:
+
+| Role | Inline policy | Allows |
+| --- | --- | --- |
+| `fraud-review-web-task-role` | `send-investigations` | `sqs:SendMessage` on the main queue only |
+| `fraud-review-agent-task-role` | `investigate-cases` | `sqs:ReceiveMessage`, `sqs:DeleteMessage`, `sqs:ChangeMessageVisibility` on the main queue only |
+
+**Network** — security group `fraud-agent-sg` in `fraud-review-vpc` with **no inbound rules**
+and default outbound; add an inbound rule to `fraud-db-sg`: 5432 from `fraud-agent-sg`.
+
+**Web service** — new revision: add `"taskRoleArn"` for the web role and the environment
+variable `INVESTIGATION_QUEUE_URL`. At start-up it upgrades the database schema and queues
+any High-risk case that has no investigation yet. **Take an RDS snapshot first**: schema
+upgrades are one-way.
+
+**Worker** — a second task definition, `fraud-review-agent`: the same image, entry point
+`["python", "src/run_agent_worker.py"]`, the same user, read-only filesystem, dropped
+capabilities, volumes and log group (stream prefix `agent`), task role
+`fraud-review-agent-task-role`, environment `INVESTIGATION_QUEUE_URL`, and secrets
+`DATABASE_URL` and `ANTHROPIC_API_KEY`. Create service `fraud-review-agent-service`: FARGATE,
+**1** task, public subnets, security group **`fraud-agent-sg` only**, public IP on, **no load
+balancer**, circuit breaker with rollback.
+
+**Check:** the worker's log stream starts with `{"event": "started", "route": "anthropic_api"}`,
+then one line per case with its status and token counts; High-risk cases show "· AI report".
+
+**Operator retry** — a case that fails three times is not retried. After fixing the cause,
+deploy the worker once with `RETRY_FAILED_INVESTIGATIONS=1`, then deploy again without it.
+
+## 16. HTTPS
+
+No domain is registered, so ACM cannot issue a trusted certificate. Generate a self-signed
+certificate for the load balancer's DNS name, import it into **ACM**, and add an
+**HTTPS:443** listener using it, forwarding to `fraud-review-tg`. Change the **HTTP:80**
+listener to **Redirect to HTTPS** (`https://#{host}:443/#{path}?#{query}`, 301). Then change
+`ALLOWED_ORIGINS` in the web task definition to the `https://` address only and deploy: saves
+from the new origin are refused with 403 until it is listed.
+
+**Check:** `http://` redirects to `https://`; a review saves over HTTPS. Note the
+certificate's expiry date and replace it before then.
+
+## 17. Analyst sign-in
+
+**Pre sign-up function** — Lambda → Create function `fraud-review-presignup`, Python 3.13,
+arm64, new role with **basic execution only** (logs) and no other policy. Paste
+`infra/cognito-presignup/lambda_function.py`, Deploy, and set `ALLOWED_EMAIL_DOMAINS` to
+`sit.singaporetech.edu.sg,singaporetech.edu.sg`.
+
+**User pool** — Cognito → Create user pool: application type **Traditional web application**
+(so the client has a secret), application name `alb`, sign-in identifier **Email**,
+self-registration **on**, required attribute **email**, return URL
+`https://<load balancer DNS name>/oauth2/idpresponse`. Rename it `fraud-review-analysts-v2`.
+Then:
+
+1. Feature plan **Essentials**.
+2. Sign-in → choice-based sign-in → tick **Email message one-time password**.
+3. Extensions → **Pre sign-up** trigger → `fraud-review-presignup`.
+4. Branding → domain uses **Managed login**; note the domain prefix.
+5. App client `alb` → Login pages: authorisation code grant, scopes `openid` and `email`.
+
+Sign-in identifiers and required attributes cannot be changed after a pool is created; a
+pool created with username sign-in and no required email cannot do this.
+
+**Load balancer** — edit the HTTPS listener's default rule: **Authenticate** with Cognito
+(the pool, client `alb`, the domain prefix, scope `openid email`, session timeout **28800**
+seconds), then forward to `fraud-review-tg`.
+
+**Check:** in a private window, the site redirects to the sign-in page; signing up with an SIT
+address sends a code and opens the workspace; a non-SIT address is refused.
+
+## 18. Public access
+
+Do these in order, so the ingestion path is never public:
+
+1. HTTPS listener → add rule **1**, `ingestion-team-only`: path `/api/transactions` **and**
+   source IP the team's addresses as `/32` → forward to `fraud-review-tg`, no sign-in.
+2. Add rule **2**, `ingestion-deny-others`: path `/api/transactions` → fixed response **403**,
+   `text/plain`, `Ingestion is restricted.`
+3. `fraud-alb-sg`: add HTTPS 443 and HTTP 80 from `0.0.0.0/0`, described
+   `public — Cognito sign-in required`; delete the per-person rules.
+
+**Check:** from an address outside the team (CloudShell), the commands in
+`evidence/test-security.md` round 2 give 302 to sign-in for pages, data and forged cookies,
+403 for ingestion, and 301 for plain HTTP.
+
 ## Troubleshooting
 
 Every entry below happened during this deployment.
@@ -407,3 +511,9 @@ Every entry below happened during this deployment.
 | `The scan quota per image has been exceeded` | Basic scanning allows one scan per image per day, and scan-on-push already ran | Read the existing results instead |
 | Scan shows many critical findings | Pinned base image on Debian 12, past regular security support | Base image moved to Debian 13, `python:3.13-slim-trixie` |
 | Budget charge-type values will not load | New account; Cost Explorer has no data yet | Retry after about a day |
+| Worker fails every case with `Bedrock AccessDeniedException: ... not available for this account` | The account was not approved for Claude on Bedrock | Worker switched to Anthropic's API with its own key (step 15); Bedrock removed from the code |
+| Every case marked failed after 3 attempts; new worker logs nothing | The earlier worker used up the attempts | Deploy once with `RETRY_FAILED_INVESTIGATIONS=1`, then without it |
+| `Cross-origin writes are not allowed` after HTTPS was enabled | `ALLOWED_ORIGINS` still listed only the `http://` origin | List the `https://` origin (step 16) |
+| Scripts fail with a certificate error over HTTPS | Python refuses the self-signed certificate | Add `--insecure`: traffic stays encrypted, the server is not verified |
+| Functional check reports `Sign-in required` | Requests without a session cookie are sent to Cognito | Set `FUNCTIONAL_CHECK_COOKIE` from a signed-in browser |
+| Passwordless sign-in impossible on the first user pool | Created with username sign-in, no required email, self-registration off | A new pool with email sign-in (step 17) |

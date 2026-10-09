@@ -60,6 +60,12 @@ class SendTests(unittest.TestCase):
         self.assertEqual([r["status"] for r in first], ["created"] * 5)
         self.assertEqual([r["status"] for r in again], ["duplicate"] * 5)
 
+    def test_the_insecure_option_still_sends_over_plain_http(self):
+        with LiveServer(self.directory.name) as base:
+            results = replay_transactions.send(base, KEY, self.records, batch=5, pause=0,
+                                               progress=lambda _: None, insecure=True)
+        self.assertEqual(len(results), 5)
+
     def test_a_rejected_batch_stops_the_replay(self):
         with LiveServer(self.directory.name) as base:
             with self.assertRaises(RuntimeError) as raised:

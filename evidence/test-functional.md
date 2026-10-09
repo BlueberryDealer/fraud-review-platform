@@ -11,7 +11,7 @@ review came back on every one of six reloads served by the two tasks.
 | Date (UTC) | 2026-09-27, 02:36 |
 | Run by | Mowli |
 | Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review:4`, image `a7535bde89df`; RDS PostgreSQL |
-| Tested from | An allowlisted laptop, through the Application Load Balancer |
+| Tested from | A team laptop, through the Application Load Balancer, before sign-in was added |
 | Command | `python scripts/functional_check.py --base http://<load-balancer> --expect-storage postgresql` |
 | Automated tests of the check itself | `tests/test_functional_check.py`, 5 tests |
 
@@ -87,11 +87,14 @@ removed with its tests; the analyst workspace tested above replaced it.
 
 ## Limitations
 
-- One synthetic case is served. The workflow is identical for any case, but queue
-  behaviour with many cases is not exercised.
+- This run used the single synthetic case. A second run on 27 September, on task
+  definition `fraud-review:7`, passed 17 of 17 against a queue of 201 received cases
+  (`evidence/aws/2026-09-27-functional-rev7.txt`), opening the highest-risk one.
 - Every decision is recorded under the shared demo identity, so the test cannot show
   decisions attributed to different analysts.
-- The check runs over plain HTTP, as the service is served; see `evidence/test-security.md`.
+- Both runs were over plain HTTP, before HTTPS and Cognito sign-in were added on 9 October.
+  The check now supports both (`--insecure` for the self-signed certificate, and a
+  signed-in browser's session cookie in `FUNCTIONAL_CHECK_COOKIE`).
 
 ## Artefacts
 

@@ -12,6 +12,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import ssl
 from pathlib import Path
 import sys
 import time
@@ -58,17 +59,21 @@ def load_records(data_dir, chosen, bundle):
              "identity": found[tid]["identity"]} for tid, dt in chosen]
 
 
-def send(base, key, records, batch=25, pause=1.0, progress=print):
+def send(base, key, records, batch=25, pause=1.0, progress=print, insecure=False):
     """Post records in batches; stop at the first rejected batch."""
     if not 1 <= batch <= MAX_BATCH:
         raise ValueError(f"Batch size must be 1 to {MAX_BATCH}.")
+    context = ssl.create_default_context()
+    if insecure:  # a self-signed certificate: encrypted, but the server is not verified
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
     results = []
     for offset in range(0, len(records), batch):
         body = json.dumps({"transactions": records[offset:offset + batch]}).encode("utf-8")
         request = urllib.request.Request(base.rstrip("/") + "/api/transactions", data=body, method="POST",
                                          headers={"Content-Type": "application/json", "X-Ingest-Key": key})
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=120, context=context) as response:
                 results.extend(json.loads(response.read().decode("utf-8"))["results"])
         except urllib.error.HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")[:300]
@@ -107,6 +112,8 @@ def main():
     parser.add_argument("--bundle", type=Path, default=ROOT / "src/models/scoring-model-v3")
     parser.add_argument("--label", default="the deployed service")
     parser.add_argument("--out", type=Path, help="Write the summary here; it contains no transaction data.")
+    parser.add_argument("--insecure", action="store_true",
+                        help="Accept a self-signed certificate; traffic is still encrypted.")
     args = parser.parse_args()
     key = os.environ.get("INGEST_KEY", "")
     if len(key) < 32:
@@ -118,7 +125,7 @@ def main():
     print(f"Reading {len(chosen)} transactions from the source files...", flush=True)
     records = load_records(args.data_dir, chosen, args.bundle)
     try:
-        results = send(args.base, key, records, args.batch, args.pause)
+        results = send(args.base, key, records, args.batch, args.pause, insecure=args.insecure)
     except (RuntimeError, OSError) as error:
         print(f"Replay stopped: {error}", file=sys.stderr)
         return 1

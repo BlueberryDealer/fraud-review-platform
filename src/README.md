@@ -3,8 +3,8 @@
 This folder holds the fraud review service: a FastAPI analyst workspace that scores a
 transaction with the selected XGBoost model, shows the evidence behind it, and records
 analyst review decisions. The same code runs locally, in Docker, and on AWS Fargate; only
-configuration changes. The investigation agent also lives here but runs offline as a
-batch job and is not part of the deployed service.
+configuration changes. The same image also runs the investigation worker, which takes
+High-risk cases from an SQS queue and asks the agent for a cited summary.
 
 ## Components
 
@@ -22,7 +22,9 @@ batch job and is not part of the deployed service.
 | `case_summary.py` | Deterministic evidence summaries with citations | Yes |
 | `local_review_demo.py`, `local_review_assets/` | Case preparation and UI assets | Yes |
 | `run_analyst_workspace.py` | Local launcher | No |
-| `anthropic_agent.py` | LLM investigation agent, run offline | No |
+| `anthropic_agent.py` | LLM investigation agent: prompt, tools, citation checks, API client | Yes |
+| `investigation.py` | Runs the agent on a stored case; the SQS queue client | Yes |
+| `run_agent_worker.py` | Worker entry point: queue loop, retries, operator retry | Yes |
 
 `models/scoring-model-v1` and `models/scoring-model-v2` are earlier selection stages, kept
 because their evidence records reference them. Only v3 is shipped.
@@ -210,8 +212,12 @@ agent is compared against: an LLM summary is only useful if it improves on this.
 
 ## Investigation agent
 
-`anthropic_agent.py` investigates one transaction with Anthropic's Messages API. It runs
-offline as a batch job; the deployed service makes no LLM calls.
+`anthropic_agent.py` investigates one transaction with Anthropic's Messages API. In AWS
+it runs inside the worker (`run_agent_worker.py`), which reads each High-risk case's stored
+evidence, so the agent sees exactly what the analyst sees. The worker records every attempt
+and its trace, stores a report only when every check passes, and gives each case at most
+three attempts. It needs `DATABASE_URL`, `INVESTIGATION_QUEUE_URL` and `ANTHROPIC_API_KEY`;
+see `.env.example`.
 
 | Setting | Value |
 | --- | --- |
