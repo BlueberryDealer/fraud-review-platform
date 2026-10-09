@@ -131,7 +131,7 @@ same card within 24 hours, built by the same case-scoped tools the agent uses. T
 evidence therefore never includes anything the service had not seen when the
 transaction arrived.
 
-`scripts/replay_transactions.py` sends test-period transactions from the local Kaggle
+`tests/scripts/replay_transactions.py` sends test-period transactions from the local Kaggle
 files, earliest first, to simulate a live feed. It reads the key from the `INGEST_KEY`
 environment variable and records only counts and score ranges.
 

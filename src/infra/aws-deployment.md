@@ -345,14 +345,14 @@ before continuing, or the change is discarded.
 2. The workspace shows the **Shared PostgreSQL** badge. Save a review, reload several
    times, and confirm the same revision each time.
 3. The security, resilience and monitoring tests are recorded in `evidence/`; their
-   commands are in each record, and `scripts/probe_availability.py` measures availability
+   commands are in each record, and `tests/scripts/probe_availability.py` measures availability
    during a test.
 4. Send transactions. With the Kaggle files in `data/raw/` and the ingest key copied from
    Secrets Manager:
 
 ```powershell
 $env:INGEST_KEY = (Get-Clipboard).Trim()
-python scripts/replay_transactions.py --base http://<load balancer DNS name> --count 200 --out evidence/aws/<date>-replay.txt
+python tests/scripts/replay_transactions.py --base http://<load balancer DNS name> --count 200 --out evidence/aws/<date>-replay.txt
 # after step 16: --base https://<load balancer DNS name> --insecure  (self-signed certificate)
 Remove-Item Env:INGEST_KEY
 ```
@@ -455,7 +455,7 @@ certificate's expiry date and replace it before then.
 
 **Pre sign-up function** — Lambda → Create function `fraud-review-presignup`, Python 3.13,
 arm64, new role with **basic execution only** (logs) and no other policy. Paste
-`infra/cognito-presignup/lambda_function.py`, Deploy, and set `ALLOWED_EMAIL_DOMAINS` to
+`src/infra/cognito-presignup/lambda_function.py`, Deploy, and set `ALLOWED_EMAIL_DOMAINS` to
 `sit.singaporetech.edu.sg,singaporetech.edu.sg`.
 
 **User pool** — Cognito → Create user pool: application type **Traditional web application**

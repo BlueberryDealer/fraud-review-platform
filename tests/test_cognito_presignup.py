@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-PATH = Path(__file__).resolve().parents[1] / "infra/cognito-presignup/lambda_function.py"
+PATH = Path(__file__).resolve().parents[1] / "src/infra/cognito-presignup/lambda_function.py"
 spec = importlib.util.spec_from_file_location("presignup", PATH)
 presignup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(presignup)

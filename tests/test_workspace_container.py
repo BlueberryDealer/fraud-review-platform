@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("container_check", ROOT / "scripts/verify_workspace_container.py")
+spec = importlib.util.spec_from_file_location("container_check", ROOT / "tests/scripts/verify_workspace_container.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 

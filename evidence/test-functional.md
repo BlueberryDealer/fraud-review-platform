@@ -12,7 +12,7 @@ review came back on every one of six reloads served by the two tasks.
 | Run by | Mowli |
 | Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review:4`, image `a7535bde89df`; RDS PostgreSQL |
 | Tested from | A team laptop, through the Application Load Balancer, before sign-in was added |
-| Command | `python scripts/functional_check.py --base http://<load-balancer> --expect-storage postgresql` |
+| Command | `python tests/scripts/functional_check.py --base http://<load-balancer> --expect-storage postgresql` |
 | Automated tests of the check itself | `tests/test_functional_check.py`, 5 tests |
 
 ## Objective
@@ -99,6 +99,8 @@ removed with its tests; the analyst workspace tested above replaced it.
 ## Artefacts
 
 - `evidence/aws/2026-09-27-functional.txt`: the full output of this run
-- `scripts/functional_check.py`: the check
+- `evidence/aws/2026-09-27-functional-rev7.txt`: the second run, on a queue of 201 received cases
+- `evidence/screenshots/2026-09-26-12-queue-received-transactions.png`: that queue, highest risk first
+- `tests/scripts/functional_check.py`: the check
 - `tests/test_functional_check.py`: runs the check against a real local server, including
   a deliberately wrong expectation to confirm it can fail

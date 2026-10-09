@@ -104,6 +104,7 @@ deployment directly:
 - `evidence/screenshots/2026-09-26-10a-alarm-email-insufficient-data.png`: the first alert, Test B
 - `evidence/screenshots/2026-09-26-10b-alarm-email-alarm.png`: OK → ALARM, Test C
 - `evidence/screenshots/2026-09-26-10c-alarm-email-ok.png`: ALARM → OK, Test C
-- `evidence/screenshots/2026-09-26-10d-alarm-history.png`: the 5xx alarm's state history
-- `evidence/screenshots/2026-09-26-11-startup-log-tmp-error.png`: the `/tmp` failure in CloudWatch Logs
+- `evidence/aws/config/alarm-history-5xx.json`: the 5xx alarm's state history, exported
+- The `/tmp` start-up failure is recorded in the runbook's troubleshooting table
+  (`src/infra/aws-deployment.md`); its log lines were not exported before the 14-day retention ended
 - `evidence/aws/2026-09-26-resilience-db-outage.csv`: the probe record for the outage

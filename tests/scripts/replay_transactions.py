@@ -1,7 +1,7 @@
 """Send test-period transactions to the service in time order, as if arriving live.
 
     $env:INGEST_KEY = "<the ingest key>"          # PowerShell; never pass it as an argument
-    python scripts/replay_transactions.py --base http://<load-balancer-dns> --count 200
+    python tests/scripts/replay_transactions.py --base http://<load-balancer-dns> --count 200
 
 Reads the IEEE-CIS files in data/raw/ on this machine and sends the chosen transactions
 to your own service, where they are scored and queued. No transaction data is written
@@ -21,7 +21,7 @@ import urllib.request
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analytics"))
 MAX_BATCH = 50
 

@@ -2,7 +2,7 @@
 
 Run against the deployed service through its load balancer:
 
-    python scripts/functional_check.py --base http://<load-balancer-dns> \
+    python tests/scripts/functional_check.py --base http://<load-balancer-dns> \
         --expect-storage postgresql --out evidence/aws/<date>-functional.txt
 
 Behind Cognito sign-in, sign in with a browser, copy the request's Cookie header

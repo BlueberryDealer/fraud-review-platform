@@ -54,7 +54,7 @@ Singapore, `ap-southeast-1`, on a personal AWS account. High-risk cases are sent
 Amazon SQS queue; a separate worker service asks Claude Sonnet 5, through Anthropic's API,
 for a cited evidence summary, and stores it only if every citation checks out. Model
 training runs offline. Step-by-step deployment:
-[`docs/aws-deployment.md`](docs/aws-deployment.md).
+[`src/infra/aws-deployment.md`](src/infra/aws-deployment.md).
 
 ## Using the deployed service
 
@@ -109,16 +109,19 @@ Kaggle files described in [`data/README.md`](data/README.md) and the pipeline in
 
 ## Repository
 
+The layout follows the submission structure in the project brief.
+
 | Path | Contents |
 | --- | --- |
-| `project_manifest.yaml` | Machine-readable summary and evidence paths |
-| `src/` | Service, scoring runtime, storage and agent; see [`src/README.md`](src/README.md) |
-| `analytics/` | Data validation, split, feature audit, training, selection and evaluation |
-| `data/` | Data description, field dictionary and one synthetic case; raw data is not committed |
-| `evidence/` | Test records and generated results; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 325 automated tests |
-| `docs/` | AWS deployment runbook, database schema, and the architecture diagram with its generator |
-| `infra/` | Cognito pre sign-up function, run in AWS Lambda |
+| `README.md`, `project_manifest.yaml` | This entry point; the machine-readable summary and evidence paths |
+| `report.pdf` | The project report |
+| `src/` | Service, scoring runtime, storage, investigation worker and agent ([`src/README.md`](src/README.md)); `src/infra/` holds the AWS deployment runbook and the Cognito sign-up function; `src/.env.example` lists every setting |
+| `Dockerfile.workspace`, `compose.workspace.yaml`, `requirements.workspace.txt` | Container build, local run and pinned dependencies, kept at the root as the Docker build context |
+| `data/` | Data description, field dictionary, database schema and one synthetic case; raw data is not committed |
+| `analytics/` | Data validation, split, feature audit, training, selection and evaluation, with their requirements |
+| `evidence/` | Test records, configuration exports, screenshots and the architecture diagram; start at [`evidence/README.md`](evidence/README.md) |
+| `tests/` | 325 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, load, replay) |
+| `TEAM_CONTRIBUTIONS.md`, `AI_USE_DECLARATION.md`, `video_link.txt` | Declarations and the optional video link |
 | `.github/workflows/` | Continuous integration |
 
 ## Known limitations
