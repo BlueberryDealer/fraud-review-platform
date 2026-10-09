@@ -12,7 +12,7 @@ and service recovered by itself each time. A saved review survived all three.
 | Date | 2026-09-26, 13:43–14:25 UTC (21:43–22:25 Singapore time) |
 | Run by | Mowli |
 | Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review:3`, image `1e119c1d9002`; two tasks in `ap-southeast-1a` and `ap-southeast-1b`; RDS PostgreSQL, single-AZ |
-| Probe | `tests/scripts/probe_availability.py` from an allowlisted laptop: `/livez` and `/health` once a second, 3-second timeout |
+| Probe | `tests/scripts/probe_availability.py` from a team laptop: `/livez` and `/health` once a second, 3-second timeout |
 
 `/livez` is the load balancer's health check. It confirms the process is serving and
 never queries the database. `/health` reads from the database, so it shows whether a

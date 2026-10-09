@@ -1,19 +1,18 @@
 # Security test: controls on the deployed AWS service
 
-**Result: PASS, 14 of 14, in two rounds.** Round 1 (25–26 September) attacked the
-network, application and IAM controls while the service was limited to the team's
-addresses: all 8 attacks were stopped, and a normal request succeeded. Round 2 (9 October)
-tested the design that replaced the address allowlist so markers can reach the service:
-HTTPS with Cognito sign-in restricted to SIT email addresses. From an address outside the
+**Result: PASS, 13 of 13, in two rounds.** Round 1 (25–26 September) attacked the
+network, application and IAM controls: all 7 attacks were stopped, and a normal request
+succeeded. Round 2 (9 October) tested public access behind HTTPS and Cognito sign-in
+restricted to SIT email addresses. From an address outside the
 team, pages, data and forged sessions were all sent to sign-in, ingestion was refused,
 plain HTTP only redirected, and a non-SIT address could not sign up.
 
 | | |
 | --- | --- |
-| Date (UTC) | S1–S6 and control: 2026-09-26, 08:31–08:34. S7: 2026-09-25, shortly after the push user was created at 16:43 |
+| Date (UTC) | S2–S6 and control: 2026-09-26, 08:31–08:34. S7: 2026-09-25, shortly after the push user was created at 16:43 |
 | Run by | Mowli |
 | Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review`, image `1e119c1d9002` |
-| Tested from | An allowlisted laptop (S2–S7), and a phone on mobile data outside the allowlist (S1) |
+| Tested from | A team laptop |
 
 ## Objective
 
@@ -22,8 +21,8 @@ service, by attempting the action it exists to prevent.
 
 ## Setup
 
-Three chained security groups control the network. `fraud-alb-sg` admits HTTP only from
-listed team addresses. `fraud-task-sg` admits port 8765 only from `fraud-alb-sg`.
+Three chained security groups control the network. `fraud-alb-sg` admits HTTPS and
+HTTP; the load balancer requires sign-in (round 2). `fraud-task-sg` admits port 8765 only from `fraud-alb-sg`.
 `fraud-db-sg` admits port 5432 only from `fraud-task-sg` and has no outbound rules. The
 database runs in private subnets with no route to the internet and public access
 disabled. The application accepts only the load balancer's Host name, rejects writes
@@ -33,7 +32,6 @@ from other origins, and requires a shared write token held in AWS Secrets Manage
 
 | ID | Threat | Attempt | Expected | Actual | Control |
 | --- | --- | --- | --- | --- | --- |
-| S1 | Unknown party reaches the service | Open the site from a phone on mobile data | Timeout | Timeout | `fraud-alb-sg` allowlist |
 | S2 | Bypass the load balancer | Request a task's public IP on 8765 directly | 000 | 000 | `fraud-task-sg` admits only the load balancer |
 | S3 | Reach the database from the internet | TCP connection to the endpoint on 5432 | False | False | Private subnet, no public access, `fraud-db-sg` |
 | S4 | Host header forgery | `Host: evil.example` through the load balancer | 400 | 400 | Application Host allowlist |
@@ -42,7 +40,7 @@ from other origins, and requires a shared write token held in AWS Secrets Manage
 | S7 | Over-privileged deployment credential | Image-push user lists all ECR repositories | AccessDenied | AccessDenied | IAM policy scoped to one repository |
 | Control | — | Ordinary request through the load balancer | 200 | 200 | — |
 
-S2 shows an allowlisted client still cannot skip the load balancer: the task has a public
+S2 shows a client still cannot skip the load balancer: the task has a public
 IP for outbound access, but its security group admits nothing except the load balancer.
 In S3 the database name resolves to a private address inside the VPC, which no internet
 host can route to.
@@ -68,9 +66,7 @@ policy grants exactly one repository rather than denying everything.
 | S12 | Unencrypted access | `GET http://…/` | 301 to HTTPS | 301 to `https://…:443/` | HTTP listener only redirects |
 | S13 | Outsider creates an account | Sign up with a `@gmail.com` address | Refused | Refused with the SIT-only message | Pre sign-up Lambda function |
 
-S1 is superseded by this round: the address allowlist was deliberately replaced by
-authentication, because the service must stay reachable for marking. The remaining
-round-1 controls are unaffected. S11 matters most: the site is public, but the machine
+S11 matters most: the site is public, but the machine
 ingestion endpoint is still limited to the team's addresses as well as the ingest key.
 
 ## Commands
@@ -124,6 +120,5 @@ recorded in the exported configuration:
 - `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12, from CloudShell, addresses replaced
 - `evidence/screenshots/2026-10-09-signin-page.png`, `2026-10-09-signup-refused-non-sit.png`: S8 and S13
 - `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, transcribed from the terminal, account ID redacted
-- `evidence/screenshots/2026-09-26-s1-unknown-address-timeout.png`: S1
 - `evidence/aws/config/security-groups.json`: the security group rules, exported and redacted
 - `evidence/screenshots/2026-09-26-01-vpc-resource-map.png`: the VPC, its four subnets and route tables

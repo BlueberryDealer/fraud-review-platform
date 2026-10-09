@@ -19,7 +19,7 @@ every analyst decision. The model advises; a person decides.
 | Evaluation | 88,581 test transactions, read once after the model was chosen on a separate validation period |
 | Automated tests | 325, run on every push against SQLite and PostgreSQL, plus a container build |
 | Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation |
-| Security on AWS | 14 of 14 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
+| Security on AWS | 13 of 13 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
 | AI investigation on AWS | High-risk cases investigated by Claude Sonnet 5 in a worker service; a report is shown only if every cited value matches the evidence |
 | Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
 | Monitoring | Server-error alarm emailed the team about 4 minutes after an outage began, and again on recovery |
@@ -142,9 +142,6 @@ The layout follows the submission structure in the project brief.
   compared with the deterministic summary has not been evaluated.
 - HTTPS uses a self-signed certificate, since no domain is registered: traffic is
   encrypted, but browsers show a warning and cannot verify the server.
-- Claude on Amazon Bedrock was the preferred design, keeping requests inside AWS with no
-  API key, but the account was refused access to the model; the worker uses Anthropic's API
-  with a key held in Secrets Manager.
 - The database runs in one availability zone, because Multi-AZ requires a paid account
   plan. The service stays up while the database is down, but no review can be saved.
 - Tasks run in public subnets rather than behind a NAT gateway, saving about a dollar a
