@@ -3,24 +3,29 @@
 Each threat to the deployed service is mapped to the control that addresses it, where
 that control is configured, how it was verified, and the risk that remains. Configuration
 references point to text exports in `evidence/aws/config/`, taken from the live AWS
-account on 2026-09-26 and redacted. Test IDs refer to `evidence/test-security.md` (S),
+account on 2026-09-26 and redacted; controls added later are verified by the tests named. Test IDs refer to `evidence/test-security.md` (S),
 `evidence/test-resilience.md` (A–C) and `evidence/monitoring.md`.
 
-**Summary.** Access is restricted at three independent layers: network, application and
-identity. The running application holds no AWS permissions at all. Secrets live only in
-Secrets Manager. Every network and application control was attacked directly and held.
-The largest remaining risk is that traffic between the analyst and the load balancer is
-plain HTTP; the next is the single-AZ database.
+**Summary.** The service is reachable from the internet so it can be marked, but every
+page and API call requires Cognito sign-in over HTTPS, and only SIT email addresses can
+create an account. The machine ingestion endpoint is limited to the team's addresses and
+an ingest key. Behind that, the application checks hosts, origins and a write token; each
+service's IAM role allows one action on one queue; secrets live only in Secrets Manager;
+and the database is private. Every control was attacked directly and held. The largest
+remaining risks are the self-signed certificate, the shared identity in the audit trail,
+and the single-AZ database.
 
 ## Network
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Unknown parties reach the service | `fraud-alb-sg` admits HTTP only from listed team addresses | `security-groups.json` | S1 | Address-based: anyone sharing an allowed address is admitted |
+| N1 | Unknown parties use the service | Cognito sign-in on every HTTPS request; passwordless email codes; sign-up limited to SIT domains by a pre sign-up Lambda; 8-hour sessions. Replaced the address allowlist on 2026-10-09 so markers can reach the service | Load balancer listener rules, user pool `fraud-review-analysts-v2`, `infra/cognito-presignup/` | S8, S9, S10, S13; `tests/test_cognito_presignup.py` | Anyone with an SIT address can sign up; sign-up proves the address, not membership of a fraud team |
 | N2 | Load balancer bypassed to reach tasks directly | `fraud-task-sg` admits port 8765 only from `fraud-alb-sg` | `security-groups.json`, `ecs-service.json` | S2 | Tasks hold public IPs for outbound access, since there is no NAT gateway; inbound is still blocked |
 | N3 | Database reached from the internet | Private subnets with no internet route; public access disabled; `fraud-db-sg` admits 5432 only from `fraud-task-sg` | `rds.json`, `route-tables.json`, `rds-subnet-group.json`, `security-groups.json` | S3 | — |
 | N4 | Compromised database sends data out | `fraud-db-sg` has no outbound rules | `security-groups.json` | Configuration | — |
 | N5 | Malformed or smuggled HTTP headers | Load balancer drops invalid header fields | `load-balancer-attributes.json` | Configuration | — |
+| N6 | Transactions injected from the internet | Listener rules forward `/api/transactions` only from team addresses and return 403 to everyone else, before any sign-in or application code | HTTPS listener rules 1 and 2 | S11 | Team addresses can change; the rule is updated by hand |
+| N7 | Traffic read or altered in transit | HTTPS on 443; the HTTP listener only redirects | HTTPS and HTTP listeners | S12 | **Self-signed certificate**: encrypted, but browsers cannot verify the server |
 
 ## Application
 
@@ -32,7 +37,7 @@ plain HTTP; the next is the single-AZ database.
 | P4 | Script injection in the UI | Content-Security-Policy; text rendered as text, never as HTML | `src/analyst_workspace.py`, `src/local_review_assets/` | `tests/test_analyst_workspace.py` | — |
 | P5 | Repudiation of review decisions | Append-only review history with revision, time and request ID | `src/workspace_store.py` | `tests/test_review_storage_postgres.py` | Every decision is recorded as one shared identity, `local-demo-analyst`, so a decision cannot be tied to a person |
 | P6 | Conflicting or duplicated saves | Versioned saves reject stale revisions; request IDs make retries idempotent; writers are serialised | `src/workspace_store.py` | 16 concurrent writers, `tests/test_review_storage_postgres.py` | — |
-| P7 | Unauthorised transactions injected into the queue | A separate ingest key from Secrets Manager, never the analysts' write token; the load balancer admits only allowlisted addresses | `src/analyst_workspace.py`, `task-definition.json` | `tests/test_ingestion.py` | Anyone holding the key can add transactions; the key is long-lived |
+| P7 | Unauthorised transactions injected into the queue | A separate ingest key from Secrets Manager, never the analysts' write token, plus the team-address rule N6 | `src/analyst_workspace.py`, `task-definition.json` | `tests/test_ingestion.py`, S11 | The key is long-lived and rotated by hand |
 | P8 | Malformed or oversized input | 1 to 50 transactions and 2 MB per request; exact envelope; full scorer schema; the whole request is validated and scored before anything is stored | `src/analyst_workspace.py`, `src/case_builder.py` | `tests/test_ingestion.py` | — |
 | P9 | A received transaction altered after the fact | Each transaction's fingerprint is stored; an identical resend is a duplicate, a changed one is refused and the request stores nothing | `src/workspace_store.py` | 8 concurrent ingestions of one transaction store it once, `tests/test_review_storage_postgres.py` | — |
 
@@ -40,12 +45,14 @@ plain HTTP; the next is the single-AZ database.
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| I1 | A compromised container uses AWS | The task definition sets **no task role**: the application holds no AWS credentials | `task-definition.json` | Configuration | — |
-| I2 | ECS's own role over-used | Execution role limited to the ECS managed policy plus `GetSecretValue` on three named secrets | `iam-execution-role-attached.json`, `iam-execution-role-inline.json` | Configuration | — |
+| I1 | A compromised container uses AWS | Each service has its own task role allowing one thing: the web service may only send to the investigation queue; the worker may only receive and delete from it. Neither can reach any other resource | `fraud-review-web-task-role`, `fraud-review-agent-task-role` | Configuration | A compromised web task could flood the queue; capped attempts and the dead-letter queue limit the cost |
+| I2 | ECS's own role over-used | Execution role limited to the ECS managed policy plus `GetSecretValue` on four named secrets | `iam-execution-role-attached.json`, `iam-execution-role-inline.json` | Configuration | — |
 | I3 | Secrets leak through code, image or task definition | Values stored in Secrets Manager and injected by ARN at start | `task-definition.json`, `secret-*-metadata.json` | Configuration; "last retrieved" in the console | No automatic rotation |
 | I4 | Deployment credential over-privileged | Push-only IAM user, one repository, no console access | `iam-push-policy.json`, `iam-push-user-attached.json` | S7 | Long-lived access key on one laptop; should be deactivated when not deploying |
 | I5 | Database credentials intercepted in transit | TLS required on every database connection (`sslmode=require`) | `fraud-review/database-url` | Configuration | Server identity not verified; `verify-full` with the RDS certificate bundle would add it |
-| I6 | Exposed secret remains valid | Rotation on exposure | Secrets Manager, RDS | During setup both secret values left the vault; both were replaced and the service redeployed | Rotation is manual |
+| I6 | Exposed secret remains valid | Rotation on exposure | Secrets Manager, RDS | During setup the database URL, write token and ingest key each left the vault; each was replaced and the service redeployed | Rotation is manual |
+| I7 | Model API key misused | Held in Secrets Manager, injected only into the worker, which accepts no inbound connections; never given to the web service or the browser | `fraud-review/anthropic-api-key`, `fraud-agent-sg` | Configuration | Long-lived key outside AWS's control; Bedrock with IAM was the preferred design but the account was refused access to the model |
+| I8 | Sign-up function over-privileged | Lambda role with basic execution only: it can write its own logs and nothing else | `fraud-review-presignup` role | Configuration | — |
 
 ## Container and supply chain
 
@@ -98,22 +105,26 @@ Both are re-checked each time a new image is scanned.
 | A5 | Load exceeds capacity | Target-tracking auto scaling, 2 to 4 tasks on requests per target | `autoscaling-*.json` | Configuration | Not load-tested |
 | A6 | Failures go unnoticed | Alarms on unhealthy targets and server errors, emailed through SNS on both ALARM and OK | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json` | Monitoring: alert about 4 minutes after errors began | A total outage with no registered tasks is not directly alarmed |
 | A7 | Runaway cost | Free-plan credits; 14-day log retention; tasks and database paused between sessions | `log-group.json` | Configuration | — |
+| A8 | Model calls fail or run up cost | High-risk cases only; at most four requests per case, three attempts per case, then a dead-letter queue; failures recorded with their reason | `src/workspace_store.py`, `src/run_agent_worker.py`, SQS | `tests/test_investigation.py`; the live Bedrock refusal was contained by the cap | No alarm on the dead-letter queue yet |
 
 ## Data and AI
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Personal data exposure | Anonymised public dataset; the deployed case is synthetic | `data/README.md` | — | — |
+| D1 | Personal data exposure | Anonymised public dataset; synthetic demo case; replayed test-period transactions held only in the private database | `data/README.md` | — | — |
 | D2 | Model output treated as a decision | The score only ranks cases; a person records every decision, and no decision changes a score or label | `src/workspace_store.py` | `tests/` | — |
-| D3 | Instructions injected through case data into the agent | Evidence-only agent; case-scoped read-only tools; every cited value checked | `src/anthropic_agent.py` | `tests/test_anthropic_agent.py`, 31 tests | Runs offline; its usefulness has not been evaluated |
+| D3 | Instructions injected through case data into the agent | Evidence-only agent; case-scoped read-only tools; every cited value checked before a report is shown | `src/anthropic_agent.py`, `src/investigation.py` | `tests/test_anthropic_agent.py`, `tests/test_investigation.py` | Correct citations do not guarantee correct reasoning; usefulness not formally evaluated |
+| D4 | Case data leaves AWS | Only the case's anonymised evidence is sent to Anthropic's API, over TLS; never the score, a label or personal data | `src/investigation.py` | `tests/test_investigation.py` (score never sent) | A third-party data flow; processing location not verified |
 
 ## Largest remaining risks
 
-1. **Plain HTTP between analyst and load balancer.** Notes and the write token cross the
-   internet unencrypted. HTTPS on the load balancer would close it; without a domain name
-   the certificate would be self-signed.
-2. **No individual identity.** The allowlist limits who can reach the service, but every
-   decision is recorded under one shared account. Sign-in at the load balancer, with the
-   signed-in identity written to the review history, would close it.
+1. **Self-signed certificate.** Traffic is encrypted, but browsers cannot verify the server
+   and show a warning. A registered domain with an ACM certificate would close it; the
+   module lead accepted the self-signed certificate for this project. It also expires and
+   must be replaced in time.
+2. **Shared identity in the audit trail.** Analysts sign in individually, but every decision
+   is recorded as `local-demo-analyst`. Reading the signed identity the load balancer passes
+   to the application would close it.
 3. **Single-AZ database.** The service degrades safely, but no review can be saved while
    the database is unavailable.
+4. **Long-lived keys.** The ingest key and the model API key are rotated by hand.

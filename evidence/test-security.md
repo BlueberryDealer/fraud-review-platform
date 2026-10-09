@@ -1,10 +1,12 @@
 # Security test: controls on the deployed AWS service
 
-**Result: PASS, 8 of 8.** Attacks on the deployed service were each stopped by the
-control designed for them, at three layers: the network (security groups and private
-subnets), the application (Host, Origin and write-token checks), and IAM (a push-only
-user denied everything outside its one repository). A normal request through the load
-balancer succeeded, showing the tests measure the controls rather than an outage.
+**Result: PASS, 14 of 14, in two rounds.** Round 1 (25–26 September) attacked the
+network, application and IAM controls while the service was limited to the team's
+addresses: all 8 attacks were stopped, and a normal request succeeded. Round 2 (9 October)
+tested the design that replaced the address allowlist so markers can reach the service:
+HTTPS with Cognito sign-in restricted to SIT email addresses. From an address outside the
+team, pages, data and forged sessions were all sent to sign-in, ingestion was refused,
+plain HTTP only redirected, and a non-SIT address could not sign up.
 
 | | |
 | --- | --- |
@@ -49,6 +51,28 @@ S7's denial states its own reason: no identity-based policy allows
 `ecr:DescribeRepositories`. The same user could read its own repository, confirming the
 policy grants exactly one repository rather than denying everything.
 
+## Round 2: public access behind sign-in
+
+| | |
+| --- | --- |
+| Date (UTC) | 2026-10-09, 14:55 (S8–S12); S13 the same evening |
+| Environment | Task definition `fraud-review:11`; HTTPS listener with a self-signed certificate; Cognito user pool `fraud-review-analysts-v2`; `fraud-alb-sg` open on 443 and 80 |
+| Tested from | AWS CloudShell, an address outside the team's list (S8–S12); a private browser window (S13) |
+
+| ID | Threat | Attempt | Expected | Actual | Control |
+| --- | --- | --- | --- | --- | --- |
+| S8 | Stranger uses the workspace | `GET /` with no session | 302 to sign-in | 302 to `…amazoncognito.com/oauth2/authorize` | Cognito authentication on the HTTPS listener |
+| S9 | Stranger reads case data | `GET /api/cases` with no session | 302 to sign-in | 302 to sign-in | The same rule covers every path but ingestion |
+| S10 | Forged session | `GET /api/cases` with a made-up `AWSELBAuthSessionCookie-0` | 302 to sign-in | 302 to sign-in | Load balancer verifies its session cookie |
+| S11 | Stranger injects transactions | `POST /api/transactions` | 403 | 403, `Ingestion is restricted` | Listener rules: team addresses only |
+| S12 | Unencrypted access | `GET http://…/` | 301 to HTTPS | 301 to `https://…:443/` | HTTP listener only redirects |
+| S13 | Outsider creates an account | Sign up with a `@gmail.com` address | Refused | Refused with the SIT-only message | Pre sign-up Lambda function |
+
+S1 is superseded by this round: the address allowlist was deliberately replaced by
+authentication, because the service must stay reachable for marking. The remaining
+round-1 controls are unaffected. S11 matters most: the site is public, but the machine
+ingestion endpoint is still limited to the team's addresses as well as the ingest key.
+
 ## Commands
 
 S2 to S6 and the control were run from PowerShell in one block; S3 uses
@@ -67,8 +91,12 @@ aws ecr describe-repositories --profile fraud-review
 These are properties of the configuration rather than behaviours to attack, and are
 recorded in the exported configuration:
 
-- The running application holds **no AWS permissions**: its task definition sets no task
-  role. The execution role used by ECS can read exactly two named secrets.
+- Each service holds only what it needs: the web service may send to the investigation
+  queue; the worker may read from it; neither can reach any other AWS resource. The
+  execution role used by ECS can read exactly four named secrets.
+- Sign-up is limited to `@sit.singaporetech.edu.sg` and `@singaporetech.edu.sg` addresses by
+  a Lambda function whose role can only write its own logs
+  (`tests/test_cognito_presignup.py`, 7 tests, including look-alike domains).
 - Secret values never appear in the image, repository or task definition, which holds
   only their ARNs.
 - The container runs as a non-root user with a read-only root filesystem and every Linux
@@ -78,22 +106,23 @@ recorded in the exported configuration:
 
 ## Limitations
 
-- **The service uses plain HTTP.** Review notes and the write token cross the internet
-  unencrypted between the analyst and the load balancer. The deployment itself exposed
-  a consequence: the browser withholds `crypto.randomUUID()` from insecure pages, which
-  broke saving until a fallback was added.
-- **One shared identity.** Every decision is recorded as `local-demo-analyst`. The
-  allowlist limits who can reach the service, but not which person made a decision.
-- **The allowlist is address-based.** Anyone sharing an allowed address, such as a
-  household or campus network, is admitted.
-- **No web application firewall.** Considered and not enabled, on cost; the allowlist is
-  the stronger restriction for a closed analyst tool.
+- **Self-signed certificate.** Traffic is encrypted, but browsers cannot verify the
+  server and show a warning; accepted for this project with the module lead's agreement.
+  A registered domain with an ACM certificate would remove it.
+- **One shared identity in the audit trail.** Analysts now sign in individually, but every
+  decision is still recorded as `local-demo-analyst`; the application does not yet read
+  the identity the load balancer passes to it.
+- **Anyone with an SIT address can sign up.** Sign-up proves control of the address, not
+  membership of a fraud team; a production system would add an approval step or groups.
+- **No web application firewall.** Considered and not enabled, on cost.
 - During setup, both secret values were exposed outside Secrets Manager. Both were
   rotated and the service redeployed before these tests.
 
 ## Artefacts
 
 - `evidence/aws/2026-09-26-security-tests.txt`: S2 to S6 and the control, as run
+- `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12, from CloudShell, addresses replaced
+- `evidence/screenshots/2026-10-09-signin-page.png`, `2026-10-09-signup-refused-non-sit.png`: S8 and S13
 - `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, account ID redacted
 - `evidence/screenshots/2026-09-26-s1-unknown-address-timeout.png`: S1
 - `evidence/screenshots/2026-09-26-02a-sg-alb-inbound.png` to `02d-sg-db-outbound.png`: the security group rules

@@ -23,7 +23,7 @@ h11==0.16.0
 # PostgreSQL review storage when DATABASE_URL is set; SQLite needs nothing extra.
 psycopg==3.3.6
 psycopg-binary==3.3.6
-# AWS SDK: SQS for investigations and Bedrock for the agent, signed with the task's IAM role.
+# AWS SDK: SQS for investigations, signed with each task's IAM role.
 boto3==1.43.103
 botocore==1.43.103
 s3transfer==0.19.2

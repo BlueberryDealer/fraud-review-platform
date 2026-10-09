@@ -5,12 +5,19 @@ Run against the deployed service through its load balancer:
     python scripts/functional_check.py --base http://<load-balancer-dns> \
         --expect-storage postgresql --out evidence/aws/<date>-functional.txt
 
+Behind Cognito sign-in, sign in with a browser, copy the request's Cookie header
+from the browser's developer tools into the FUNCTIONAL_CHECK_COOKIE environment
+variable, and add --insecure if the certificate is self-signed. The cookie is sent
+only to --base and is never printed or saved.
+
 Each check sends the requests a browser would and states the expected and actual
 result. The checks save real reviews, each marked "Functional check", so the
 case history records that the test ran. The write token is never printed.
 """
 
 import argparse
+import os
+import ssl
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -23,16 +30,33 @@ import uuid
 UNKNOWN_CASE = "functional-check-no-such-case"
 
 
+class SignInRequired(OSError):
+    """The load balancer redirected to sign-in: no session cookie, or an expired one."""
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 class Client:
-    def __init__(self, base, timeout=10):
+    def __init__(self, base, timeout=10, cookie=None, insecure=False):
         self.base = base.rstrip("/")
         parts = urllib.parse.urlsplit(self.base)
         self.origin = f"{parts.scheme}://{parts.netloc}"
         self.timeout = timeout
         self.token = None
+        self.cookie = cookie
+        context = ssl.create_default_context()
+        if insecure:  # a self-signed certificate: encrypted, but the server is not verified
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+        self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context), NoRedirect)
 
     def call(self, method, path, body=None, content_type="application/json"):
         headers = {"Accept": "application/json"}
+        if self.cookie:
+            headers["Cookie"] = self.cookie
         data = None
         if method == "POST":
             headers["Origin"] = self.origin
@@ -41,9 +65,15 @@ class Client:
             data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
         request = urllib.request.Request(self.base + path, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with self.opener.open(request, timeout=self.timeout) as response:
                 status, raw, kind = response.status, response.read(), response.headers.get("Content-Type", "")
         except urllib.error.HTTPError as error:
+            if error.code in (301, 302, 303, 307, 308):
+                target = error.headers.get("Location", "")
+                error.close()
+                if "amazoncognito.com" in target:
+                    raise SignInRequired("redirected to sign-in; set FUNCTIONAL_CHECK_COOKIE from a signed-in browser") from None
+                raise OSError(f"redirected to {urllib.parse.urlsplit(target).scheme or 'another'} address; use the https:// address") from None
             status, raw, kind = error.code, error.read(), error.headers.get("Content-Type", "")
         if "json" in kind:
             try:
@@ -58,8 +88,8 @@ class Client:
         return self.call("POST", f"/api/cases/{urllib.parse.quote(case)}/reviews", payload), payload
 
 
-def run(base, expect_storage=None):
-    client = Client(base)
+def run(base, expect_storage=None, cookie=None, insecure=False):
+    client = Client(base, cookie=cookie, insecure=insecure)
     results = []
 
     def check(code, description, expected, actual, passed):
@@ -175,10 +205,15 @@ def main():
     parser.add_argument("--label", default="the deployed service",
                         help="How the target is described in the output; the address itself is not recorded.")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--insecure", action="store_true",
+                        help="Accept a self-signed certificate; traffic is still encrypted.")
     args = parser.parse_args()
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
-        results = run(args.base, args.expect_storage)
+        results = run(args.base, args.expect_storage, os.environ.get("FUNCTIONAL_CHECK_COOKIE") or None, args.insecure)
+    except SignInRequired as error:
+        print(f"Sign-in required: {error}.", file=sys.stderr)
+        return 2
     except OSError as error:
         print(f"Could not reach the service: {error}. Check the address and that your IP is allowed.", file=sys.stderr)
         return 2

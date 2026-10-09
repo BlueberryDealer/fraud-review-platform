@@ -4,13 +4,7 @@ Runs as its own ECS service from the same image as the web service, with no
 inbound network access. Configuration comes from the environment:
 
     DATABASE_URL             the shared review database (Secrets Manager)
-    ANTHROPIC_API_KEY        optional (Secrets Manager); when set, Anthropic's API is used
-                             instead of Bedrock
-    WORKSPACE_DB_PATH        optional SQLite file, for local runs without DATABASE_URL
-    INVESTIGATION_QUEUE_URL  the SQS queue the web service sends to
-    BEDROCK_MODEL_ID         Claude Sonnet 5 model or inference profile ID, for Bedrock
-    BEDROCK_REGION           optional; defaults to the queue's region
-    BEDROCK_BETA             optional comma-separated Anthropic beta flags
+    ANTHROPIC_API_KEY        Anthropic API key (Secrets Manager), given to this worker only
     RETRY_FAILED_INVESTIGATIONS  set to 1 to give failed cases fresh attempts at startup,
                              after fixing what made them fail; remove it afterwards
 
@@ -29,7 +23,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import anthropic_agent as agent
-from bedrock_client import BedrockClient
 import investigation
 from workspace_store import MAX_ATTEMPTS, WorkspaceStore
 
@@ -40,15 +33,14 @@ def log(**fields):
     print(json.dumps({"worker": "investigation", **fields}, sort_keys=True), flush=True)
 
 
-def make_client(environ, queue_region):
-    """Anthropic's API when a key is configured, otherwise Claude on Bedrock with the task's IAM role."""
+def make_client(environ):
+    """Claude Sonnet 5 through Anthropic's Messages API, using the worker's API key."""
     key = environ.get("ANTHROPIC_API_KEY", "").strip()
-    if key:
-        client = agent.AnthropicClient(key, timeout=120)
-        client.model_id, client.route = agent.MODEL, "anthropic_api"
-        return client
-    beta = [flag.strip() for flag in environ.get("BEDROCK_BETA", "").split(",") if flag.strip()]
-    return BedrockClient(environ.get("BEDROCK_MODEL_ID", ""), environ.get("BEDROCK_REGION") or queue_region, beta=beta)
+    if not key:
+        raise ValueError("ANTHROPIC_API_KEY is not set; the worker cannot call the model.")
+    client = agent.AnthropicClient(key, timeout=120)
+    client.model_id, client.route = agent.MODEL, "anthropic_api"
+    return client
 
 
 def process(store, client, case_id):
@@ -80,7 +72,7 @@ def main():
     stopping = []
     signal.signal(signal.SIGTERM, lambda *_: stopping.append(True))
     queue = investigation.InvestigationQueue(os.environ.get("INVESTIGATION_QUEUE_URL"))
-    client = make_client(os.environ, queue.region)
+    client = make_client(os.environ)
     store = None
     while store is None and not stopping:
         try:
