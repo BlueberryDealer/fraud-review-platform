@@ -1,31 +1,6 @@
 {
     "SecurityGroups": [
         {
-            "GroupId": "sg-0c7c9f32df28fce5a",
-            "IpPermissionsEgress": [],
-            "VpcId": "vpc-04044fcd70ed0c40a",
-            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0c7c9f32df28fce5a",
-            "OwnerId": "<account-id>",
-            "GroupName": "fraud-db-sg",
-            "Description": "Database: port 5432 from the tasks only",
-            "IpPermissions": [
-                {
-                    "IpProtocol": "tcp",
-                    "FromPort": 5432,
-                    "ToPort": 5432,
-                    "UserIdGroupPairs": [
-                        {
-                            "UserId": "<account-id>",
-                            "GroupId": "sg-00608b653bd07e560"
-                        }
-                    ],
-                    "IpRanges": [],
-                    "Ipv6Ranges": [],
-                    "PrefixListIds": []
-                }
-            ]
-        },
-        {
             "GroupId": "sg-00608b653bd07e560",
             "IpPermissionsEgress": [
                 {
@@ -63,32 +38,26 @@
             ]
         },
         {
-            "GroupId": "sg-0e7a9200afad5a412",
-            "IpPermissionsEgress": [
-                {
-                    "IpProtocol": "-1",
-                    "UserIdGroupPairs": [],
-                    "IpRanges": [
-                        {
-                            "CidrIp": "0.0.0.0/0"
-                        }
-                    ],
-                    "Ipv6Ranges": [],
-                    "PrefixListIds": []
-                }
-            ],
+            "GroupId": "sg-0c7c9f32df28fce5a",
+            "IpPermissionsEgress": [],
             "VpcId": "vpc-04044fcd70ed0c40a",
-            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0e7a9200afad5a412",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0c7c9f32df28fce5a",
             "OwnerId": "<account-id>",
-            "GroupName": "default",
-            "Description": "default VPC security group",
+            "GroupName": "fraud-db-sg",
+            "Description": "Database: port 5432 from the tasks only",
             "IpPermissions": [
                 {
-                    "IpProtocol": "-1",
+                    "IpProtocol": "tcp",
+                    "FromPort": 5432,
+                    "ToPort": 5432,
                     "UserIdGroupPairs": [
                         {
                             "UserId": "<account-id>",
-                            "GroupId": "sg-0e7a9200afad5a412"
+                            "GroupId": "sg-00608b653bd07e560"
+                        },
+                        {
+                            "UserId": "<account-id>",
+                            "GroupId": "sg-0bee43389a1eb1de6"
                         }
                     ],
                     "IpRanges": [],
@@ -125,14 +94,50 @@
                     "UserIdGroupPairs": [],
                     "IpRanges": [
                         {
-                            "Description": "mowli",
-                            "CidrIp": "<public-ip>/32"
+                            "Description": "public with cognito signin",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "public with cognito sign in",
+                            "CidrIp": "0.0.0.0/0"
                         }
                     ],
                     "Ipv6Ranges": [],
                     "PrefixListIds": []
                 }
             ]
+        },
+        {
+            "GroupId": "sg-0bee43389a1eb1de6",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "VpcId": "vpc-04044fcd70ed0c40a",
+            "SecurityGroupArn": "arn:aws:ec2:ap-southeast-1:<account-id>:security-group/sg-0bee43389a1eb1de6",
+            "OwnerId": "<account-id>",
+            "GroupName": "fraud-agent-sg",
+            "Description": "Investigation worker: no inbound access",
+            "IpPermissions": []
         }
     ]
 }

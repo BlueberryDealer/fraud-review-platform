@@ -1,10 +1,10 @@
 {
     "taskDefinition": {
-        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:3",
+        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:12",
         "containerDefinitions": [
             {
                 "name": "workspace",
-                "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:1e119c1d9002",
+                "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:d1185eac0b65",
                 "cpu": 0,
                 "portMappings": [
                     {
@@ -17,7 +17,11 @@
                 "environment": [
                     {
                         "name": "ALLOWED_ORIGINS",
-                        "value": "http://<alb-dns>"
+                        "value": "https://fraud-review-alb-<id>.ap-southeast-1.elb.amazonaws.com"
+                    },
+                    {
+                        "name": "INVESTIGATION_QUEUE_URL",
+                        "value": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations"
                     },
                     {
                         "name": "ACCESS_LOG",
@@ -25,7 +29,7 @@
                     },
                     {
                         "name": "ALLOWED_HOSTS",
-                        "value": "<alb-dns>"
+                        "value": "fraud-review-alb-<id>.ap-southeast-1.elb.amazonaws.com"
                     },
                     {
                         "name": "TRUST_PROXY",
@@ -60,6 +64,10 @@
                     {
                         "name": "WORKSPACE_WRITE_TOKEN",
                         "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/write-token-QD7b7u"
+                    },
+                    {
+                        "name": "INGEST_KEY",
+                        "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/ingest-key-5eunGT"
                     }
                 ],
                 "user": "10001:10001",
@@ -88,9 +96,10 @@
             }
         ],
         "family": "fraud-review",
+        "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-web-task-role",
         "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
         "networkMode": "awsvpc",
-        "revision": 3,
+        "revision": 12,
         "volumes": [
             {
                 "name": "tmp",
@@ -111,6 +120,9 @@
             },
             {
                 "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.task-iam-role"
             },
             {
                 "name": "ecs.capability.container-health-check"
@@ -155,7 +167,7 @@
         ],
         "cpu": "512",
         "memory": "1024",
-        "registeredAt": "2026-09-26T07:59:37.308000+00:00",
+        "registeredAt": "2026-10-09T16:18:04.859000+00:00",
         "registeredBy": "arn:aws:iam::<account-id>:root"
     },
     "tags": []

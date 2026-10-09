@@ -10,7 +10,9 @@
                 "Action": "secretsmanager:GetSecretValue",
                 "Resource": [
                     "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/database-url-OIOD9i",
-                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/write-token-QD7b7u"
+                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/write-token-QD7b7u",
+                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/ingest-key-5eunGT",
+                    "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/anthropic-api-key-JqFun5"
                 ]
             }
         ]

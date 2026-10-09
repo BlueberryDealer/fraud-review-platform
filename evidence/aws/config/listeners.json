@@ -1,15 +1,34 @@
 {
     "Listeners": [
         {
-            "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813",
+            "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54",
             "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
-            "Port": 80,
-            "Protocol": "HTTP",
+            "Port": 443,
+            "Protocol": "HTTPS",
+            "Certificates": [
+                {
+                    "CertificateArn": "arn:aws:acm:ap-southeast-1:<account-id>:certificate/173567f1-9dd6-4e77-8f27-5fdcb4ea9d36"
+                }
+            ],
+            "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06",
             "DefaultActions": [
+                {
+                    "Type": "authenticate-cognito",
+                    "AuthenticateCognitoConfig": {
+                        "UserPoolArn": "arn:aws:cognito-idp:ap-southeast-1:<account-id>:userpool/ap-southeast-1_eEyZIZVy0",
+                        "UserPoolClientId": "506i968pav9g1nhih05h92ent1",
+                        "UserPoolDomain": "ap-southeast-1eeyzizvy0",
+                        "SessionCookieName": "AWSELBAuthSessionCookie",
+                        "Scope": "openid email",
+                        "SessionTimeout": 28800,
+                        "OnUnauthenticatedRequest": "authenticate"
+                    },
+                    "Order": 1
+                },
                 {
                     "Type": "forward",
                     "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
-                    "Order": 1,
+                    "Order": 2,
                     "ForwardConfig": {
                         "TargetGroups": [
                             {
@@ -18,9 +37,30 @@
                             }
                         ],
                         "TargetGroupStickinessConfig": {
-                            "Enabled": false,
-                            "DurationSeconds": 3600
+                            "Enabled": false
                         }
+                    }
+                }
+            ],
+            "MutualAuthentication": {
+                "Mode": "off"
+            }
+        },
+        {
+            "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813",
+            "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
+            "Port": 80,
+            "Protocol": "HTTP",
+            "DefaultActions": [
+                {
+                    "Type": "redirect",
+                    "RedirectConfig": {
+                        "Protocol": "HTTPS",
+                        "Port": "443",
+                        "Host": "#{host}",
+                        "Path": "/#{path}",
+                        "Query": "#{query}",
+                        "StatusCode": "HTTP_301"
                     }
                 }
             ]
