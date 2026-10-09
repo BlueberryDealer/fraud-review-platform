@@ -1,6 +1,6 @@
 """Send sustained concurrent requests to exercise load-balancer scaling.
 
-    python scripts/generate_load.py --url http://<alb-dns>/livez --workers 8 --minutes 8
+    python tests/scripts/generate_load.py --url http://<alb-dns>/livez --workers 8 --minutes 8
 """
 
 import argparse

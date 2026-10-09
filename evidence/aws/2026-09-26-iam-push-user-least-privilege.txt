@@ -1,0 +1,24 @@
+S7: least privilege of the image-push user, 2026-09-25 (UTC), from PowerShell with the AWS CLI
+profile of the push-only user. Transcribed from a terminal screenshot; the account ID and the
+IAM user's unique ID are replaced with placeholders. No other change.
+
+> aws sts get-caller-identity --profile fraud-review
+{
+    "UserId": "<iam-user-unique-id>",
+    "Account": "<account-id>",
+    "Arn": "arn:aws:iam::<account-id>:user/fraud-review-image-pusher"
+}
+
+> aws ecr describe-images --repository-name fraud-review --profile fraud-review
+{
+    "imageDetails": []
+}
+
+> aws ecr describe-repositories --profile fraud-review
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DescribeRepositories
+operation: User: arn:aws:iam::<account-id>:user/fraud-review-image-pusher is not authorized to
+perform: ecr:DescribeRepositories on resource: arn:aws:ecr:ap-southeast-1:<account-id>:repository/*
+because no identity-based policy allows the ecr:DescribeRepositories action
+
+Result: the user can identify itself and read its one repository (empty at the time, before the
+first push), but is denied listing repositories: the policy grants exactly one repository.

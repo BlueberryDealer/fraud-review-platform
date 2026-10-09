@@ -123,6 +123,7 @@ recorded in the exported configuration:
 - `evidence/aws/2026-09-26-security-tests.txt`: S2 to S6 and the control, as run
 - `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12, from CloudShell, addresses replaced
 - `evidence/screenshots/2026-10-09-signin-page.png`, `2026-10-09-signup-refused-non-sit.png`: S8 and S13
-- `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, account ID redacted
+- `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, transcribed from the terminal, account ID redacted
 - `evidence/screenshots/2026-09-26-s1-unknown-address-timeout.png`: S1
-- `evidence/screenshots/2026-09-26-02a-sg-alb-inbound.png` to `02d-sg-db-outbound.png`: the security group rules
+- `evidence/aws/config/security-groups.json`: the security group rules, exported and redacted
+- `evidence/screenshots/2026-09-26-01-vpc-resource-map.png`: the VPC, its four subnets and route tables

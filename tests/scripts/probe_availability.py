@@ -2,7 +2,7 @@
 
 Run from an allowlisted machine while a resilience test is in progress:
 
-    python scripts/probe_availability.py --base http://<alb-dns> \
+    python tests/scripts/probe_availability.py --base http://<alb-dns> \
         --paths /livez /health --seconds 300 --out evidence/aws/resilience-task-stop.csv
 
 Writes one CSV row per request and a summary alongside it.

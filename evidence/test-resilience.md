@@ -12,7 +12,7 @@ and service recovered by itself each time. A saved review survived all three.
 | Date | 2026-09-26, 13:43–14:25 UTC (21:43–22:25 Singapore time) |
 | Run by | Mowli |
 | Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review:3`, image `1e119c1d9002`; two tasks in `ap-southeast-1a` and `ap-southeast-1b`; RDS PostgreSQL, single-AZ |
-| Probe | `scripts/probe_availability.py` from an allowlisted laptop: `/livez` and `/health` once a second, 3-second timeout |
+| Probe | `tests/scripts/probe_availability.py` from an allowlisted laptop: `/livez` and `/health` once a second, 3-second timeout |
 
 `/livez` is the load balancer's health check. It confirms the process is serving and
 never queries the database. `/health` reads from the database, so it shows whether a
@@ -125,5 +125,6 @@ a full stop and start, because it lives in RDS rather than in either task.
 - `evidence/aws/2026-09-26-resilience-task-stop.csv` and `.summary.txt`: Test A
 - `evidence/aws/2026-09-26-resilience-db-restart.csv` and `.summary.txt`: Test B
 - `evidence/aws/2026-09-26-resilience-db-outage.csv` and `.summary.txt`: Test C
-- `evidence/screenshots/2026-09-26-08-ecs-service-events.png`: task replacement at 13:45 and no replacements afterwards (times shown in Singapore time)
-- `scripts/probe_availability.py`: the probe
+- `evidence/screenshots/2026-09-26-08-ecs-tasks-after-stop.png`: Test A, the stopped task beside its healthy replacement
+- `evidence/screenshots/2026-09-26-09-rds-reboot-events.png`: Test B, the database's own record of the shutdown and restart (Singapore time)
+- `tests/scripts/probe_availability.py`: the probe
