@@ -1,0 +1,40 @@
+{
+    "ScalingActivities": [
+        {
+            "ActivityId": "f4956a74-c21c-4111-9a04-dd3c980602d1",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/fraud-review/fraud-review-service-s70gg4vi",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 2.",
+            "Cause": "monitor alarm TargetTracking-service/fraud-review/fraud-review-service-s70gg4vi-AlarmLow-b1dcc0ed-2f83-4186-91ce-8d925844c73d in state ALARM triggered policy alb-requests-per-target",
+            "StartTime": "2026-10-10T13:59:42.288000+00:00",
+            "EndTime": "2026-10-10T14:00:14.174000+00:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 2. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "59439a7b-51c9-4f83-ab07-1e2de524b97b",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/fraud-review/fraud-review-service-s70gg4vi",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 3.",
+            "Cause": "monitor alarm TargetTracking-service/fraud-review/fraud-review-service-s70gg4vi-AlarmLow-b1dcc0ed-2f83-4186-91ce-8d925844c73d in state ALARM triggered policy alb-requests-per-target",
+            "StartTime": "2026-10-10T13:53:42.323000+00:00",
+            "EndTime": "2026-10-10T13:54:15.268000+00:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 3. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "c487b029-3288-440e-aee1-b0ea84c2ea63",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/fraud-review/fraud-review-service-s70gg4vi",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 4.",
+            "Cause": "monitor alarm TargetTracking-service/fraud-review/fraud-review-service-s70gg4vi-AlarmHigh-f1b42e6c-5b39-419d-9960-7e7d02ecb2c9 in state ALARM triggered policy alb-requests-per-target",
+            "StartTime": "2026-10-10T13:28:48.169000+00:00",
+            "EndTime": "2026-10-10T13:29:49.291000+00:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 4. Change successfully fulfilled by ecs."
+        }
+    ]
+}

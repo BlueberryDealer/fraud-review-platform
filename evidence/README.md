@@ -20,7 +20,7 @@ and a container build in continuous integration.
 | Functional workflow test | [`test-functional.md`](test-functional.md) | Complete: 17 of 17 on AWS |
 | Security control test | [`test-security.md`](test-security.md) | Complete: 12 of 12 attacks stopped on AWS, in two rounds |
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
-| Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
+| Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss, two database outages and scale-out under load on AWS |
 | Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarms fired and cleared by email during a database outage and a stopped AI worker |
 | Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 42 threats, verified against the exported configuration |
 | Architecture diagram | [`architecture.png`](architecture.png) | Complete: users, services, trust boundaries, data stores, observability and data flows; build, secrets and IAM in [`architecture-build-and-iam.png`](architecture-build-and-iam.png) |
@@ -33,7 +33,7 @@ Run against the live service in `ap-southeast-1` between 25 September and 10 Oct
 | --- | --- | --- | --- |
 | [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt`, `aws/2026-09-27-functional-rev7.txt`; 200 test-period transactions sent through ingestion: `aws/2026-09-27-replay.txt` |
 | [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 12 of 12 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-25-iam-push-user-least-privilege.txt` |
-| [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
+| [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start, scaling under load | No failed request on task loss; `/livez` 100% through a 9-minute outage; 2 → 4 tasks under load with 7,193 of 7,193 requests succeeding | `aws/2026-09-26-resilience-*.csv` and `.summary.txt`, `aws/2026-10-10-scaling-*` |
 | [`monitoring.md`](monitoring.md) | Six alarms, email alerts, cost budget and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery; budget alert at 10% | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json`, `screenshots/2026-10-10-11*`, `screenshots/2026-10-10-12*` |
 | [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable (scans of images `1e119c1d9002` and `a7535bde89df`) | `aws/config/` |
 

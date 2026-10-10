@@ -41,6 +41,13 @@ reason was traced and corrected from its own notification.
 | `fraud-review-db-cpu` | `CPUUtilization` | Average | ≥ 80% in 3 of 3 five-minute periods | Treated as good | ALARM and OK |
 | `fraud-review-db-storage` | `FreeStorageSpace` | Minimum | < 2 GB in 1 five-minute period | Treated as good | ALARM and OK |
 
+The console also lists two alarms that Application Auto Scaling created for the web
+service's target-tracking policy (`TargetTracking-…-AlarmHigh` and `-AlarmLow`). They
+drive scaling, not notifications, and Test E in `evidence/test-resilience.md` exercises
+them. `AlarmLow` stays "In alarm" while traffic is light, which only means the service
+would scale in if it were above its minimum of two tasks
+(`evidence/screenshots/2026-10-10-11e-alarms-overview.png`).
+
 Each covers a different failure:
 
 - **Unhealthy targets:** a web task has stopped answering the load balancer's health check.
@@ -194,7 +201,7 @@ deployment directly:
 - `evidence/screenshots/2026-10-10-11b-backlog-alarm-email.png`: Test D, OK → ALARM
 - `evidence/screenshots/2026-10-10-11c-backlog-ok-email.jpeg`: Test D, ALARM → OK
 - `evidence/screenshots/2026-10-10-11d-alarm-history.png`: the backlog alarm's state history
-- `evidence/screenshots/2026-10-10-11e-alarms-overview.png`: all six alarms
+- `evidence/screenshots/2026-10-10-11e-alarms-overview.png`: all alarms in the account: the six notifying alarms and the two auto scaling alarms
 - `evidence/screenshots/2026-10-10-11f-alarms-by-service-during.png`: alarms by service during Test D
 - `evidence/screenshots/2026-10-10-11g-alarms-by-service-after.png`: alarms by service after Test D
 - `evidence/screenshots/2026-10-10-11h-queue-drained.png`: both queues empty after the restart

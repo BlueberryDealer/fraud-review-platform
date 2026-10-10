@@ -21,7 +21,7 @@ every analyst decision. The model advises; a person decides.
 | Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation (27 September, before sign-in was added) |
 | Security on AWS | 12 of 12 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
 | AI investigation on AWS | High-risk cases investigated by Claude Sonnet 5 in a worker service; a report is shown only if every cited value matches the evidence |
-| Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
+| Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced. Under load the service scaled from 2 to 4 tasks in about 6 minutes, 7,193 of 7,193 requests succeeding |
 | Monitoring | Six alarms on the web service, AI worker queue and database. In two live tests the right alarm emailed the team and cleared: about 4 minutes after a database outage began causing errors, and 13 minutes after the AI worker was stopped |
 
 Details and every supporting record: [`evidence/README.md`](evidence/README.md).
@@ -127,7 +127,7 @@ The layout follows the submission structure in the project brief.
 | `data/` | Data description, field dictionary, database schema, one synthetic case and a five-transaction synthetic upload sample; raw data is not committed |
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation, with their requirements |
 | `evidence/` | Test records, configuration exports, screenshots and the architecture diagram; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 331 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, replay) |
+| `tests/` | 331 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, load, replay) |
 | `TEAM_CONTRIBUTIONS.md`, `AI_USE_DECLARATION.md`, `video_link.txt` | Declarations and the optional video link |
 | `.github/workflows/` | Continuous integration |
 

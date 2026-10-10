@@ -1,0 +1,13 @@
+13:23:28 UTC start: 10 requests/s to livez for 12 min
+13:24:28 UTC last minute: {200: 600}
+13:25:28 UTC last minute: {200: 599}
+13:26:28 UTC last minute: {200: 600}
+13:27:28 UTC last minute: {200: 599}
+13:28:28 UTC last minute: {200: 599}
+13:29:28 UTC last minute: {200: 600}
+13:30:28 UTC last minute: {200: 599}
+13:31:28 UTC last minute: {200: 600}
+13:32:28 UTC last minute: {200: 599}
+13:33:28 UTC last minute: {200: 599}
+13:34:28 UTC last minute: {200: 600}
+13:35:31 UTC stop. Total: {200: 7193}
