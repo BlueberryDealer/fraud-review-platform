@@ -71,7 +71,7 @@ Open **https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com**.
    password.
 5. To watch the pipeline live, download [`data/sample-transactions.json`](data/sample-transactions.json)
    (five synthetic transactions) and choose **Upload transactions**. They are scored and
-   ranked at once (2 High, 1 Medium, 2 Low); reload after about a minute to see the AI
+   ranked at once; reload after about a minute to see the AI
    reports on the High cases. Each upload creates new cases, so it can be repeated.
    Choose the **Transaction**, **Risk score** or **Received** heading to sort the queue.
 
