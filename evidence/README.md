@@ -5,7 +5,7 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 325 automated tests in 30 files, all passing on SQLite and on a live
+**In summary:** 330 automated tests in 31 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
 held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
 attacks were each stopped by their control, losing a task caused no failed request, and
@@ -135,12 +135,13 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_functional_check.py` | 7 | The functional check against a real server, a deliberate failure, sign-in redirects and the session cookie |
 | `test_ingestion.py` | 12 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
 | `test_replay_transactions.py` | 6 | Choosing test-period transactions and sending them in batches |
+| `test_uploads.py` | 5 | The workspace upload: the sample file scored by the real model, repeat uploads, token and origin checks, invalid files |
 | `test_deployment_readiness.py` | 11 | Shared write token, `/livez`, storage label, HTTP-safe request IDs, timeouts, and every module either service imports present in the image |
 | `test_workspace_container.py` | 10 | Container helper |
 | `test_review_storage_postgres.py` | 14 | PostgreSQL storage, concurrent ingestion and schema upgrade; skipped without `TEST_DATABASE_URL` |
 | `test_cognito_presignup.py` | 7 | Sign-up limited to SIT addresses, including look-alike domains |
 | `test_investigation.py` | 13 | Worker: queueing High-risk cases, retries, operator retry, reports reaching the analyst, score never sent |
-| **Total** | **325** | |
+| **Total** | **330** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.

@@ -73,6 +73,7 @@ empty.
 | `GET /api/cases/{id}` | Score, evidence, summary and review history |
 | `POST /api/cases/{id}/reviews` | Save a review decision |
 | `POST /api/transactions` | Receive 1 to 50 transactions for scoring; needs the ingest key |
+| `POST /api/uploads` | The same, from a signed-in analyst's **Upload transactions** button; needs the session write token, and each upload gets fresh IDs |
 
 A review has a status (`in_review`, `needs_information`, `escalated`, `closed_no_action`)
 and a note of up to 2,000 characters. Saves are versioned: each carries the revision it
