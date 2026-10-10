@@ -75,8 +75,8 @@
 <rect x="960" y="140" width="318" height="66" rx="5" fill="#FDF6E8" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="960" y="140" width="4" height="66" rx="2" fill="#B07A18"/>
 <text x="975" y="161" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Amazon Cognito + Lambda</text>
-<text x="975" y="178" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">passwordless email codes; sign-up limited</text>
-<text x="975" y="194" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">to SIT addresses by a pre sign-up function</text>
+<text x="975" y="178" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">sign-in by emailed one-time code; sign-up</text>
+<text x="975" y="194" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">limited to SIT addresses by a Lambda function</text>
 <rect x="960" y="214" width="318" height="56" rx="5" fill="#F7F3FA" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="960" y="214" width="4" height="56" rx="2" fill="#7C5899"/>
 <text x="975" y="235" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Application Auto Scaling</text>
@@ -99,8 +99,8 @@
 <rect x="960" y="574" width="318" height="66" rx="5" fill="#F1F8F3" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="960" y="574" width="4" height="66" rx="2" fill="#3F7D52"/>
 <text x="975" y="595" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">Amazon CloudWatch and SNS</text>
-<text x="975" y="612" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">logs /ecs/fraud-review (14 days), 2 alarms</text>
-<text x="975" y="628" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">emailed on failure and recovery</text>
+<text x="975" y="612" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">logs /ecs/fraud-review (14 days); 6 alarms on</text>
+<text x="975" y="628" font-size="11.5" font-weight="400" fill="#6E7585" text-anchor="start">web, queue and database, emailed both ways</text>
 <rect x="960" y="650" width="318" height="118" rx="5" fill="#FDF6E8" stroke="#C9CFDA" stroke-width="1.4"/>
 <rect x="960" y="650" width="4" height="118" rx="2" fill="#B07A18"/>
 <text x="975" y="671" font-size="13" font-weight="600" fill="#1B1E26" text-anchor="start">AWS IAM</text>
@@ -188,7 +188,7 @@
 <text x="888" y="922" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Load balancer forwards signed-in requests to a healthy web task</text>
 <circle cx="40" cy="944" r="10" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="40" y="948" font-size="10.5" font-weight="700" fill="#1B1E26" text-anchor="middle">3</text>
-<text x="58" y="948" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Transaction feed, from a team address, sends batches to /api/transactions with the ingest key</text>
+<text x="58" y="948" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Transactions arrive: a team-address feed with the ingest key, or a signed-in analyst's upload</text>
 <circle cx="870" cy="944" r="10" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="870" y="948" font-size="10.5" font-weight="700" fill="#1B1E26" text-anchor="middle">4</text>
 <text x="888" y="948" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Web service scores each transaction and stores the case and its evidence over TLS</text>
@@ -212,7 +212,7 @@
 <text x="888" y="1026" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Secrets injected at task start; images pulled from ECR</text>
 <circle cx="40" cy="1048" r="10" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="40" y="1052" font-size="10.5" font-weight="700" fill="#1B1E26" text-anchor="middle">11</text>
-<text x="58" y="1052" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Logs and metrics to CloudWatch; alarms email the team on failure and recovery</text>
+<text x="58" y="1052" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Logs and metrics to CloudWatch; 6 alarms email the team on failure and recovery</text>
 <circle cx="870" cy="1048" r="10" fill="#FFF" stroke="#7A8090" stroke-width="1.2"/>
 <text x="870" y="1052" font-size="10.5" font-weight="700" fill="#1B1E26" text-anchor="middle">12</text>
 <text x="888" y="1052" font-size="12" font-weight="400" fill="#1B1E26" text-anchor="start">Web service scaled between 2 and 4 tasks by request load</text>

@@ -7,9 +7,10 @@ actually ran). Records written by the team are `.md`; files written by the code 
 
 **In summary:** 331 automated tests in 31 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
-held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
+held-out test transactions, fifteen times the constant-prior baseline. On AWS, thirteen
 attacks were each stopped by their control, losing a task caused no failed request, and
-a nine-minute database outage left the service's health check at 100%. Every push runs
+a nine-minute database outage left the service's health check at 100%, and alarms
+emailed the team during both that outage and a stopped AI worker. Every push runs
 the full suite and a container build in continuous integration.
 
 ## Required test records
@@ -22,21 +23,21 @@ the full suite and a container build in continuous integration.
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
 | Monitoring | [monitoring.md](monitoring.md) | Complete: alarms fired and cleared by email during a database outage and a stopped AI worker |
 | Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 42 threats, verified against the exported configuration |
-| Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `evidence/architecture.svg` |
+| Architecture diagram | [`architecture.png`](architecture.png) | Complete; drawn by `evidence/architecture_diagram.py`, which writes `architecture.svg` and `architecture.png` |
 
 ## Deployed service on AWS
 
-Run against the live service in `ap-southeast-1` on 25 and 26 September 2026.
+Run against the live service in `ap-southeast-1` between 25 September and 10 October 2026.
 
 | Record | What it establishes | Result | Artefacts |
 | --- | --- | --- | --- |
-| [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt` |
+| [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt`, `aws/2026-09-27-functional-rev7.txt`; 200 test-period transactions sent through ingestion: `aws/2026-09-27-replay.txt` |
 | [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 13 of 13 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
 | [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
-| [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json` |
+| [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json`, `screenshots/2026-10-10-11*` |
 | [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable | `aws/config/` |
 
-`aws/config/` holds 31 read-only exports of the live configuration, with the account ID,
+`aws/config/` holds 32 read-only exports of the live configuration, with the account ID,
 addresses and email redacted.
 
 ## Cloud data and analytics/AI
@@ -61,7 +62,7 @@ at the end.
 | — | Deployed v3 bundle exported and reloaded with identical predictions | PASS | 2026-09-16 | `native-scoring-export.json` |
 | [`test-native-validation-queue.md`](test-native-validation-queue.md) | 886-alert review queue built from the v3 model | PASS, 822 labelled fraud | 2026-09-15 | `validation-queue-v3.json` |
 | [`test-validation-queue.md`](test-validation-queue.md) | Earlier queue from the promoted one-hot model | PASS | 2026-09-14 | `validation-queue.json` |
-| [`test-data-ai.md`](test-data-ai.md) | **One-time held-out test evaluation** | **Test AP 0.5334 (0.5161–0.5506)** | 2026-09-24 | `test-evaluation.json` |
+| [`test-data-ai.md`](test-data-ai.md) | **One-time held-out test evaluation** | **Test AP 0.5334 (0.5161–0.5506)** | 2026-09-24 | `test-evaluation.json`, `confusion-matrix-test.png` |
 
 **Model version note.** `validation-queue-v3.json` and `investigation-context.json`
 record the v3 model as version `883794885…`; the deployed bundle and the held-out

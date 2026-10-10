@@ -55,10 +55,21 @@ the evidence fields shown to analysts and the investigation agent are described 
 
 ## What is committed
 
-Only [`synthetic/local-review-case.json`](synthetic/local-review-case.json): one
-**synthetic** transaction used by the deployed workspace. It is generated, not copied from
-the dataset, so the service can run without any real transaction data. Everything under
-`data/raw/` and `data/processed/` is excluded by `.gitignore`.
+Two **synthetic** files, generated rather than copied from the dataset, so the service
+can run without any real transaction data:
+
+- [`synthetic/local-review-case.json`](synthetic/local-review-case.json): one transaction,
+  the demo case every workspace starts with.
+- [`sample-transactions.json`](sample-transactions.json): five transactions for the
+  workspace's **Upload transactions** button, in the request format of
+  `POST /api/transactions`: `{"transactions": [{"TransactionID", "TransactionDT",
+  "transaction": {source fields}}]}`. Values were drawn from the ranges and category
+  vocabularies recorded in the model bundle, then checked against the deployed v3 model:
+  two score High (88.1 and 83.5), one Medium (64.6) and two Low (0.9 each). The first two
+  share a `card1` code, so the second shows earlier matching activity. Field meanings are
+  those in [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
+
+Everything under `data/raw/` and `data/processed/` is excluded by `.gitignore`.
 
 ## Retrieval
 

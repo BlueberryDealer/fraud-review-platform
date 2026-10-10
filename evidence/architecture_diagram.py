@@ -67,12 +67,12 @@ for i, line in enumerate(["fraud-alb-sg    443 and 80 from anywhere (sign-in enf
 
 # Regional services — ordered so arrows do not cross; 424-500 is the lane for flow 7
 RX, RW = 960, 318
-node(RX, 140, RW, 66, "Amazon Cognito + Lambda", ["passwordless email codes; sign-up limited", "to SIT addresses by a pre sign-up function"], AMBER, AMBERBG)
+node(RX, 140, RW, 66, "Amazon Cognito + Lambda", ["sign-in by emailed one-time code; sign-up", "limited to SIT addresses by a Lambda function"], AMBER, AMBERBG)
 node(RX, 214, RW, 56, "Application Auto Scaling", ["web service 2–4 tasks, 50 requests/task"], PURPLE, PURPLEBG)
 node(RX, 278, RW, 82, "Amazon SQS", ["fraud-review-investigations", "dead-letter queue after 4 receives"], PURPLE, PURPLEBG, ["src/investigation.py"])
 node(RX, 368, RW, 56, "Amazon ECR  fraud-review", ["immutable tags, scan on push"], GREEN, GREENBG)
 node(RX, 500, RW, 66, "AWS Secrets Manager", ["database-url, write-token,", "ingest-key, anthropic-api-key"], AMBER, AMBERBG)
-node(RX, 574, RW, 66, "Amazon CloudWatch and SNS", ["logs /ecs/fraud-review (14 days), 2 alarms", "emailed on failure and recovery"], GREEN, GREENBG)
+node(RX, 574, RW, 66, "Amazon CloudWatch and SNS", ["logs /ecs/fraud-review (14 days); 6 alarms on", "web, queue and database, emailed both ways"], GREEN, GREENBG)
 node(RX, 650, RW, 118, "AWS IAM", ["execution role: pull image, write logs,", "read the 4 named secrets", "web task role: send to the queue only",
                                   "agent task role: read the queue only", "push user: one ECR repository; Lambda: logs only"], AMBER, AMBERBG)
 
@@ -105,7 +105,7 @@ ly = 922
 txt(30, ly - 18, "Request and data flow (report Section 2.2)", 12.5, 700, MUTE)
 F = ["Analyst reaches the load balancer over HTTPS and signs in with an emailed code (SIT addresses only)",
      "Load balancer forwards signed-in requests to a healthy web task",
-     "Transaction feed, from a team address, sends batches to /api/transactions with the ingest key",
+     "Transactions arrive: a team-address feed with the ingest key, or a signed-in analyst's upload",
      "Web service scores each transaction and stores the case and its evidence over TLS",
      "Each High-risk case is sent to the investigation queue",
      "Agent worker receives the case and reads its evidence",
@@ -113,7 +113,7 @@ F = ["Analyst reaches the load balancer over HTTPS and signs in with an emailed 
      "Citations verified; report and trace stored; failures retried 3 times, then dead-lettered",
      "Analyst reads the case and AI report and saves a versioned decision",
      "Secrets injected at task start; images pulled from ECR",
-     "Logs and metrics to CloudWatch; alarms email the team on failure and recovery",
+     "Logs and metrics to CloudWatch; 6 alarms email the team on failure and recovery",
      "Web service scaled between 2 and 4 tasks by request load"]
 for i, f in enumerate(F):
     x = 30 + (i % 2) * 830; y = ly + (i // 2) * 26

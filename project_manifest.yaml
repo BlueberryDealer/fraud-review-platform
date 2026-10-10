@@ -24,7 +24,7 @@ architecture:
   deployment_model: "Public cloud (AWS), single region (ap-southeast-1); two availability zones for the service, one for the database"
   components:
     - "Application Load Balancer fraud-review-alb: HTTPS with a self-signed certificate in ACM, HTTP redirected to HTTPS, Cognito sign-in on every path except ingestion, health checks on /livez"
-    - "Amazon Cognito user pool fraud-review-analysts-v2: passwordless email codes; sign-up limited to SIT addresses by Lambda fraud-review-presignup (src/infra/cognito-presignup/)"
+    - "Amazon Cognito user pool fraud-review-analysts-v2: sign-in by emailed one-time code; sign-up limited to SIT addresses by Lambda fraud-review-presignup (src/infra/cognito-presignup/)"
     - "Analyst workspace on ECS Fargate, two tasks in two availability zones (src/analyst_workspace.py, src/run_container_workspace.py, Dockerfile.workspace)"
     - "Scoring model bundle, XGBoost with native categorical features (src/models/scoring-model-v3)"
     - "Review database, Amazon RDS PostgreSQL fraud-review-db, single-AZ in a private subnet (src/database.py, src/workspace_store.py)"
@@ -33,7 +33,7 @@ architecture:
     - "Amazon SQS queue fraud-review-investigations with dead-letter queue fraud-review-investigations-dlq"
     - "Investigation worker on ECS Fargate, service fraud-review-agent-service, no inbound access; Claude Sonnet 5 through Anthropic's API (src/run_agent_worker.py, src/investigation.py, src/anthropic_agent.py)"
     - "Amazon ECR repository fraud-review, images tagged with the git commit"
-    - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights, and two alarms emailed through SNS topic fraud-review-alerts"
+    - "Amazon CloudWatch log group /ecs/fraud-review, Container Insights, six alarms (web targets and server errors, investigation backlog and dead-letter queue, database CPU and storage) emailed through SNS topic fraud-review-alerts, and AWS Budgets fraud-review-budget"
     - "IAM: execution role fraud-review-task-execution-role (four named secrets); task roles fraud-review-web-task-role (send to the queue) and fraud-review-agent-task-role (receive from it); push-only user fraud-review-image-pusher"
     - "Application Auto Scaling, 2 to 4 tasks on requests per target"
     - "Offline analytics pipeline (analytics/)"

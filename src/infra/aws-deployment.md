@@ -27,10 +27,10 @@ Each step ends with a check. Do not continue past a check that fails.
 | ECR repository | `fraud-review` | Images, tagged with the git commit |
 | IAM | `fraud-review-task-execution-role`, `fraud-review-web-task-role`, `fraud-review-agent-task-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS, each service, and pushing images |
 | SQS | `fraud-review-investigations`, `fraud-review-investigations-dlq` | High-risk cases waiting for the agent; repeated failures |
-| Cognito and Lambda | `fraud-review-analysts-v2`, `fraud-review-presignup` | Passwordless sign-in for SIT email addresses only |
+| Cognito and Lambda | `fraud-review-analysts-v2`, `fraud-review-presignup` | Sign-in by emailed code; sign-up for SIT email addresses only |
 | Load balancer, target group | `fraud-review-alb`, `fraud-review-tg` | Entry point and health checks |
 | ECS cluster and service | `fraud-review`, `fraud-review-service-s70gg4vi` | Keeps two tasks running |
-| CloudWatch and SNS | `/ecs/fraud-review`, two alarms, `fraud-review-alerts` | Logs, metrics, email alerts |
+| CloudWatch and SNS | `/ecs/fraud-review`, six alarms, `fraud-review-alerts`; budget `fraud-review-budget` | Logs, metrics, email alerts, cost alerts |
 
 ---
 
@@ -40,10 +40,11 @@ Each step ends with a check. Do not continue past a check that fails.
    "upgrade plan" prompt; the one consequence of staying is that RDS Multi-AZ is
    unavailable (step 3).
 2. **Budget alert.** Billing and Cost Management → Budgets → Create budget → **Customize
-   (advanced)** → Cost budget, monthly, USD 25. Under Scope, choose **Filter specific AWS
+   (advanced)** → Cost budget, monthly, USD 70, named `fraud-review-budget`. Under Scope, choose **Filter specific AWS
    cost dimensions**, dimension **Charge type**, **Excludes**, value **Credit**, so the
    budget measures usage rather than usage net of credits. On a new account this list stays
-   empty until Cost Explorer has collected about a day of data.
+   empty until Cost Explorer has collected about a day of data. Email alerts on actual
+   spend at 10% of the budget and on forecast spend at 100%.
 3. **MFA on the root user**, and check IAM for users created by anyone else.
 4. **Region**: select **Asia Pacific (Singapore)** at the top right, and check it before
    every step. Nearly every resource is regional.
@@ -336,7 +337,28 @@ console only once it has data, and a healthy service has never produced a 5xx: s
 `HTTPCode_Target_4XX_Count`, edit its name in the **Source** tab, and click **Update**
 before continuing, or the change is discarded.
 
-**Check:** both alarms show **OK**, not "Insufficient data".
+3. After step 15, add four more with the CLI, where `$TOPIC` is the topic's ARN:
+
+| Alarm | Metric and dimension | Statistic | Condition | Datapoints | Missing data |
+| --- | --- | --- | --- | --- | --- |
+| `fraud-review-investigation-backlog` | `AWS/SQS` `ApproximateAgeOfOldestMessage`, `fraud-review-investigations` | Maximum, 5 min | ≥ 600 s | 1 of 1 | Treat as good |
+| `fraud-review-investigation-dlq` | `AWS/SQS` `ApproximateNumberOfMessagesVisible`, `fraud-review-investigations-dlq` | Maximum, 5 min | ≥ 1 | 1 of 1 | Treat as good |
+| `fraud-review-db-cpu` | `AWS/RDS` `CPUUtilization`, `fraud-review-db` | Average, 5 min | ≥ 80% | 3 of 3 | Treat as good |
+| `fraud-review-db-storage` | `AWS/RDS` `FreeStorageSpace`, `fraud-review-db` | Minimum, 5 min | < 2 GiB | 1 of 1 | Treat as good |
+
+```bash
+aws cloudwatch put-metric-alarm --region ap-southeast-1 --alarm-name fraud-review-investigation-backlog \
+  --namespace AWS/SQS --metric-name ApproximateAgeOfOldestMessage \
+  --dimensions Name=QueueName,Value=fraud-review-investigations \
+  --statistic Maximum --period 300 --evaluation-periods 1 --datapoints-to-alarm 1 --threshold 600 \
+  --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching \
+  --alarm-actions $TOPIC --ok-actions $TOPIC
+```
+
+The other three follow the same pattern with the values in the table. SQS reports to
+CloudWatch every five minutes, so the queue alarms use five-minute periods.
+
+**Check:** all six alarms show **OK**, not "Insufficient data".
 
 ## 11. Verify
 

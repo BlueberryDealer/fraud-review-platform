@@ -22,7 +22,7 @@ every analyst decision. The model advises; a person decides.
 | Security on AWS | 13 of 13 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
 | AI investigation on AWS | High-risk cases investigated by Claude Sonnet 5 in a worker service; a report is shown only if every cited value matches the evidence |
 | Resilience on AWS | Losing a task: no failed request. A 9-minute database outage: the load balancer health check stayed at 100% and no task was replaced |
-| Monitoring | Server-error alarm emailed the team about 4 minutes after an outage began, and again on recovery |
+| Monitoring | Six alarms on the web service, AI worker queue and database. In two live tests the right alarm emailed the team and cleared: about 4 minutes into a database outage, and 13 minutes after the AI worker was stopped |
 
 Details and every supporting record: [`evidence/README.md`](evidence/README.md).
 
@@ -62,15 +62,18 @@ Open **https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com**.
 
 1. The browser warns that the connection is not private: the certificate is self-signed.
    Choose **Advanced → Proceed**. Traffic is still encrypted.
-2. Choose **Create an account** and enter an SIT email address
-   (`@sit.singaporetech.edu.sg` or `@singaporetech.edu.sg`; other addresses are refused).
+2. Choose **Create an account**, enter an SIT email address
+   (`@sit.singaporetech.edu.sg` or `@singaporetech.edu.sg`; other addresses are refused)
+   and choose a password. Choosing **Sign in** before creating an account sends no code.
 3. Enter the code emailed to you. **Check the junk folder**: it comes from an AWS address.
 4. The workspace opens: the queue, each case's evidence, AI reports on High-risk cases,
-   and the review form. Later visits need only the email address and a new code.
+   and the review form. Later visits need the email address and either a new code or the
+   password.
 5. To watch the pipeline live, download [`data/sample-transactions.json`](data/sample-transactions.json)
    (five synthetic transactions) and choose **Upload transactions**. They are scored and
    ranked at once (2 High, 1 Medium, 2 Low); reload after about a minute to see the AI
-   reports on the High cases. Each upload creates new cases, so it can be repeated. Choose the Transaction, Risk score or Received heading to sort the queue.
+   reports on the High cases. Each upload creates new cases, so it can be repeated.
+   Choose the **Transaction**, **Risk score** or **Received** heading to sort the queue.
 
 ## Quickstart
 
@@ -121,10 +124,10 @@ The layout follows the submission structure in the project brief.
 | `report.pdf` | The project report |
 | `src/` | Service, scoring runtime, storage, investigation worker and agent ([`src/README.md`](src/README.md)); `src/infra/` holds the AWS deployment runbook and the Cognito sign-up function; `src/.env.example` lists every setting |
 | `Dockerfile.workspace`, `compose.workspace.yaml`, `requirements.workspace.txt` | Container build, local run and pinned dependencies, kept at the root as the Docker build context |
-| `data/` | Data description, field dictionary, database schema and one synthetic case; raw data is not committed |
+| `data/` | Data description, field dictionary, database schema, one synthetic case and a five-transaction synthetic upload sample; raw data is not committed |
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation, with their requirements |
-| `evidence/` | Test records, configuration exports, screenshots and the architecture diagram; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 331 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, load, replay) |
+| `evidence/` | Test records, configuration exports, screenshots and the architecture diagram (drawn by `evidence/architecture_diagram.py`); start at [`evidence/README.md`](evidence/README.md) |
+| `tests/` | 331 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, replay) |
 | `TEAM_CONTRIBUTIONS.md`, `AI_USE_DECLARATION.md`, `video_link.txt` | Declarations and the optional video link |
 | `.github/workflows/` | Continuous integration |
 
