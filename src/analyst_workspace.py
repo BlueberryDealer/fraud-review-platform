@@ -173,13 +173,8 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
                 send_investigation(outcome["transaction_id"])
         return {"results": outcomes}
 
-    @app.post("/api/transactions")
-    async def receive(request: Request):
-        if app.state.ingest_key is None:
-            return JSONResponse({"error": "Transaction ingestion is not enabled."}, status_code=404)
-        keys = request.headers.getlist("x-ingest-key")
-        if len(keys) != 1 or not secrets.compare_digest(keys[0].encode(), app.state.ingest_key.encode()):
-            return JSONResponse({"error": "Missing or invalid ingest key."}, status_code=403)
+    async def read_transactions(request, prepare=None):
+        """Validate, score and store a {"transactions": [...]} request; shared by both entry points."""
         if (request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json"
                 or request.headers.get("content-encoding") not in (None, "identity")):
             return JSONResponse({"error": "Send uncompressed application/json."}, status_code=415)
@@ -200,13 +195,45 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
                     and isinstance(payload["transactions"], list), 'Send {"transactions": [...]}.')
             if not 1 <= len(payload["transactions"]) <= MAX_BATCH:
                 return JSONResponse({"error": f"Send 1 to {MAX_BATCH} transactions per request."}, status_code=400)
-            return await run_in_threadpool(score_and_store, payload["transactions"])
+            transactions = prepare(payload["transactions"]) if prepare else payload["transactions"]
+            return await run_in_threadpool(score_and_store, transactions)
         except TimeoutError:
             return JSONResponse({"error": "Request timed out."}, status_code=408)
         except Conflict as error:
             return JSONResponse({"error": str(error)}, status_code=409)
         except (ValueError, TypeError, KeyError, RecursionError) as error:
             return JSONResponse({"error": f"Invalid transactions: {error}"[:300]}, status_code=400)
+
+    @app.post("/api/transactions")
+    async def receive(request: Request):
+        """Machine clients: the ingest key (and, in AWS, team addresses only)."""
+        if app.state.ingest_key is None:
+            return JSONResponse({"error": "Transaction ingestion is not enabled."}, status_code=404)
+        keys = request.headers.getlist("x-ingest-key")
+        if len(keys) != 1 or not secrets.compare_digest(keys[0].encode(), app.state.ingest_key.encode()):
+            return JSONResponse({"error": "Missing or invalid ingest key."}, status_code=403)
+        return await read_transactions(request)
+
+    @app.post("/api/uploads")
+    async def upload(request: Request):
+        """Signed-in analysts upload a small file of transactions from the workspace.
+
+        Protected like a review save: the session write token and the page's own
+        origin (checked by the middleware), and in AWS the Cognito sign-in in front.
+        Each upload gets fresh transaction IDs, so the same file can be uploaded again.
+        """
+        tokens = request.headers.getlist("x-review-token")
+        if len(tokens) != 1 or not secrets.compare_digest(tokens[0].encode(), app.state.write_token.encode()):
+            return JSONResponse({"error": "Missing or invalid write token. Reload the page."}, status_code=403)
+        batch = "upload-" + secrets.token_hex(4) + "-"
+
+        def renamed(transactions):
+            result = []
+            for item in transactions:
+                require(isinstance(item, dict) and isinstance(item.get("TransactionID"), str), "Each transaction needs a TransactionID.")
+                result.append({**item, "TransactionID": (batch + item["TransactionID"])[:case_builder.MAX_ID_LENGTH]})
+            return result
+        return await read_transactions(request, renamed)
 
     @app.get("/api/cases/{identifier}")
     def details(identifier: str):

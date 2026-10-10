@@ -17,7 +17,7 @@ every analyst decision. The model advises; a person decides.
 | Held-out average precision | **0.533** (95% interval 0.516–0.551), fifteen times the constant-prior baseline of 0.035 |
 | Review budget of 886 alerts | **777 labelled fraud** (precision 87.7%), against 24 for the baseline |
 | Evaluation | 88,581 test transactions, read once after the model was chosen on a separate validation period |
-| Automated tests | 325, run on every push against SQLite and PostgreSQL, plus a container build |
+| Automated tests | 330, run on every push against SQLite and PostgreSQL, plus a container build |
 | Workflow on AWS | 17 of 17 functional checks through the load balancer: saving, safe retries, conflicts and input validation |
 | Security on AWS | 13 of 13 attacks stopped: network, application and IAM, then sign-in, ingestion restriction and HTTPS from outside the team |
 | AI investigation on AWS | High-risk cases investigated by Claude Sonnet 5 in a worker service; a report is shown only if every cited value matches the evidence |
@@ -67,6 +67,10 @@ Open **https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com**.
 3. Enter the code emailed to you. **Check the junk folder**: it comes from an AWS address.
 4. The workspace opens: the queue, each case's evidence, AI reports on High-risk cases,
    and the review form. Later visits need only the email address and a new code.
+5. To watch the pipeline live, download [`data/sample-transactions.json`](data/sample-transactions.json)
+   (five synthetic transactions) and choose **Upload transactions**. They are scored and
+   ranked at once (2 High, 1 Medium, 2 Low); reload after about a minute to see the AI
+   reports on the High cases. Each upload creates new cases, so it can be repeated.
 
 ## Quickstart
 
@@ -120,7 +124,7 @@ The layout follows the submission structure in the project brief.
 | `data/` | Data description, field dictionary, database schema and one synthetic case; raw data is not committed |
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation, with their requirements |
 | `evidence/` | Test records, configuration exports, screenshots and the architecture diagram; start at [`evidence/README.md`](evidence/README.md) |
-| `tests/` | 325 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, load, replay) |
+| `tests/` | 330 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, load, replay) |
 | `TEAM_CONTRIBUTIONS.md`, `AI_USE_DECLARATION.md`, `video_link.txt` | Declarations and the optional video link |
 | `.github/workflows/` | Continuous integration |
 
