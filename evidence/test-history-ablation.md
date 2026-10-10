@@ -53,12 +53,17 @@ OK
 ```
 
 All twelve tests passed, including actual model fitting and the full synthetic
-CLI chain. Windows unit-test results and the full-dataset ablation are pending.
-No full Kaggle source CSVs were available in this development environment.
+CLI chain.
+
+**Full-dataset result (2026-09-14, 02:16 UTC, Windows, Python 3.13.12): PASS.** Adding the
+four history aggregates changed validation average precision by +0.0001 for logistic
+regression (0.4896 to 0.4897) and by −0.0005 for XGBoost (0.5175 to 0.5170): no useful
+gain, so history was not added to the scoring model. Full results:
+`evidence/history-ablation.json`.
 
 ## Full-dataset run
 
-After Windows tests pass, use the existing source CSVs, split, audit, expanded
+To reproduce, use the existing source CSVs, split, audit, expanded
 comparison, history CSV and history evidence:
 
 ```powershell

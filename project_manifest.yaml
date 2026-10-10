@@ -56,7 +56,7 @@ security:
   secrets_handling: "The database URL, write token, ingest key and Anthropic API key are stored in AWS Secrets Manager and injected into ECS tasks by ARN at start; the API key only into the worker. Values never appear in source, the image, the repository or the task definition. src/.env.example holds placeholders only."
 run:
   prerequisites:
-    - "Python 3.13 with requirements.workspace.txt and analytics/requirements.txt installed"
+    - "Python 3.13 with requirements.workspace.txt, analytics/requirements.txt and httpx installed"
     - "Docker, to run the containerised service"
     - "The IEEE-CIS files in data/raw/, only for retraining or re-scoring the real data (see data/README.md)"
   commands:

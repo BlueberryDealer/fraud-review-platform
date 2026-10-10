@@ -32,19 +32,22 @@ protocol with test doubles.
 Development execution: Linux, Python 3.12.14, 2026-09-23 UTC. See
 `workspace-container-helper-tests.txt` and `workspace-container-development.json`.
 Frozen runtime and bundle bytes were checked against the existing V3 manifest;
-Compose YAML was parsed. No Docker executable/daemon was available in the developer
-environment, so no image build or real container execution is claimed here.
+Compose YAML was parsed. No Docker was available in that environment.
 
-## Windows Docker gate
+## Real container run
 
-Follow the Docker steps in README.md (docker compose -f compose.workspace.yaml up --build). A real run writes `evidence/workspace-container.json`.
-Only that run may claim Docker parity and persistence PASS. Record the manual
-browser save/replacement/reopen check separately. The user's earlier Windows
-workspace tests and persistence check cover the non-container application only.
+The full check then ran on Windows with Docker Desktop 4.91.0 on 2026-09-23, 15:26 UTC
+(`tests/scripts/verify_workspace_container.py`, report `evidence/workspace-container.json`):
+**PASS**. The image's files matched the checkout; the real v3 model scored the synthetic
+case identically inside and outside the container (score 0.0883, model `028dc629…`); the
+container ran non-root with a read-only root filesystem on loopback only; a saved review
+and its history survived replacing the container; a duplicate retry was idempotent; a new
+container issued a new session token; missing-token and stale-revision writes were
+rejected; and cleanup passed.
 
 ## Limits
 
 One synthetic case; no Kaggle raw data copied into the image, no new fitting,
-no held-out evaluation, no live LLM, cloud deployment, public authentication,
-backup recovery, availability, scaling or production sizing test. Exact score
+no held-out evaluation and no live LLM. Cloud deployment, sign-in, availability and
+monitoring are tested separately on AWS (`evidence/README.md`). Exact score
 parity here does not establish cross-platform equality over the full population.

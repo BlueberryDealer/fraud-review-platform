@@ -56,7 +56,7 @@ $LASTEXITCODE
 Date: 15 September 2026 UTC. Linux, Python 3.12.14.
 
 ```text
-python -m unittest discover -s template-test-workspace/tests -p test_case_summary.py -v
+python -m unittest discover -s tests -p test_case_summary.py -v
 Ran 9 tests in 0.987s
 OK
 ```

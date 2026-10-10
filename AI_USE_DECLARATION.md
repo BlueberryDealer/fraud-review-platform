@@ -4,10 +4,8 @@
 
 | Tool | Where used | Verification performed |
 | --- | --- | --- |
-| Claude (Anthropic), chat assistant | Drafting and revising code in `src/`, `analytics/` and `tests/`; the AWS runbook `src/infra/aws-deployment.md`; evidence records in `evidence/`; the architecture diagram script and the confusion matrix script; step-by-step guidance during deployment and testing on AWS | Every code change runs the full automated suite (331 tests) on SQLite and PostgreSQL in continuous integration before use. Behaviour on AWS was checked by the team's own runs of the functional, security, resilience and monitoring tests, recorded with dates in `evidence/`. Figures quoted in documents were checked against the machine-generated JSON and text files they cite. Evidence files were checked for account IDs, addresses and email addresses before commit |
+| Claude (Anthropic), chat assistant | Drafting and revising code in `src/`, `analytics/` and `tests/`; the AWS runbook `src/infra/aws-deployment.md`; evidence records in `evidence/`; the confusion matrix script; step-by-step guidance during deployment and testing on AWS | Every code change runs the full automated suite (331 tests) on SQLite and PostgreSQL in continuous integration before use. Behaviour on AWS was checked by the team's own runs of the functional, security, resilience and monitoring tests, recorded with dates in `evidence/`. Figures quoted in documents were checked against the machine-generated JSON and text files they cite. Evidence files were checked for account IDs, addresses and email addresses before commit |
 | Gemini (Google) | Formatting and layout of the report | The team checked the formatted report against the source text and the evidence it cites |
-
-Each member adds a row for any other AI tool they used.
 
 AI output was treated as a draft. Design decisions, AWS configuration, test execution and
 the final wording are the team's, and the team is responsible for every claim in the

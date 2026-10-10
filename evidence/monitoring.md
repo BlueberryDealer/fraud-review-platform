@@ -14,6 +14,7 @@ reason was traced and corrected from its own notification.
 | --- | --- |
 | Date | Test C 2026-09-26; Test D 2026-10-10 (UTC) |
 | Run by | Mowli |
+| Objective | Show that failures in the deployed service raise an email alert within minutes and clear on recovery, and that logs and alarms explain what went wrong |
 | Environment | AWS `ap-southeast-1`. Test C: web service on `fraud-review:3`. Test D: web service on `fraud-review:15`, agent worker on `fraud-review-agent:8`, queue `fraud-review-investigations` with dead-letter queue `fraud-review-investigations-dlq` |
 
 ## What is monitored
@@ -85,9 +86,20 @@ task kept passing its health check.
 
 ## Operational test: alert when the AI agent worker stops (Test D)
 
-The agent worker was scaled to zero tasks and the earlier five-transaction sample, with
-two High-risk cases, was uploaded through the workspace. The worker was restarted after
-the alert.
+**Setup and steps.** The agent worker was scaled to zero tasks, the earlier five-transaction
+sample with two High-risk cases was uploaded through the workspace, and the worker was
+restarted after the alert:
+
+```text
+aws ecs update-service --cluster fraud-review --service fraud-review-agent-service --desired-count 0
+(upload data/sample-transactions.json through Upload transactions)
+aws ecs update-service --cluster fraud-review --service fraud-review-agent-service --desired-count 1
+```
+
+**Expected:** `fraud-review-investigation-backlog` moves OK → ALARM within about 15 minutes
+of the upload (10-minute threshold plus SQS's five-minute reporting), emails the team, and
+returns to OK once the restarted worker clears the queue; no other alarm changes state and
+nothing reaches the dead-letter queue.
 
 | Time (UTC) | Event |
 | --- | --- |
@@ -116,12 +128,15 @@ which bring the net bill to zero, so the budget is scoped to charge type and tra
 before credits; otherwise it would never alert.
 
 On 10 October the budget recorded US$55.04 of usage before credits for the month, 79% of
-the budget, and two of its alert thresholds had been exceeded
-(`evidence/screenshots/2026-10-10-12a-budget.png`). Cost Explorer shows the deployed system
-costs about US$4.20–4.80 a day, roughly US$140 a month: Fargate tasks about half, then the
-database, the load balancer and public IPv4 addresses about 15% each
-(`evidence/aws/2026-10-10-cost-by-service.csv`). Free-plan credits cover this, so the
-system was left running throughout for testing and marking.
+the budget, and two of its alert thresholds had been exceeded; the 10% alert emailed the
+team (`evidence/screenshots/2026-10-10-12a-budget.png`,
+`evidence/screenshots/2026-10-10-12b-budget-alert-email.png`). The budget counts every
+resource in the account, including earlier setup work since deleted. In Cost Explorer the
+deployed system itself costs about US$4.20–4.80 a day: Fargate tasks about half, then the
+database, the load balancer and public IPv4 addresses about 15% each (breakdown in
+`src/infra/aws-deployment.md`, step 13). At that rate the month passes the US$70 budget;
+free-plan credits cover it, so the system was left running throughout for testing and
+marking.
 
 Other cost controls are listed in the threat map (A7): 14-day log retention, AI
 investigations only for High-risk cases with capped attempts, and a documented pause
@@ -185,5 +200,5 @@ deployment directly:
 - `evidence/screenshots/2026-10-10-11h-queue-drained.png`: both queues empty after the restart
 - `evidence/screenshots/2026-10-10-11i-reports-after-restart.png`: the two cases with AI reports
 - `evidence/screenshots/2026-10-10-12a-budget.png`: the budget and its alert thresholds
-- `evidence/aws/2026-10-10-cost-by-service.csv`: daily cost by service, Cost Explorer, Singapore region, before credits
+- `evidence/screenshots/2026-10-10-12b-budget-alert-email.png`: the budget's 10% alert email
 - `evidence/aws/config/alarms.json`: the six alarms' configuration

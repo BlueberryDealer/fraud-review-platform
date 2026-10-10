@@ -1,35 +1,36 @@
 # AWS deployment runbook
 
-This is how the fraud review platform was deployed between 25 September and 9 October
+This is how the fraud review platform was deployed between 25 September and 10 October
 2026: two Fargate web tasks in two availability zones behind an Application Load Balancer,
 PostgreSQL on RDS in a private subnet, an SQS queue feeding an investigation worker that
 calls Claude through Anthropic's API, HTTPS with Cognito sign-in for analysts, secrets in
 Secrets Manager, and logs and alarms in CloudWatch. Steps 0–14 build the core service;
-steps 15–18 add the investigation worker, HTTPS, sign-in and public access. Every
-resource was created in the AWS console; the only commands are the image build and push,
-and read-only exports for evidence.
+steps 15–18 add the investigation worker, HTTPS, sign-in and public access. Resources
+were created in the AWS console, except the four queue and database alarms (step 10,
+CLI) and the self-signed certificate (step 16, OpenSSL); the other commands are the image
+build and push, and read-only exports for evidence.
 
 | | |
 | --- | --- |
 | Account | Personal AWS account on the free plan |
 | Region | `ap-southeast-1`, Singapore, chosen for proximity to its users and so transaction data stays in Singapore |
 | Time | About three hours for a first deployment, much of it waiting for the database |
-| Running cost | Roughly USD 3 a day; roughly USD 1 a day paused. See [Pause and resume](#13-pause-and-resume) |
+| Running cost | About USD 4.20–4.80 a day with the worker; about USD 1 a day paused. See [Pause and resume](#13-pause-and-resume) |
 
 Each step ends with a check. Do not continue past a check that fails.
 
 | Resource | Name | Purpose |
 | --- | --- | --- |
 | VPC, 2 public + 2 private subnets | `fraud-review-vpc` | Network across two availability zones |
-| Security groups | `fraud-alb-sg`, `fraud-task-sg`, `fraud-db-sg` | Internet → load balancer → tasks → database, each admitting only the one before |
+| Security groups | `fraud-alb-sg`, `fraud-task-sg`, `fraud-agent-sg`, `fraud-db-sg` | Internet → load balancer → tasks → database, each admitting only the one before; the worker admits nothing |
 | RDS PostgreSQL | `fraud-review-db` | Review state shared by every task |
 | Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token`, `fraud-review/ingest-key`, `fraud-review/anthropic-api-key` | Connection URL, shared write token, key for sending transactions, the worker's model API key |
 | ECR repository | `fraud-review` | Images, tagged with the git commit |
 | IAM | `fraud-review-task-execution-role`, `fraud-review-web-task-role`, `fraud-review-agent-task-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS, each service, and pushing images |
 | SQS | `fraud-review-investigations`, `fraud-review-investigations-dlq` | High-risk cases waiting for the agent; repeated failures |
 | Cognito and Lambda | `fraud-review-analysts-v2`, `fraud-review-presignup` | Sign-in by emailed code; sign-up for SIT email addresses only |
-| Load balancer, target group | `fraud-review-alb`, `fraud-review-tg` | Entry point and health checks |
-| ECS cluster and service | `fraud-review`, `fraud-review-service-s70gg4vi` | Keeps two tasks running |
+| Load balancer, target group, certificate | `fraud-review-alb`, `fraud-review-tg`, self-signed certificate in ACM | Entry point, health checks, HTTPS |
+| ECS cluster and services | `fraud-review`, `fraud-review-service-s70gg4vi`, `fraud-review-agent-service` | Two web tasks; one investigation worker |
 | CloudWatch and SNS | `/ecs/fraud-review`, six alarms, `fraud-review-alerts`; budget `fraud-review-budget` | Logs, metrics, email alerts, cost alerts |
 
 ---
@@ -262,7 +263,7 @@ Linux capabilities, so JSON is used:
     "portMappings": [{"containerPort": 8765, "protocol": "tcp"}],
     "environment": [
       {"name": "ALLOWED_HOSTS", "value": "<load balancer DNS name>"},
-      {"name": "ALLOWED_ORIGINS", "value": "http://<load balancer DNS name>"},  # https:// after step 16
+      {"name": "ALLOWED_ORIGINS", "value": "http://<load balancer DNS name>"},
       {"name": "ACCESS_LOG", "value": "1"},
       {"name": "TRUST_PROXY", "value": "1"}
     ],
@@ -396,28 +397,35 @@ deployment with the same revision.
 
 ## 13. Pause and resume
 
-**Pause** — Service → Update service: desired tasks 0 and auto scaling minimum 0 (or the
-scaler restores 2). RDS → Actions → Stop temporarily. The load balancer keeps charging;
+**Pause** — Web service → Update service: desired tasks 0 and auto scaling minimum 0 (or
+the scaler restores 2); agent service: desired tasks 0. RDS → Actions → Stop temporarily. The load balancer keeps charging;
 keeping it avoids a new DNS name, which would change the task definition.
 
-**Resume** — Start the database and wait for Available, then set desired tasks and auto
-scaling minimum back to 2. RDS restarts a stopped database automatically after seven days.
+**Resume** — Start the database and wait for Available, then set the web service's desired
+tasks and auto scaling minimum back to 2 and the agent service to 1. RDS restarts a stopped database automatically after seven days.
 
 | Resource | Approximate daily cost running |
 | --- | --- |
-| Two Fargate tasks, 0.5 vCPU and 1 GB each | USD 1.50 |
-| Load balancer and its public addresses | USD 0.90, also while paused |
-| RDS `db.t4g.micro` and 20 GB storage | USD 0.60 |
-| Secrets, logs, image storage | A few cents |
+| Three Fargate tasks (two web, one worker), 0.5 vCPU and 1 GB each | USD 2.22 |
+| RDS `db.t4g.micro` and 20 GB storage | USD 0.69 |
+| Load balancer | USD 0.60, also while paused |
+| Public IPv4 addresses (tasks and load balancer) | USD 0.60 |
+| CloudWatch logs, metrics and alarms | About USD 0.55 |
+| Secrets, image storage, SQS, SNS, Cognito, Lambda | A few cents |
+
+Figures are from Cost Explorer for early October 2026, before credits. Anthropic API calls
+are billed separately by Anthropic.
 
 ## 14. Teardown
 
-After every piece of evidence is committed: delete the ECS service and cluster;
-deregister the task definitions; delete the load balancer, then the target group; delete
-the database without a final snapshot; delete the subnet group, secrets, ECR repository,
-log group, alarms and SNS topic; delete the IAM user's access key, the user, the policy and
-the execution role; delete the VPC, which removes its subnets, route tables, gateway and
-security groups.
+After every piece of evidence is committed: delete both ECS services and the cluster;
+deregister the task definitions; delete the load balancer, then the target group, and the
+certificate in ACM; delete the database without a final snapshot; delete the subnet group,
+secrets, ECR repository, both SQS queues, log group, alarms, SNS topic and budget; delete the
+Cognito user pool and the `fraud-review-presignup` Lambda function and its role; delete the
+IAM user's access key, the user, the policy, the execution role and both task roles; delete
+the VPC, which removes its subnets, route tables, gateway and security groups; revoke the
+Anthropic API key.
 
 ## 15. Investigation queue and worker
 
@@ -487,7 +495,8 @@ self-registration **on**, required attribute **email**, return URL
 Then:
 
 1. Feature plan **Essentials**.
-2. Sign-in → choice-based sign-in → tick **Email message one-time password**.
+2. Sign-in → choice-based sign-in → tick **Email message one-time password**. Sign-up still
+   asks for a password, so an analyst can sign in with either a code or the password.
 3. Extensions → **Pre sign-up** trigger → `fraud-review-presignup`.
 4. Branding → domain uses **Managed login**; note the domain prefix.
 5. App client `alb` → Login pages: authorisation code grant, scopes `openid` and `email`.
@@ -538,4 +547,4 @@ Every entry below happened during this deployment.
 | `Cross-origin writes are not allowed` after HTTPS was enabled | `ALLOWED_ORIGINS` still listed only the `http://` origin | List the `https://` origin (step 16) |
 | Scripts fail with a certificate error over HTTPS | Python refuses the self-signed certificate | Add `--insecure`: traffic stays encrypted, the server is not verified |
 | Functional check reports `Sign-in required` | Requests without a session cookie are sent to Cognito | Set `FUNCTIONAL_CHECK_COOKIE` from a signed-in browser |
-| Passwordless sign-in impossible on the first user pool | Created with username sign-in, no required email, self-registration off | A new pool with email sign-in (step 17) |
+| Sign-in by emailed code impossible on the first user pool | Created with username sign-in, no required email, self-registration off | A new pool with email sign-in (step 17) |

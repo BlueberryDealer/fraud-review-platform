@@ -7,7 +7,7 @@ actually ran). Records written by the team are `.md`; files written by the code 
 
 **In summary:** 331 automated tests in 31 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
-held-out test transactions, fifteen times the constant-prior baseline. On AWS, thirteen
+held-out test transactions, fifteen times the constant-prior baseline. On AWS, twelve
 attacks were each stopped by their control, losing a task caused no failed request, a
 nine-minute database outage left the service's health check at 100%, and alarms emailed
 the team during both that outage and a stopped AI worker. Every push runs the full suite
@@ -18,7 +18,7 @@ and a container build in continuous integration.
 | Brief requirement | Record | Status |
 | --- | --- | --- |
 | Functional workflow test | [`test-functional.md`](test-functional.md) | Complete: 17 of 17 on AWS |
-| Security control test | [`test-security.md`](test-security.md) | Complete: 13 of 13 on AWS, in two rounds |
+| Security control test | [`test-security.md`](test-security.md) | Complete: 12 of 12 attacks stopped on AWS, in two rounds |
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
 | Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarms fired and cleared by email during a database outage and a stopped AI worker |
@@ -32,10 +32,10 @@ Run against the live service in `ap-southeast-1` between 25 September and 10 Oct
 | Record | What it establishes | Result | Artefacts |
 | --- | --- | --- | --- |
 | [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt`, `aws/2026-09-27-functional-rev7.txt`; 200 test-period transactions sent through ingestion: `aws/2026-09-27-replay.txt` |
-| [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 13 of 13 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
+| [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 12 of 12 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-25-iam-push-user-least-privilege.txt` |
 | [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
 | [`monitoring.md`](monitoring.md) | Six alarms, email alerts, cost budget and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery; budget alert at 10% | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json`, `screenshots/2026-10-10-11*`, `screenshots/2026-10-10-12*` |
-| [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable | `aws/config/` |
+| [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable (scans of images `1e119c1d9002` and `a7535bde89df`) | `aws/config/` |
 
 `aws/config/` holds 32 read-only exports of the live configuration, with the account ID,
 addresses and email redacted.
@@ -78,7 +78,7 @@ identical to every recorded digit in both reports.
 | --- | --- | --- | --- | --- |
 | [`test-investigation-tools.md`](test-investigation-tools.md) | Case-scoped evidence tools; no model output or label exposed | PASS | 2026-09-15 | `investigation-context.json` |
 | [`test-case-summary.md`](test-case-summary.md) | Deterministic summaries cite exact evidence values | PASS | 2026-09-15 | `template-summaries.json` |
-| [`test-anthropic-agent.md`](test-anthropic-agent.md) | Agent protocol, case binding, citation checks and failure recording | PASS offline | 2026-09-15 | `tests/test_anthropic_agent.py` (31 tests) |
+| [`test-anthropic-agent.md`](test-anthropic-agent.md) | Agent protocol, case binding, citation checks and failure recording; runs live on AWS in the investigation worker | PASS offline; live reports in monitoring Test D | 2026-09-15 | `tests/test_anthropic_agent.py` (32 tests), `screenshots/2026-10-10-11i-reports-after-restart.png` |
 
 The agent's protocol and citations are verified. Its usefulness compared with the
 deterministic summary has not been evaluated.
@@ -92,7 +92,7 @@ deterministic summary has not been evaluated.
 | — | Analyst workspace over HTTP: queue, case view, versioned saves, closed cases, restart | PASS in CI | 2026-09-24 | `tests/test_analyst_workspace.py`, CI run below |
 | — | Upload transactions from the workspace: sample scored by the real model, repeat uploads, token and origin checks, invalid files | PASS in CI | 2026-10-10 | `tests/test_uploads.py`, `../data/sample-transactions.json` |
 | [`test-workspace-container.md`](test-workspace-container.md) | Hardened container: model parity and review history across restarts | PASS | 2026-09-23 | `workspace-container.json`, `workspace-container-development.json`, `workspace-container-helper-tests.txt` |
-| — | PostgreSQL storage, including 16 concurrent writers | 11 of 11 PASS | 2026-09-24 | `test-review-storage-postgres.txt` |
+| — | PostgreSQL storage, including 16 concurrent writers | 11 of 11 PASS on 2026-09-24; the file now holds 14 tests, all run in CI | 2026-09-24 | `test-review-storage-postgres.txt` |
 
 ## Continuous integration
 

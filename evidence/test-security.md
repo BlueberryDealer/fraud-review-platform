@@ -1,8 +1,8 @@
 # Security test: controls on the deployed AWS service
 
-**Result: PASS, 13 of 13, in two rounds.** Round 1 (25–26 September) attacked the
-network, application and IAM controls: all 7 attacks were stopped, and a normal request
-succeeded. Round 2 (9 October) tested public access behind HTTPS and Cognito sign-in
+**Result: PASS, 12 of 12 attacks stopped, in two rounds.** Round 1 (25–26 September)
+attacked the network, application and IAM controls: all 6 attacks (S2–S7) were stopped,
+and a normal request succeeded. Round 2 (9 October) tested public access behind HTTPS and Cognito sign-in
 restricted to SIT email addresses. From an address outside the
 team, pages, data and forged sessions were all sent to sign-in, ingestion was refused,
 plain HTTP only redirected, and a non-SIT address could not sign up.
@@ -11,8 +11,8 @@ plain HTTP only redirected, and a non-SIT address could not sign up.
 | --- | --- |
 | Date (UTC) | S2–S6 and control: 2026-09-26, 08:31–08:34. S7: 2026-09-25, shortly after the push user was created at 16:43 |
 | Run by | Mowli |
-| Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review`, image `1e119c1d9002` |
-| Tested from | A team laptop |
+| Environment | AWS `ap-southeast-1`; ECS service on task definition `fraud-review:3`, image `1e119c1d9002`; repeated on `fraud-review:4` at 15:41 with the same results |
+| Tested from | A team laptop on the allowlist in force at the time |
 
 ## Objective
 
@@ -21,9 +21,13 @@ service, by attempting the action it exists to prevent.
 
 ## Setup
 
-Three chained security groups control the network. `fraud-alb-sg` admits HTTPS and
-HTTP; the load balancer requires sign-in (round 2). `fraud-task-sg` admits port 8765 only from `fraud-alb-sg`.
-`fraud-db-sg` admits port 5432 only from `fraud-task-sg` and has no outbound rules. The
+Chained security groups control the network. In round 1, `fraud-alb-sg` admitted HTTP
+only from the team's addresses; for round 2 it was opened to everyone on 443 and 80, with
+sign-in enforced at the load balancer. Its description in AWS still reads "team IP
+addresses only", because AWS does not allow a group's description to be edited.
+`fraud-task-sg` admits port 8765 only from `fraud-alb-sg`. `fraud-db-sg` admits port 5432
+only from `fraud-task-sg` and the worker's `fraud-agent-sg`, and has no outbound rules;
+`fraud-agent-sg` admits nothing. The
 database runs in private subnets with no route to the internet and public access
 disabled. The application accepts only the load balancer's Host name, rejects writes
 from other origins, and requires a shared write token held in AWS Secrets Manager.
@@ -82,6 +86,21 @@ aws ecr describe-images --repository-name fraud-review --profile fraud-review
 aws ecr describe-repositories --profile fraud-review
 ```
 
+Round 2 ran from AWS CloudShell, one `curl` request per test, recording only the status
+code and the redirect target with its query string removed (`-k` because the certificate
+is self-signed):
+
+```text
+S8   curl -sk -o /dev/null -w '%{http_code} %{redirect_url}' https://<alb>/
+S9   curl -sk -o /dev/null -w '%{http_code} %{redirect_url}' https://<alb>/api/cases
+S10  curl -sk -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Cookie: AWSELBAuthSessionCookie-0=forged' https://<alb>/api/cases
+S11  curl -sk -X POST -H 'Content-Type: application/json' -d '{"transactions": []}' -w ' (%{http_code})' https://<alb>/api/transactions
+S12  curl -s  -o /dev/null -w '%{http_code} %{redirect_url}' http://<alb>/
+```
+
+S13 was run by hand in a private browser window: Create an account with a `@gmail.com`
+address.
+
 ## Related controls verified by configuration
 
 These are properties of the configuration rather than behaviours to attack, and are
@@ -116,9 +135,10 @@ recorded in the exported configuration:
 
 ## Artefacts
 
-- `evidence/aws/2026-09-26-security-tests.txt`: S2 to S6 and the control, as run
-- `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12 (labelled P1 to P5 in the transcript, in the same order), from CloudShell, addresses replaced
+- `evidence/aws/2026-09-26-security-tests.txt`: S2 to S6 and the control, as run on `fraud-review:3`
+- `evidence/aws/2026-09-26-security-tests-rev4.txt`: the same tests repeated on `fraud-review:4`
+- `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12 (numbered 1 to 5 in the transcript, in the same order), from CloudShell, addresses replaced
 - `evidence/screenshots/2026-10-10-signin-page.png`, `2026-10-10-signup-refused-non-sit.png`: S8 and S13, retaken on 2026-10-10 against `fraud-review:15`
-- `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, transcribed from the terminal, account ID redacted
+- `evidence/aws/2026-09-25-iam-push-user-least-privilege.txt`: S7, transcribed from the terminal, account ID redacted
 - `evidence/aws/config/security-groups.json`: the security group rules, exported and redacted
 - `evidence/screenshots/2026-09-26-01-vpc-resource-map.png`: the VPC, its four subnets and route tables

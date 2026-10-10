@@ -38,4 +38,4 @@ At start-up the web service upgrades an older database in place, under the same 
 saves, keeping every case and review. The worker never upgrades: it waits until the database
 is at the expected version. Upgrades are one-way, so a database snapshot is taken before
 deploying a version that changes the schema. Upgrade paths 1→3 and 2→3 are tested on SQLite
-and PostgreSQL (`tests/test_ingestion.py`, `tests/test_review_storage_postgres.py`).
+(`tests/test_ingestion.py`), and 1→3 also on PostgreSQL (`tests/test_review_storage_postgres.py`).

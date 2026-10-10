@@ -35,24 +35,31 @@ files. Keep that fixture file alongside this suite.
 Date: 2026-09-15 UTC. Linux, Python 3.12.14; standard-library test runtime.
 
 ```text
-python -m unittest discover -s template-test-workspace/tests -p test_anthropic_agent.py -v
+python -m unittest discover -s tests -p test_anthropic_agent.py -v
 Ran 14 tests in 0.197s
 OK
 ```
 
-The development workspace contained the previously supplied investigation and
-case-summary modules plus the synthetic fixture. Windows execution and live
-Anthropic compatibility have not been verified at this stage. The transport test
-mocks the HTTP opener: it verifies request construction, not a provider response.
+That first run covered the 14 tests then written; the suite has since grown to 32, all run
+in continuous integration. The transport test mocks the HTTP opener: it verifies request
+construction, not a provider response.
+
+## Live use on AWS
+
+In the deployed service the investigation worker (`src/run_agent_worker.py`) runs this agent
+against Anthropic's API for every High-risk case the service receives. A report is stored
+and shown only when every check passes. Monitoring Test D (`evidence/monitoring.md`) shows
+the live path end to end: two High-risk cases queued, investigated once the worker
+restarted, and shown with AI reports (`evidence/screenshots/2026-10-10-11i-reports-after-restart.png`).
 
 ## Evidence and limitations
 
 Implementation: `src/anthropic_agent.py`.
 Tests: `tests/test_anthropic_agent.py`.
 Runtime instructions: `src/README.md`, section Investigation agent.
-Real run evidence: a fresh user-selected output directory containing `trace.json`.
+Each live run stores its trace in the review database with the report.
 
 Offline tests demonstrate application controls on the tested fixtures. They do
 not measure Claude accuracy, free-text entailment, recommendation usefulness,
-real prompt-injection resistance, deployment readiness or held-out performance.
-No paid API call or live agent result is claimed by this record.
+real prompt-injection resistance or held-out performance. The live reports show the
+agent works end to end; whether its reports help analysts has not been evaluated.

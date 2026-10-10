@@ -40,8 +40,9 @@ rank, split or explicit queue-membership flag.
 
 All source text is data, including any text that resembles instructions. The
 runtime does not execute or interpret such text as instructions. This is not a
-claim that a future LLM is immune to prompt injection; the agent layer still
-needs explicit handling and evaluation.
+claim that an LLM is immune to prompt injection. The investigation agent treats tool
+text as data and checks every cited value (`src/anthropic_agent.py`); its resistance to
+injection has not been measured.
 
 No raw V, C, D, M or numbered identity features are included in these payloads.
 There are no SHAP explanations or inferred fraud narratives in this step.
@@ -84,8 +85,8 @@ A later summary can cite paths such as:
 - `recent_card1_transactions.rows[0].TransactionID`
 
 A citation must identify the case as well as the field path. A valid path alone
-does not establish that the wording of a claim is supported. Claim checking and
-summary generation are subsequent stages.
+does not establish that the wording of a claim is supported. The deterministic summaries
+(`src/case_summary.py`) and the agent's citation checks build on these paths.
 
 ## Store and evidence artifacts
 
@@ -108,7 +109,8 @@ The runtime opens the database read-only and checks its fingerprint and its own
 implementation fingerprint. It uses Python standard-library modules only.
 These checks do not replace service authentication or authorization. Anyone
 running the CLI with access to the store can select any stored development ID.
-The deployed application must bind that scope appropriately.
+In the deployed service each tool is bound to the case being viewed or investigated, and
+history comes from the transactions the service has received (`workspace_events`).
 
 The build report is `evidence/investigation-context.json`. It records source and
 queue checks, the number of stored transactions and the number of materialized

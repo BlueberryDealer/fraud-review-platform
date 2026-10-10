@@ -57,15 +57,16 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Analyst workspace
 
-The workspace holds a queue of cases, highest score first by default; the analyst can sort it by transaction ID, risk score or received time.
-`POST /api/transactions`; each is scored by the v3 model on arrival, given evidence built
+The workspace holds a queue of cases, highest score first by default; the analyst can
+sort it by transaction ID, risk score or received time. Transactions arrive through
+`POST /api/transactions` or the analyst's **Upload transactions** button; each is scored by the v3 model on arrival, given evidence built
 from the transactions received before it, and queued for an analyst. A synthetic demo
 case (`data/synthetic/local-review-case.json`) is always present, so the queue is never
 empty.
 
 | Route | Behaviour |
 | --- | --- |
-| `GET /` , `/app.css`, `/app.js` | Analyst UI |
+| `GET /`, `/app.css`, `/app.js` | Analyst UI |
 | `GET /livez` | Liveness for the load balancer; never queries the database |
 | `GET /health` | Readiness, including a database read |
 | `GET /api/session` | Reviewer identity and the write token |
@@ -79,13 +80,14 @@ A review has a status (`in_review`, `needs_information`, `escalated`, `closed_no
 and a note of up to 2,000 characters. Saves are versioned: each carries the revision it
 was based on, and a stale revision returns 409 rather than overwriting someone else's
 decision. Each save carries a request ID, so a retried request is not recorded twice.
-A closed case is final until it is reopened: the only save it accepts is in_review with a note, and anything else returns 409. Both decisions stay in the history.
+A closed case is final until it is reopened: the only save it accepts is `in_review` with
+a note, and anything else returns 409. Both decisions stay in the history.
 A decision never changes a score, the evidence, or a fraud label.
 
 Every save writes three things in one transaction: the history entry, the case's current
 state, and a current-state projection. If any part fails, none is written.
 
-Risk bands in the UI (Low below 0.30, Medium to 0.70, High above) are illustrative
+Risk bands in the UI (Low below 30/100, Medium to 70/100, High above) are illustrative
 display bands. They are not the fixed 1% review budget used to evaluate the model, and the
 score is an uncalibrated ranking value, not a probability of fraud.
 
@@ -94,9 +96,9 @@ match the configured values, writes need the session write token, request bodies
 limited, text is rendered safely, and a restrictive Content-Security-Policy is set. Health
 endpoints are exempt from the Host check because the load balancer addresses tasks by IP.
 
-The reviewer is currently recorded as `local-demo-analyst` for every decision. Recording
-the signed-in analyst requires sign-in at the load balancer, which is not
-set up, and a small change to read the identity header it adds.
+The reviewer is currently recorded as `local-demo-analyst` for every decision. Analysts
+sign in individually through Cognito at the load balancer; recording who made each
+decision needs a small change to read the identity header the load balancer adds.
 
 ### Configuration
 
@@ -109,9 +111,14 @@ set up, and a small change to read the identity header it adds.
 | `ALLOWED_ORIGINS` | `http://127.0.0.1:8765` | Comma-separated origins allowed to write |
 | `ACCESS_LOG` | off | `1` enables request logging |
 | `TRUST_PROXY` | off | `1` reads client addresses from `X-Forwarded-For`; only behind the load balancer |
+| `INVESTIGATION_QUEUE_URL` | unset, no investigations | SQS queue that High-risk cases are sent to |
 
-In AWS, `DATABASE_URL`, `WORKSPACE_WRITE_TOKEN` and `INGEST_KEY` come from Secrets
-Manager, never from the image or the task definition.
+The worker (`run_agent_worker.py`) also reads `DATABASE_URL` and `INVESTIGATION_QUEUE_URL`,
+plus `ANTHROPIC_API_KEY` and the operator flag `RETRY_FAILED_INVESTIGATIONS`; see
+[Investigation agent](#investigation-agent) and `.env.example`.
+
+In AWS, `DATABASE_URL`, `WORKSPACE_WRITE_TOKEN`, `INGEST_KEY` and `ANTHROPIC_API_KEY` come
+from Secrets Manager, never from the image or the task definition.
 
 ## Receiving transactions
 
@@ -153,9 +160,10 @@ stores: exactly one succeeds and the rest receive a conflict.
 A stored case snapshot is fixed. If the model or evidence changes, the service refuses to
 start against the old database rather than attach old reviews to a different case.
 
-The schema is versioned. Version 2 added received transactions and the queue; a version 1
-database is upgraded in place at startup, under the same write lock as saves, keeping
-its cases and reviews.
+The schema is versioned and is at version 3: version 2 added received transactions and the
+queue, version 3 the investigations. An older database is upgraded in place at startup,
+under the same write lock as saves, keeping its cases and reviews
+([`data/DATABASE_SCHEMA.md`](../data/DATABASE_SCHEMA.md)).
 
 ## Scoring runtime
 
@@ -251,8 +259,8 @@ fresh directory; traces contain case data and should be reviewed before sharing.
 
 ## Limitations
 
-- The investigation agent does not yet run in the service: received cases show the
-  deterministic evidence summary, and the AI report page says so.
+- Only High-risk cases are investigated by the agent; Medium and Low cases show the
+  deterministic evidence summary, and the page says which one is shown.
 - A card's earlier activity covers only transactions this service has received.
 - Every decision is recorded as `local-demo-analyst` until sign-in identity is wired in.
 - Display bands are illustrative, not a validated operating threshold.

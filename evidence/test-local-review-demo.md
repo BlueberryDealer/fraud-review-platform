@@ -12,7 +12,7 @@ Verify one synthetic transaction can be scored (or explicitly use a fixture scor
 $LASTEXITCODE
 ```
 
-These are portable user commands; Windows execution has not yet been observed for these new files. The author's actual execution used Linux Python 3.12.14 with no third-party packages for this demo. The retained development run and test log accompany this record; use their recorded runtime timestamps rather than treating this document's delivery date as a new execution date.
+The recorded execution below used Linux, Python 3.12.14, with no third-party packages for this demo. The same tests now run on every push in continuous integration.
 
 ## Actual result
 
@@ -34,6 +34,6 @@ These are portable user commands; Windows execution has not yet been observed fo
 
 ## Limitations and next evidence
 
-JavaScript syntax was checked with Node. HTML/static routes and HTTP headers were checked automatically. A browser executable was unavailable, so actual browser layout, rendering and interaction still need the Windows smoke test in `src/README.md`. The committed V3 bundle's real-score path must be run in the user's pinned environment; no runtime version check was bypassed here.
+JavaScript syntax was checked with Node. HTML/static routes and HTTP headers were checked automatically. Browser layout and interaction were later exercised on the deployed service (`evidence/test-functional.md`, monitoring Test D). The real v3 scoring path is verified in the container run (`evidence/test-workspace-container.md`); no runtime version check was bypassed here.
 
-The verification does not establish cloud deployment, authentication/authorisation, service scale, power-loss recovery, calibrated risk bands, model accuracy or agent usefulness. It provides functional integration evidence and a contract for the backend/frontend owners.
+This record alone does not establish cloud deployment, sign-in, service scale, calibrated risk bands, model accuracy or agent usefulness; those are covered, or stated as limits, in the other records. It provides functional integration evidence and a contract for the backend/frontend owners.

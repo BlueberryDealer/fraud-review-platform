@@ -1,4 +1,4 @@
-﻿Security tests run 2026-09-26T08:34:16Z from an allowlisted laptop
+Security tests run 2026-09-26T08:34:16Z from an allowlisted laptop
 
 S2. Task on port 8765 directly, bypassing the load balancer. Expect 000 (timed out):
 000

@@ -105,13 +105,13 @@ The partitions are fixed. The dummy baseline, logistic regression and XGBoost ex
 - Preserve transactions without identity records when adding identity features, using a left join on `TransactionID`.
 - Construct history-derived features using only information available before the transaction being scored.
 
-The current scoring candidate is expanded XGBoost using `audited_expansion_v1`, without the four separately calculated history aggregates. The expanded comparison and history ablation are recorded in `evidence/expanded-comparison.json` and `evidence/history-ablation.json`.
+After the expanded comparison and history ablation (`evidence/expanded-comparison.json`, `evidence/history-ablation.json`), expanded XGBoost on `audited_expansion_v1` without the four history aggregates became the first scoring candidate, exported below as v1. Later stages replaced it: see [Full pipeline](#full-pipeline). The deployed model is v3.
 
 This selection is conditional on the compared feature sets, configurations and validation period. It does not establish that XGBoost is universally superior or that other history features would be unhelpful.
 
-## Export the selected scoring model
+## Export the first scoring model (v1)
 
-The exporter refits the selected expanded XGBoost configuration on training rows only. It preserves the existing feature schema, preprocessing configuration and 300 fixed boosting rounds.
+This section records the first export, kept because later stages are compared with it. The exporter refits the selected expanded XGBoost configuration on training rows only. It preserves the existing feature schema, preprocessing configuration and 300 fixed boosting rounds.
 
 It does not refit logistic regression, add the four history aggregates, tune settings or combine training and validation.
 
@@ -168,13 +168,13 @@ The full-dataset export completed with **PASS** and exit code **0**.
 | Saved/reloaded score equality | Exact across all validation rows |
 | Maximum absolute score difference | 0.0 |
 | Fresh-process synthetic scoring | PASS |
-| Test performance | Not evaluated |
+| Test performance | Not evaluated at this stage; see `evidence/test-data-ai.md` |
 
 Detailed verification is recorded in `evidence/test-scoring-export.md` and `evidence/scoring-export.json`.
 
-## Run the included scoring bundle
+## Run the v1 scoring bundle
 
-A verified copy of the exported bundle is included at `src/models/scoring-model-v1`. It can be used for scoring without retraining or accessing the full raw dataset.
+A verified copy of the first bundle is kept at `src/models/scoring-model-v1`; the service ships only v3. It can be used for scoring without retraining or accessing the full raw dataset.
 
 ```powershell
 .\.venv\Scripts\python.exe src/fraud_scoring.py --bundle src/models/scoring-model-v1 --input src/models/scoring-model-v1/synthetic-request.json
@@ -187,7 +187,7 @@ This command completed successfully on Windows with exit code `0`, returning:
 - Score: `0.015661943703889847`
 - Model version: `258583d029156356795b3a2eb5514d7f3f600aa396ffccd49ec6ea8198d007d3`
 
-The synthetic example demonstrates execution, not fraud accuracy. The output is an uncalibrated model probability and does not automatically assign a fraud label or review action.
+The synthetic example demonstrates execution, not fraud accuracy. The output is an uncalibrated model score used for ranking and does not automatically assign a fraud label or review action.
 
 The runtime requires the selected feature keys, with missing values represented explicitly. Its full input contract is documented in `src/README.md`.
 
@@ -211,7 +211,37 @@ Masked engineered fields may be useful predictors without having interpretable i
 
 Artifact hashes detect changed bytes relative to recorded references; they do not authenticate an untrusted artifact author. Scoring verification does not establish probability calibration, production latency, cloud readiness or investigation-agent usefulness.
 
-Final held-out test performance remains unevaluated.
+The held-out test partition was read once, after the v3 model was selected: `evidence/test-data-ai.md`.
+
+## Full pipeline
+
+Every result in `evidence/` comes from one script below, run from the repository root with
+`.\.venv\Scripts\python.exe analytics/<script>` (Windows) or `./.venv/bin/python analytics/<script>`.
+Each writes a report with its own run time, input fingerprints and environment; later
+stages check the earlier reports they build on and stop if one is missing or does not match. Steps 1–14 need the
+Kaggle files in `data/raw/`; step 15 needs only the repository.
+
+| Step | Script | What it does | Writes | Record |
+| ---: | --- | --- | --- | --- |
+| 1 | `inspect_data.py` | Validates the source files | `evidence/data-inspection.txt` | `test-data-validation.md` |
+| 2 | `split_data.py` | Chronological 70/15/15 split | `evidence/data-split.json` | `test-data-validation.md` |
+| 3 | `dummy_baseline.py` | Constant-prior floor | `evidence/dummy-baseline.json` | `test-dummy-baseline.md` |
+| 4 | `train_logistic.py` | Logistic regression, 12 fields | `evidence/logistic-baseline.json` | `test-logistic-baseline.md` |
+| 5 | `train_xgboost.py` | XGBoost, same 12 fields | `evidence/xgboost-baseline.json` | `test-xgboost-baseline.md` |
+| 6 | `profile_features.py` | Training-only audit of candidate fields | `evidence/feature-audit.json` | `test-feature-audit.md` |
+| 7 | `train_expanded.py` | Matched logistic and XGBoost on 430 fields | `evidence/expanded-comparison.json` | `test-expanded-comparison.md` |
+| 8 | `build_history.py` | Strictly-earlier `card1` history | `evidence/history-features.json` | `test-history-features.md` |
+| 9 | `train_history_ablation.py` | Whether history helps | `evidence/history-ablation.json` | `test-history-ablation.md` |
+| 10 | `export_scoring_model.py` | First bundle, v1 | `evidence/scoring-export.json` | `test-scoring-export.md` |
+| 11 | `train_model_search.py`, `promote_scoring_model.py` | Bounded tuning; promotion to v2 | `evidence/model-search.json`, `evidence/scoring-promotion.json` | `test-scoring-export.md` |
+| 12 | `train_categorical_search.py`, `export_native_scoring.py` | Native categorical encoding; deployed bundle v3 | `evidence/categorical-search.json`, `evidence/native-scoring-export.json` | `test-categorical-search.md` |
+| 13 | `build_native_validation_queue.py`, `build_investigation_context.py`, `build_template_summaries.py` | v3 review queue, evidence store and deterministic summaries on validation | `evidence/validation-queue-v3.json`, `evidence/investigation-context.json`, `evidence/template-summaries.json` | `test-native-validation-queue.md`, `test-investigation-tools.md`, `test-case-summary.md` |
+| 14 | `evaluate_test.py` | One-time held-out test evaluation of v3; refuses a second run without a stated reason | `evidence/test-evaluation.json` | `test-data-ai.md` |
+| 15 | `plot_confusion_matrix.py` | Test confusion matrices from step 14's report | `evidence/confusion-matrix-test.png` | `test-data-ai.md` |
+
+`build_validation_queue.py` built the earlier v1 queue (`evidence/validation-queue.json`,
+`test-validation-queue.md`); `expanded_features.py` is a shared module, not a step. Each
+script's tests run offline with synthetic data: `python -m unittest discover -s tests`.
 
 ## Draw the test confusion matrices
 

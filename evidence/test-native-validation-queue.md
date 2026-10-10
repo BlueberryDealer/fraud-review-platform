@@ -68,9 +68,8 @@ rounds. The fixture tests queue behavior; its performance is not evidence of
 full-dataset fraud detection performance. Test-period feature records are not
 sent to the scoring runtime.
 
-The local tests use the native runtime implementation supplied with this stage
-of the project and a generated synthetic bundle. The user's full V3 model and
-Kaggle CSVs were not available for this execution.
+These local tests use the native runtime and a generated synthetic bundle; the full v3
+model and Kaggle files are used in the Windows execution below.
 
 ## Actual Windows execution
 

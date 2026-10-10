@@ -1,4 +1,4 @@
-﻿# Threat-control map
+# Threat-control map
 
 Each threat to the deployed service is mapped to the control that addresses it, where
 that control is configured, how it was verified, and the risk that remains. Configuration
@@ -23,7 +23,7 @@ and the single-AZ database.
 | --- | --- | --- | --- | --- | --- |
 | N1 | Unknown parties use the service | Cognito sign-in on every HTTPS request, by emailed one-time code; sign-up limited to SIT domains by a pre sign-up Lambda; 8-hour sessions. Replaced the address allowlist on 2026-10-09 so markers can reach the service | Load balancer listener rules, user pool `fraud-review-analysts-v2`, `src/infra/cognito-presignup/` | S8, S9, S10, S13; `tests/test_cognito_presignup.py` | Anyone with an SIT address can sign up; sign-up proves the address, not membership of a fraud team |
 | N2 | Load balancer bypassed to reach tasks directly | `fraud-task-sg` admits port 8765 only from `fraud-alb-sg` | `security-groups.json`, `ecs-service.json` | S2 | Tasks hold public IPs for outbound access, since there is no NAT gateway; inbound is still blocked |
-| N3 | Database reached from the internet | Private subnets with no internet route; public access disabled; `fraud-db-sg` admits 5432 only from `fraud-task-sg` | `rds.json`, `route-tables.json`, `rds-subnet-group.json`, `security-groups.json` | S3 | — |
+| N3 | Database reached from the internet | Private subnets with no internet route; public access disabled; `fraud-db-sg` admits 5432 only from `fraud-task-sg` and `fraud-agent-sg` | `rds.json`, `route-tables.json`, `rds-subnet-group.json`, `security-groups.json` | S3 | — |
 | N4 | Compromised database sends data out | `fraud-db-sg` has no outbound rules | `security-groups.json` | Configuration | — |
 | N5 | Malformed or smuggled HTTP headers | Load balancer drops invalid header fields | `load-balancer-attributes.json` | Configuration | — |
 | N6 | Transactions injected from the internet | Listener rules forward `/api/transactions` only from team addresses and return 403 to everyone else, before any sign-in or application code | HTTPS listener rules 1 and 2 | S11 | Team addresses can change; the rule is updated by hand |
@@ -63,7 +63,7 @@ and the single-AZ database.
 | C1 | Escalation inside the container | Non-root user, read-only root filesystem, all Linux capabilities dropped, init process | `task-definition.json`, `Dockerfile.workspace` | Configuration; CI container job | — |
 | C2 | Tampered or substituted model | Bundle verified by hash at image build; no pickle loading | `Dockerfile.workspace`, `src/fraud_scoring_native.py` | Build fails on mismatch; `tests/` | — |
 | C3 | Image replaced after deployment | Immutable tags; each image tagged with its git commit | `ecr-repository.json`, `ecr-images.json` | Configuration | — |
-| C4 | Known vulnerabilities in the image | Scan on push; base image moved to a supported OS release when the scan showed the old one had left support | `ecr-scan-1e119c1d9002.json`, `ecr-scan-a7535bde89df.json` | 28 findings reduced to 2, neither reachable; see below | Basic scanning covers operating-system packages, not Python dependencies |
+| C4 | Known vulnerabilities in the image | Scan on push; base image moved to a supported OS release when the scan showed the old one had left support | `ecr-scan-1e119c1d9002.json`, `ecr-scan-a7535bde89df.json` | 28 findings reduced to 2, neither reachable; see below | Basic scanning covers operating-system packages, not Python dependencies; the recorded scans are of images `1e119c1d9002` and `a7535bde89df`, and later images are scanned on push |
 | C5 | Unreviewed code reaches production | Pull requests with CI running every test on SQLite and PostgreSQL plus a container build | `.github/workflows/tests.yml` | CI runs on every push | CI starts the container only against SQLite |
 | C6 | Base operating system out of security support | Base image pinned by digest, and moved deliberately to Debian 13, the release with full security support | `Dockerfile.workspace` | Scan comparison below | A pinned image receives no fixes until the pin is updated; updates depend on someone acting on scan results |
 
@@ -101,7 +101,7 @@ Both are re-checked each time a new image is scanned.
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
 | A1 | Task or zone failure | Two tasks in two zones, AZ rebalancing, connection draining | `ecs-service.json`, `target-group-attributes.json` | A: no failed requests | — |
-| A2 | Database outage takes the service down | Load balancer checks `/livez`, which never queries the database | `target-group.json` | B, C: `/livez` 100% through a 9-minute outage, no task replaced | Reviews cannot be saved while the database is down |
+| A2 | Database outage takes the service down | Load balancer checks `/livez`, which never queries the database | `target-group.json` | C: `/livez` 100% through a 9-minute outage; B: one unrelated 502 in 420 requests, from a keep-alive mismatch since fixed; no task replaced in either | Reviews cannot be saved while the database is down |
 | A3 | Database loss | Automated backups, one-day retention; encryption at rest | `rds.json` | Configuration | **Single-AZ**: Multi-AZ is unavailable on the account's free plan |
 | A4 | Bad deployment | Deployment circuit breaker with automatic rollback | `ecs-service.json` | Stopped the failed first deployment | — |
 | A5 | Load exceeds capacity | Target-tracking auto scaling, 2 to 4 tasks on requests per target | `autoscaling-*.json` | Configuration | Not load-tested |

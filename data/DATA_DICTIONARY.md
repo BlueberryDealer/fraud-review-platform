@@ -88,7 +88,7 @@ in training, so the indicator count is lower than the numeric field count.
 | `dist1`, `dist2` | Distance-related masked attributes; do not claim a physical unit or route without documentation. | Numerical. |
 | `M1` to `M9` | Coded matching attributes; individual matching rules are not assigned here. | Categorical. |
 | `id_01` to `id_11` | Broad numerical identity/security/behaviour group; individual mappings are undisclosed. | Numerical; no interpretation as a specific device/IP/proxy rating or count. |
-| `id_12` to `id_38` | Coded identity fields; the encoding policy does not establish individual meanings. | Proposed categorical treatment, including numeric-looking codes. |
+| `id_12` to `id_38` | Coded identity fields; the encoding policy does not establish individual meanings. | Categorical, including numeric-looking codes. |
 | `DeviceType`, `DeviceInfo` | Supplied device type/information strings; neither proves a unique physical device or person. | Categorical. |
 
 For every numerical source field in the expansion, compute
@@ -126,3 +126,12 @@ The investigation agent must use approved source facts and explicitly defined
 history tools; it must not convert masked column values or SHAP attributions
 into invented behavioural claims. Availability of all competition-supplied
 engineered features at a real scoring instant remains a limitation.
+
+## Deployed model: scoring-model-v3
+
+The deployed bundle uses the same 430 audited source fields with XGBoost's native
+categorical handling instead of one-hot encoding: 381 numerical and 49 categorical
+inputs, 755 model inputs in total, 600 boosting rounds, rare categories pooled using
+training rows only. Field meanings and restrictions are those above. The selection is
+recorded in `evidence/test-categorical-search.md`; the exact schema and fitted
+preprocessing are in `src/models/scoring-model-v3/preprocessing.json`.

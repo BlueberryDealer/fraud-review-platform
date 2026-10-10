@@ -63,7 +63,7 @@ can run without any real transaction data:
 - [`sample-transactions.json`](sample-transactions.json): five transactions for the
   workspace's **Upload transactions** button, in the request format of
   `POST /api/transactions`: `{"transactions": [{"TransactionID", "TransactionDT",
-  "transaction": {source fields}}]}`. Values were drawn from the ranges and category
+  "transaction": {source fields}, "identity": null}]}`. Values were drawn from the ranges and category
   vocabularies recorded in the model bundle, then checked against the deployed v3 model:
   two score High (88.1 and 83.5), one Medium (64.6) and two Low (0.9 each). The first two
   share a `card1` code, so the second shows earlier matching activity. Field meanings are
