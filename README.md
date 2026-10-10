@@ -126,7 +126,7 @@ The layout follows the submission structure in the project brief.
 | `Dockerfile.workspace`, `compose.workspace.yaml`, `requirements.workspace.txt` | Container build, local run and pinned dependencies, kept at the root as the Docker build context |
 | `data/` | Data description, field dictionary, database schema, one synthetic case and a five-transaction synthetic upload sample; raw data is not committed |
 | `analytics/` | Data validation, split, feature audit, training, selection and evaluation, with their requirements |
-| `evidence/` | Test records, configuration exports, screenshots and the architecture diagram (drawn by `evidence/architecture_diagram.py`); start at [`evidence/README.md`](evidence/README.md) |
+| `evidence/` | Test records, configuration exports, screenshots and the architecture diagram ; start at [`evidence/README.md`](evidence/README.md) |
 | `tests/` | 331 automated tests; `tests/scripts/` holds the repeatable checks run against AWS (functional, availability, replay) |
 | `TEAM_CONTRIBUTIONS.md`, `AI_USE_DECLARATION.md`, `video_link.txt` | Declarations and the optional video link |
 | `.github/workflows/` | Continuous integration |

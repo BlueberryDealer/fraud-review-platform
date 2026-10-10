@@ -23,7 +23,7 @@ the full suite and a container build in continuous integration.
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
 | Monitoring | [monitoring.md](monitoring.md) | Complete: alarms fired and cleared by email during a database outage and a stopped AI worker |
 | Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 42 threats, verified against the exported configuration |
-| Architecture diagram | [`architecture.png`](architecture.png) | Complete; drawn by `evidence/architecture_diagram.py`, which writes `architecture.svg` and `architecture.png` |
+| Architecture diagram | [`architecture.png`](architecture.png) | Complete |
 
 ## Deployed service on AWS
 

@@ -113,9 +113,21 @@ before the test and is not part of it.
 `fraud-review-budget` is a monthly cost budget of US$70 with email alerts on actual and
 forecast spend, the lowest at 10% of the budget. The account runs on free-plan credits,
 which bring the net bill to zero, so the budget is scoped to charge type and tracks spend
-before credits; otherwise it would never alert. Other cost controls are listed in the
-threat map (A7): 14-day log retention, pausing tasks and the database between sessions,
-and AI investigations only for High-risk cases with capped attempts.
+before credits; otherwise it would never alert.
+
+On 10 October the budget recorded US$55.04 of usage before credits for the month, 79% of
+the budget, and two of its alert thresholds had been exceeded
+(`evidence/screenshots/2026-10-10-12a-budget.png`). Cost Explorer shows the deployed system
+costs about US$4.20–4.80 a day, roughly US$140 a month: Fargate tasks about half, then the
+database, the load balancer and public IPv4 addresses about 15% each
+(`evidence/aws/2026-10-10-cost-by-service.csv`). Free-plan credits cover this, so the
+system was left running throughout for testing and marking.
+
+Other cost controls are listed in the threat map (A7): 14-day log retention, AI
+investigations only for High-risk cases with capped attempts, and a documented pause
+procedure (runbook step 13). The largest saving available is the worker task, which could
+scale to zero between batches; it is kept running so uploads are investigated within a
+minute.
 
 ## Finding: an alarm that fired for the wrong reason
 
@@ -173,4 +185,5 @@ deployment directly:
 - `evidence/screenshots/2026-10-10-11h-queue-drained.png`: both queues empty after the restart
 - `evidence/screenshots/2026-10-10-11i-reports-after-restart.png`: the two cases with AI reports
 - `evidence/screenshots/2026-10-10-12a-budget.png`: the budget and its alert thresholds
+- `evidence/aws/2026-10-10-cost-by-service.csv`: daily cost by service, Cost Explorer, Singapore region, before credits
 - `evidence/aws/config/alarms.json`: the six alarms' configuration
