@@ -1,6 +1,6 @@
 {
     "taskDefinition": {
-        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:8",
+        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:9",
         "containerDefinitions": [
             {
                 "name": "agent",
@@ -16,10 +16,6 @@
                     {
                         "name": "INVESTIGATION_QUEUE_URL",
                         "value": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations"
-                    },
-                    {
-                        "name": "RETRY_FAILED_INVESTIGATIONS",
-                        "value": "1"
                     }
                 ],
                 "mountPoints": [
@@ -69,7 +65,7 @@
         "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-agent-task-role",
         "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
         "networkMode": "awsvpc",
-        "revision": 8,
+        "revision": 9,
         "volumes": [
             {
                 "name": "tmp",
@@ -119,8 +115,8 @@
         "placementConstraints": [],
         "compatibilities": [
             "EC2",
-            "MANAGED_INSTANCES",
-            "FARGATE"
+            "FARGATE",
+            "MANAGED_INSTANCES"
         ],
         "runtimePlatform": {
             "cpuArchitecture": "X86_64",
@@ -131,7 +127,7 @@
         ],
         "cpu": "512",
         "memory": "1024",
-        "registeredAt": "2026-10-10T05:24:57.734000+00:00",
+        "registeredAt": "2026-10-10T10:42:25.050000+00:00",
         "registeredBy": "arn:aws:iam::<account-id>:root"
     },
     "tags": []
