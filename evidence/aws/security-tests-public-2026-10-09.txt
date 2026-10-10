@@ -1,0 +1,12 @@
+Security tests run 2026-10-09T14:54:45Z from AWS CloudShell, an address outside the team's list
+
+P1. Signed-out visit to the workspace. Expect 302 to the Cognito sign-in page:
+302 -> https://<cognito-domain>.amazoncognito.com/oauth2/authorize
+P2. Signed-out request for case data. Expect 302 to sign-in, and no data:
+302 -> https://<cognito-domain>.amazoncognito.com/oauth2/authorize
+P3. Forged session cookie. Expect 302 to sign-in:
+302 -> https://<cognito-domain>.amazoncognito.com/oauth2/authorize
+P4. Transaction ingestion from outside the team. Expect 'Ingestion is restricted.' (403):
+Ingestion is restricted (403)
+P5. Plain HTTP. Expect 301 to HTTPS:
+301 -> https://<load-balancer>:443/

@@ -1,6 +1,142 @@
 {
     "MetricAlarms": [
         {
+            "AlarmName": "fraud-review-db-cpu",
+            "AlarmArn": "arn:aws:cloudwatch:ap-southeast-1:<account-id>:alarm:fraud-review-db-cpu",
+            "AlarmDescription": "Database CPU at 80% or more for 15 minutes",
+            "AlarmConfigurationUpdatedTimestamp": "2026-10-10T05:55:51.114000+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "AlarmActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: 3 out of the last 3 datapoints [5.368011068436761 (10/10/26 05:50:00), 5.345444059246417 (10/10/26 05:45:00), 5.167051576992838 (10/10/26 05:40:00)] were not greater than or equal to the threshold (80.0) (minimum 1 datapoint for ALARM -> OK transition).",
+            "StateReasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-10-10T05:56:35.627+0000\",\"startDate\":\"2026-10-10T05:40:00.000+0000\",\"statistic\":\"Average\",\"period\":300,\"recentDatapoints\":[5.167051576992838,5.345444059246417,5.368011068436761],\"threshold\":80.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-10-10T05:50:00.000+0000\",\"sampleCount\":5.0,\"value\":5.368011068436761}]}",
+            "StateUpdatedTimestamp": "2026-10-10T05:56:35.629000+00:00",
+            "MetricName": "CPUUtilization",
+            "Namespace": "AWS/RDS",
+            "Statistic": "Average",
+            "Dimensions": [
+                {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": "fraud-review-db"
+                }
+            ],
+            "Period": 300,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": 3,
+            "Threshold": 80.0,
+            "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-10-10T05:56:35.629000+00:00"
+        },
+        {
+            "AlarmName": "fraud-review-db-storage",
+            "AlarmArn": "arn:aws:cloudwatch:ap-southeast-1:<account-id>:alarm:fraud-review-db-storage",
+            "AlarmDescription": "Database free storage below 2 GB",
+            "AlarmConfigurationUpdatedTimestamp": "2026-10-10T05:55:51.947000+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "AlarmActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: 1 out of the last 1 datapoints [1.8380910592E10 (10/10/26 05:51:00)] was not less than the threshold (2.147483648E9) (minimum 1 datapoint for ALARM -> OK transition).",
+            "StateReasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-10-10T05:56:49.605+0000\",\"startDate\":\"2026-10-10T05:51:00.000+0000\",\"statistic\":\"Minimum\",\"period\":300,\"recentDatapoints\":[1.8380910592E10],\"threshold\":2.147483648E9,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-10-10T05:51:00.000+0000\",\"sampleCount\":5.0,\"value\":1.8380910592E10}]}",
+            "StateUpdatedTimestamp": "2026-10-10T05:56:49.607000+00:00",
+            "MetricName": "FreeStorageSpace",
+            "Namespace": "AWS/RDS",
+            "Statistic": "Minimum",
+            "Dimensions": [
+                {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": "fraud-review-db"
+                }
+            ],
+            "Period": 300,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 2147483648.0,
+            "ComparisonOperator": "LessThanThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-10-10T05:56:49.607000+00:00"
+        },
+        {
+            "AlarmName": "fraud-review-investigation-backlog",
+            "AlarmArn": "arn:aws:cloudwatch:ap-southeast-1:<account-id>:alarm:fraud-review-investigation-backlog",
+            "AlarmDescription": "An investigation has waited 10 minutes or more: the agent worker is down or stuck",
+            "AlarmConfigurationUpdatedTimestamp": "2026-10-10T05:53:39.105000+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "AlarmActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: 1 out of the last 1 datapoints [0.0 (10/10/26 06:21:00)] was not greater than or equal to the threshold (600.0) (minimum 1 datapoint for ALARM -> OK transition).",
+            "StateReasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-10-10T06:27:16.849+0000\",\"startDate\":\"2026-10-10T06:21:00.000+0000\",\"statistic\":\"Maximum\",\"period\":300,\"recentDatapoints\":[0.0],\"threshold\":600.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-10-10T06:21:00.000+0000\",\"sampleCount\":5.0,\"value\":0.0}]}",
+            "StateUpdatedTimestamp": "2026-10-10T06:27:16.852000+00:00",
+            "MetricName": "ApproximateAgeOfOldestMessage",
+            "Namespace": "AWS/SQS",
+            "Statistic": "Maximum",
+            "Dimensions": [
+                {
+                    "Name": "QueueName",
+                    "Value": "fraud-review-investigations"
+                }
+            ],
+            "Period": 300,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 600.0,
+            "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-10-10T06:27:16.852000+00:00"
+        },
+        {
+            "AlarmName": "fraud-review-investigation-dlq",
+            "AlarmArn": "arn:aws:cloudwatch:ap-southeast-1:<account-id>:alarm:fraud-review-investigation-dlq",
+            "AlarmDescription": "An investigation failed all attempts and moved to the dead-letter queue",
+            "AlarmConfigurationUpdatedTimestamp": "2026-10-10T05:53:39.948000+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "AlarmActions": [
+                "arn:aws:sns:ap-southeast-1:<account-id>:fraud-review-alerts"
+            ],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: 1 out of the last 1 datapoints [0.0 (10/10/26 05:47:00)] was not greater than or equal to the threshold (1.0) (minimum 1 datapoint for ALARM -> OK transition).",
+            "StateReasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-10-10T05:53:52.989+0000\",\"startDate\":\"2026-10-10T05:47:00.000+0000\",\"statistic\":\"Maximum\",\"period\":300,\"recentDatapoints\":[0.0],\"threshold\":1.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-10-10T05:47:00.000+0000\",\"sampleCount\":5.0,\"value\":0.0}]}",
+            "StateUpdatedTimestamp": "2026-10-10T05:53:52.992000+00:00",
+            "MetricName": "ApproximateNumberOfMessagesVisible",
+            "Namespace": "AWS/SQS",
+            "Statistic": "Maximum",
+            "Dimensions": [
+                {
+                    "Name": "QueueName",
+                    "Value": "fraud-review-investigations-dlq"
+                }
+            ],
+            "Period": 300,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 1.0,
+            "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-10-10T05:53:52.992000+00:00"
+        },
+        {
             "AlarmName": "fraud-review-target-5xx",
             "AlarmArn": "arn:aws:cloudwatch:ap-southeast-1:<account-id>:alarm:fraud-review-target-5xx",
             "AlarmConfigurationUpdatedTimestamp": "2026-09-26T14:07:12.124000+00:00",

@@ -117,7 +117,7 @@ recorded in the exported configuration:
 ## Artefacts
 
 - `evidence/aws/2026-09-26-security-tests.txt`: S2 to S6 and the control, as run
-- `evidence/aws/security-tests-public-2026-10-09.txt`: S8 to S12, from CloudShell, addresses replaced
+- `evidence/aws/security-tests-public-2026-10-09.txt`: P1 to P6, from CloudShell, addresses replaced
 - `evidence/screenshots/2026-10-09-signin-page.png`, `2026-10-09-signup-refused-non-sit.png`: S8 and S13
 - `evidence/aws/2026-09-26-iam-push-user-least-privilege.txt`: S7, transcribed from the terminal, account ID redacted
 - `evidence/aws/config/security-groups.json`: the security group rules, exported and redacted

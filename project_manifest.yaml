@@ -70,9 +70,9 @@ deployment:
   region: "ap-southeast-1"
   account: "Personal AWS account on the free plan"
   ecs_service: "fraud-review-service-s70gg4vi"
-  task_definition: "fraud-review:12"
-  agent_task_definition: "fraud-review-agent:6"
-  image_tag: "d1185eac0b65"
+  task_definition: "fraud-review:15"
+  agent_task_definition: "fraud-review-agent:8"
+  image_tag: "7b0e40c4a215"
   url: "https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com (Cognito sign-in with an SIT email address). New user sign up first."
   configuration_export: "evidence/aws/config"
 declarations:

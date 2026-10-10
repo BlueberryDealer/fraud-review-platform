@@ -20,7 +20,7 @@ the full suite and a container build in continuous integration.
 | Security control test | [`test-security.md`](test-security.md) | Complete: 13 of 13 on AWS, in two rounds |
 | Data and AI validation test | [`test-data-ai.md`](test-data-ai.md) | Complete: held-out evaluation |
 | Scalability or resilience test | [`test-resilience.md`](test-resilience.md) | Complete: task loss and two database outages on AWS |
-| Monitoring | [`monitoring.md`](monitoring.md) | Complete: alarm fired and cleared by email during a real outage |
+| Monitoring | [monitoring.md](monitoring.md) | Complete: alarms fired and cleared by email during a database outage and a stopped AI worker |
 | Threat-control map | [`threat-control-map.md`](threat-control-map.md) | Complete: 42 threats, verified against the exported configuration |
 | Architecture diagram | [`architecture.png`](architecture.png) | Complete; editable source `evidence/architecture.svg` |
 
@@ -33,7 +33,7 @@ Run against the live service in `ap-southeast-1` on 25 and 26 September 2026.
 | [`test-functional.md`](test-functional.md) | The review workflow and input validation through the load balancer | 17 of 17 | `aws/2026-09-27-functional.txt` |
 | [`test-security.md`](test-security.md) | Network, application and IAM controls under direct attack, then sign-in and ingestion restriction from outside the team | 13 of 13 stopped | `aws/security-tests-public-2026-10-09.txt`, `aws/2026-09-26-security-tests-rev4.txt`, `aws/2026-09-26-security-tests.txt`, `aws/2026-09-26-iam-push-user-least-privilege.txt` |
 | [`test-resilience.md`](test-resilience.md) | Task loss, database restart, database stop and start | No failed request on task loss; `/livez` 100% through a 9-minute outage | `aws/2026-09-26-resilience-*.csv` and `.summary.txt` |
-| [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began; OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json` |
+| [`monitoring.md`](monitoring.md) | Alarms, email alerts and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json` |
 | [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable | `aws/config/` |
 
 `aws/config/` holds 31 read-only exports of the live configuration, with the account ID,

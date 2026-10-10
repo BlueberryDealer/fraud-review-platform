@@ -103,9 +103,9 @@ Both are re-checked each time a new image is scanned.
 | A3 | Database loss | Automated backups, one-day retention; encryption at rest | `rds.json` | Configuration | **Single-AZ**: Multi-AZ is unavailable on the account's free plan |
 | A4 | Bad deployment | Deployment circuit breaker with automatic rollback | `ecs-service.json` | Stopped the failed first deployment | â€” |
 | A5 | Load exceeds capacity | Target-tracking auto scaling, 2 to 4 tasks on requests per target | `autoscaling-*.json` | Configuration | Not load-tested |
-| A6 | Failures go unnoticed | Alarms on unhealthy targets and server errors, emailed through SNS on both ALARM and OK | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json` | Monitoring: alert about 4 minutes after errors began | A total outage with no registered tasks is not directly alarmed |
-| A7 | Runaway cost | Free-plan credits; 14-day log retention; tasks and database paused between sessions | `log-group.json` | Configuration | â€” |
-| A8 | Model calls fail or run up cost | High-risk cases only; at most four requests per case, three attempts per case, then a dead-letter queue; failures recorded with their reason | `src/workspace_store.py`, `src/run_agent_worker.py`, SQS | `tests/test_investigation.py`; the live Bedrock refusal was contained by the cap | No alarm on the dead-letter queue yet |
+| A6 | Failures go unnoticed | Six alarms emailed through SNS on both ALARM and OK: unhealthy web targets, web server errors, investigation backlog, dead-letter queue, database CPU and database storage | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json` | Monitoring Tests C and D: alerts about 4 and 13 minutes after the failure began | A total outage with no registered tasks is not directly alarmed; the dead-letter, CPU and storage alarms have not fired in a test |
+| A7 | Runaway cost | Monthly budget with email alerts, tracking spend before credits; 14-day log retention; tasks and database paused between sessions | `log-group.json`, budget `fraud-review-budget` | Configuration | A budget alerts after money is spent; it does not stop spending |
+| A8 | Model calls fail or run up cost | High-risk cases only; at most four requests per case, three attempts per case, then a dead-letter queue; failures recorded with their reason | `src/workspace_store.py`, `src/run_agent_worker.py`, SQS | `tests/test_investigation.py`; the live Bedrock refusal was contained by the cap | Covered by the dead-letter queue alarm, which has not been triggered in a test |
 
 ## Data and AI
 

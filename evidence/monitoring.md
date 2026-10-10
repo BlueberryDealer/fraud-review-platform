@@ -1,17 +1,20 @@
 # Monitoring: logs, metrics and alarms on the deployed service
 
-**Result: PASS.** During a nine-minute database outage the server-error alarm moved from
-OK to ALARM and emailed the team about four minutes after errors began, then moved back
-to OK and emailed again about three minutes after they stopped. The alarm for unhealthy
-tasks correctly stayed OK, because the outage affected the database, not the tasks. Logs
-in CloudWatch were used to diagnose two deployment failures, and an earlier alarm that
-fired for the wrong reason was traced and corrected from its own notification.
+**Result: PASS.** Six alarms cover the web service, the AI agent worker and the database,
+and a monthly budget covers cost. In two live tests the right alarm fired and cleared:
+during a nine-minute database outage the server-error alarm emailed the team about four
+minutes after errors began and again after they stopped (Test C); with the agent worker
+stopped, the investigation-backlog alarm emailed about thirteen minutes after two
+High-risk cases were queued, and again once the restarted worker had cleared them
+(Test D). In each test the alarms for unaffected parts stayed OK. Logs in CloudWatch were
+used to diagnose two deployment failures, and an earlier alarm that fired for the wrong
+reason was traced and corrected from its own notification.
 
 | | |
 | --- | --- |
-| Date | 2026-09-26 (UTC) |
+| Date | Test C 2026-09-26; Test D 2026-10-10 (UTC) |
 | Run by | Mowli |
-| Environment | AWS `ap-southeast-1`; ECS service on `fraud-review:3`; alarms on load balancer `fraud-review-alb`, target group `fraud-review-tg` |
+| Environment | AWS `ap-southeast-1`. Test C: web service on `fraud-review:3`. Test D: web service on `fraud-review:15`, agent worker on `fraud-review-agent:8`, queue `fraud-review-investigations` with dead-letter queue `fraud-review-investigations-dlq` |
 
 ## What is monitored
 
@@ -20,9 +23,11 @@ fired for the wrong reason was traced and corrected from its own notification.
 | Application logs | Startup, errors and one line per request | CloudWatch log group `/ecs/fraud-review`, 14-day retention |
 | Container Insights | CPU and memory per task and service | CloudWatch, `fraud-review` cluster |
 | Load balancer metrics | Requests, response codes, healthy and unhealthy targets | CloudWatch `AWS/ApplicationELB` |
+| Investigation queue | Messages waiting, age of the oldest, messages in the dead-letter queue | CloudWatch `AWS/SQS`, reported every five minutes |
 | Database | PostgreSQL log and performance metrics | RDS log export to CloudWatch; Database Insights standard mode |
 | Service events | Task starts, stops, draining and deployments | ECS service events |
-| Alerts | State changes of the two alarms | SNS topic `fraud-review-alerts`, email subscription confirmed |
+| Alerts | State changes of the six alarms | SNS topic `fraud-review-alerts`, email subscription confirmed |
+| Cost | Monthly spend against a budget | AWS Budgets `fraud-review-budget`, email alerts |
 
 ## Alarms
 
@@ -30,10 +35,25 @@ fired for the wrong reason was traced and corrected from its own notification.
 | --- | --- | --- | --- | --- | --- |
 | `fraud-review-unhealthy-targets` | `UnHealthyHostCount` | Maximum | ≥ 1 in 2 of 2 one-minute periods | Treated as good | ALARM and OK |
 | `fraud-review-target-5xx` | `HTTPCode_Target_5XX_Count` | Sum | ≥ 5 in 2 of 2 one-minute periods | Treated as good | ALARM and OK |
+| `fraud-review-investigation-backlog` | `ApproximateAgeOfOldestMessage`, main queue | Maximum | ≥ 600 s in 1 five-minute period | Treated as good | ALARM and OK |
+| `fraud-review-investigation-dlq` | `ApproximateNumberOfMessagesVisible`, dead-letter queue | Maximum | ≥ 1 in 1 five-minute period | Treated as good | ALARM and OK |
+| `fraud-review-db-cpu` | `CPUUtilization` | Average | ≥ 80% in 3 of 3 five-minute periods | Treated as good | ALARM and OK |
+| `fraud-review-db-storage` | `FreeStorageSpace` | Minimum | < 2 GB in 1 five-minute period | Treated as good | ALARM and OK |
 
-The two cover different failures. The first catches a task that has stopped answering the
-load balancer's health check. The second catches the service failing requests while its
-tasks remain healthy, which is what happens when the database is unavailable.
+Each covers a different failure:
+
+- **Unhealthy targets:** a web task has stopped answering the load balancer's health check.
+- **Server errors:** the web service is failing requests while its tasks stay healthy,
+  which is what happens when the database is unavailable.
+- **Investigation backlog:** a High-risk case has waited ten minutes for the AI agent,
+  meaning the worker is down, stuck or unable to keep up. Without it, cases would sit at
+  "AI investigation queued" with nobody told.
+- **Dead-letter queue:** an investigation failed all its attempts, for example because the
+  model API key stopped working.
+- **Database CPU and storage:** the database is overloaded or about to run out of space.
+
+The queue alarms use five-minute periods because SQS sends its metrics to CloudWatch every
+five minutes; a shorter period would only see gaps.
 
 `UnHealthyHostCount` is a count sampled several times a minute, so **Maximum** asks
 whether any task was unhealthy during the minute; Sum would add samples together and
@@ -63,6 +83,40 @@ delay is structural: load balancer metrics arrive in one-minute periods, and the
 waits for two of them. `fraud-review-unhealthy-targets` stayed OK throughout, since every
 task kept passing its health check.
 
+## Operational test: alert when the AI agent worker stops (Test D)
+
+The agent worker was scaled to zero tasks and the earlier five-transaction sample, with
+two High-risk cases, was uploaded through the workspace. The worker was restarted after
+the alert.
+
+| Time (UTC) | Event |
+| --- | --- |
+| 05:58:08 | Agent worker scaled to 0 tasks |
+| 05:58:35 | Sample uploaded; 2 High-risk cases sent to the queue (2 available, 0 in flight) |
+| **06:11:16** | **`fraud-review-investigation-backlog`: OK → ALARM**, email sent. Reason recorded: the oldest message had waited 659 s, above the 600 s threshold |
+| 06:19:42 | Agent worker scaled back to 1 task |
+| by 06:23:04 | Both cases show AI reports; main queue and dead-letter queue both at 0 |
+| **06:27:16** | **ALARM → OK**, email sent. The datapoint for 06:21 was 0 |
+
+**Detection took about thirteen minutes** from the upload: ten minutes is the threshold
+itself, and the rest is SQS's five-minute reporting. That suits a review queue, where an
+investigation delayed by a quarter of an hour costs little. The other five alarms stayed
+OK throughout, nothing reached the dead-letter queue, and the restarted worker completed
+both investigations on their first attempt. The sample scored exactly as it had on its
+first upload that day (80.4, 77.1, 50.7, 1.2 and 0.8), as expected for the same input.
+
+The alarm's first notification on creation, `INSUFFICIENT_DATA → OK` at 05:54:16, came
+before the test and is not part of it.
+
+## Cost control
+
+`fraud-review-budget` is a monthly cost budget of US$70 with email alerts on actual and
+forecast spend, the lowest at 10% of the budget. The account runs on free-plan credits,
+which bring the net bill to zero, so the budget is scoped to charge type and tracks spend
+before credits; otherwise it would never alert. Other cost controls are listed in the
+threat map (A7): 14-day log retention, pausing tasks and the database between sessions,
+and AI investigations only for High-risk cases with capped attempts.
+
 ## Finding: an alarm that fired for the wrong reason
 
 During the earlier 9-second database restart (Test B), the 5xx alarm also fired, although
@@ -90,21 +144,35 @@ deployment directly:
 
 ## Limitations
 
-- **About four minutes to detect.** Suitable for a review tool; a payment-critical service
-  would need faster signals, such as shorter periods or log-based metrics.
+- **About four minutes to detect web failures and thirteen for the agent backlog.**
+  Suitable for a review tool; a payment-critical service would need faster signals, such
+  as shorter periods or log-based metrics.
+- **The dead-letter, CPU and storage alarms have not fired.** Triggering them would mean
+  breaking the API key, loading the database or filling its disk on the live service;
+  their configuration is in `alarms.json`.
 - **A total outage is not directly alarmed.** If no task is registered at all, the load
   balancer answers requests itself, which is counted as `HTTPCode_ELB_5XX_Count`, not the
   target metric. An alarm on `HealthyHostCount` below 1 would cover it, but would also
   fire whenever the service is deliberately paused, so it was left out.
 - **One email recipient** and no on-call rota.
-- **No dashboard.** Metrics are read in the CloudWatch and ECS consoles.
+- **No custom dashboard.** The CloudWatch alarms overview groups the six alarms by
+  service; detailed metrics are read in the CloudWatch and ECS consoles.
 
 ## Artefacts
 
 - `evidence/screenshots/2026-09-26-10a-alarm-email-insufficient-data.png`: the first alert, Test B
-- `evidence/screenshots/2026-09-26-10b-alarm-email-alarm.png`: OK → ALARM, Test C
-- `evidence/screenshots/2026-09-26-10c-alarm-email-ok.png`: ALARM → OK, Test C
-- `evidence/aws/config/alarm-history-5xx.json`: the 5xx alarm's state history, exported
-- The `/tmp` start-up failure is recorded in the runbook's troubleshooting table
-  (`src/infra/aws-deployment.md`); its log lines were not exported before the 14-day retention ended
+- `evidence/screenshots/2026-09-26-10d-alarm-history.png`: the 5xx alarm's state history, Test C (OK → ALARM at 14:17:08, ALARM → OK at 14:24:08); the notification emails for Test C were not kept
+- `evidence/aws/config/alarm-history-5xx.json`: the same history, exported
+- `evidence/screenshots/2026-09-26-11-startup-log-tmp-error.png`: the `/tmp` failure in CloudWatch Logs
 - `evidence/aws/2026-09-26-resilience-db-outage.csv`: the probe record for the outage
+- `evidence/screenshots/2026-10-10-11a-queue-backlog.png`: Test D, two investigations waiting, none in flight
+- `evidence/screenshots/2026-10-10-11b-backlog-alarm-email.png`: Test D, OK → ALARM
+- `evidence/screenshots/2026-10-10-11c-backlog-ok-email.png`: Test D, ALARM → OK
+- `evidence/screenshots/2026-10-10-11d-alarm-history.png`: the backlog alarm's state history
+- `evidence/screenshots/2026-10-10-11e-alarms-overview.png`: all six alarms
+- `evidence/screenshots/2026-10-10-11f-alarms-by-service-during.png`: alarms by service during Test D
+- `evidence/screenshots/2026-10-10-11g-alarms-by-service-after.png`: alarms by service after Test D
+- `evidence/screenshots/2026-10-10-11h-queue-drained.png`: both queues empty after the restart
+- `evidence/screenshots/2026-10-10-11i-reports-after-restart.png`: the two cases with AI reports
+- `evidence/screenshots/2026-10-10-12a-budget.png`: the budget and its alert thresholds
+- `evidence/aws/config/alarms.json`: the six alarms' configuration

@@ -17,9 +17,9 @@
             "runningCount": 2,
             "pendingCount": 0,
             "launchType": "FARGATE",
-            "platformVersion": "LATEST",
+            "platformVersion": "1.4.0",
             "platformFamily": "Linux",
-            "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:3",
+            "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
             "deploymentConfiguration": {
                 "deploymentCircuitBreaker": {
                     "enable": true,
@@ -37,15 +37,15 @@
             },
             "deployments": [
                 {
-                    "id": "ecs-svc/4743499658487969971",
+                    "id": "ecs-svc/6220849731772540866",
                     "status": "PRIMARY",
-                    "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:3",
+                    "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
                     "desiredCount": 2,
                     "pendingCount": 0,
                     "runningCount": 2,
                     "failedTasks": 0,
-                    "createdAt": "2026-09-26T08:00:56.593000+00:00",
-                    "updatedAt": "2026-09-26T13:46:18.897000+00:00",
+                    "createdAt": "2026-10-10T05:25:18.286000+00:00",
+                    "updatedAt": "2026-10-10T05:28:13.249000+00:00",
                     "launchType": "FARGATE",
                     "platformVersion": "1.4.0",
                     "platformFamily": "Linux",
@@ -62,516 +62,516 @@
                         }
                     },
                     "rolloutState": "COMPLETED",
-                    "rolloutStateReason": "ECS deployment ecs-svc/4743499658487969971 completed."
+                    "rolloutStateReason": "ECS deployment ecs-svc/6220849731772540866 completed."
                 }
             ],
             "roleArn": "arn:aws:iam::<account-id>:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
             "events": [
                 {
-                    "id": "ce09b235-60f6-48ba-9a82-e60308128d6e",
-                    "createdAt": "2026-09-26T13:46:18.903000+00:00",
+                    "id": "8ccf2123-f75f-41c7-a880-cca0040176e9",
+                    "createdAt": "2026-10-10T05:28:13.256000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "27e9251e-a133-4364-8a79-73729b0f09fc",
-                    "createdAt": "2026-09-26T13:45:50.208000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "873ffb24-481a-4e95-91b8-0cdb7fed0efd",
+                    "createdAt": "2026-10-10T05:28:13.255000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/6220849731772540866) deployment completed."
                 },
                 {
-                    "id": "c187e5e4-51d9-426d-a163-b86d3c9dd8bd",
-                    "createdAt": "2026-09-26T13:45:13.549000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 5f305f8dc18a41e9b25ec5496d9ba9ae)."
+                    "id": "61a5a3de-d0a7-4071-a741-f48709f1f041",
+                    "createdAt": "2026-10-10T05:27:12.890000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4532312051444764169) has begun draining connections on 1 tasks."
                 },
                 {
-                    "id": "732443fb-4238-4195-9a1d-3b1c5336698d",
-                    "createdAt": "2026-09-26T13:45:12.767000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4743499658487969971) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "01d82af4-3764-4994-8bfd-6e26b24dde0a",
-                    "createdAt": "2026-09-26T13:45:12.762000+00:00",
+                    "id": "5be10917-c0b6-46ef-bb83-fd0a47a0d959",
+                    "createdAt": "2026-10-10T05:27:12.884000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "8ba66de3-1dbd-4be5-8d81-52f3c755d1cf",
-                    "createdAt": "2026-09-26T08:03:47.396000+00:00",
+                    "id": "63a55b89-6281-459f-9ca4-f3e140d9150f",
+                    "createdAt": "2026-10-10T05:27:02.739000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 0c7a7a1738004de89b37af384e3c8cd0)."
+                },
+                {
+                    "id": "90c1c346-1644-4c65-b91b-20c33cf29b74",
+                    "createdAt": "2026-10-10T05:26:52.453000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4532312051444764169) has begun draining connections on 1 tasks."
+                },
+                {
+                    "id": "8124ed2e-0839-4831-905d-d67ce3880c20",
+                    "createdAt": "2026-10-10T05:26:52.448000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                },
+                {
+                    "id": "9b1bfacd-6c77-4620-ab26-5689d44aa244",
+                    "createdAt": "2026-10-10T05:26:42.540000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 716ba668f89f4d64a3a7f6625f5f9f02)."
+                },
+                {
+                    "id": "819ef2f6-38a7-4887-ad79-1cdfd93ce8a4",
+                    "createdAt": "2026-10-10T05:26:12.168000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                },
+                {
+                    "id": "599203cb-fad2-4211-8a59-a0adcabb1741",
+                    "createdAt": "2026-10-10T05:25:52.932000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 875294e5ff114b2685b7b9b13e252937)."
+                },
+                {
+                    "id": "48775ae7-bd6a-443c-8082-2afed3bdb561",
+                    "createdAt": "2026-10-10T05:25:33.115000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 83802fead05b469995943ab5b2479022)."
+                },
+                {
+                    "id": "4e33bd67-4a78-4f49-866b-b62f322900bb",
+                    "createdAt": "2026-10-10T04:59:12.929000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "795ef59b-90ab-451c-98db-96da59d8d394",
-                    "createdAt": "2026-09-26T08:03:47.395000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/4743499658487969971) deployment completed."
+                    "id": "40b81ffa-bed7-4b9c-947f-f7685ed80c8c",
+                    "createdAt": "2026-10-10T04:59:12.928000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/4532312051444764169) deployment completed."
                 },
                 {
-                    "id": "8c18b7f2-313e-4b92-8cfb-5217e7fa961e",
-                    "createdAt": "2026-09-26T08:02:47.627000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8424590543884189407) has begun draining connections on 1 tasks."
+                    "id": "f0007f4a-7cc5-4439-9515-9948d54c3ec3",
+                    "createdAt": "2026-10-10T04:58:21.994000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4451799324355190394) has begun draining connections on 1 tasks."
                 },
                 {
-                    "id": "db17f6e6-34a6-43b4-84ee-2cc419b32e98",
-                    "createdAt": "2026-09-26T08:02:47.622000+00:00",
+                    "id": "98fb5476-d925-44cf-bf40-e447a9566ad2",
+                    "createdAt": "2026-10-10T04:58:21.990000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "ee23c335-ab7f-43b1-a80d-60ebaa613aeb",
-                    "createdAt": "2026-09-26T08:02:37.318000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 3a3e252474e2410689fb374d25a842ba)."
+                    "id": "b6355528-3406-4a46-9c84-fd103fa302fe",
+                    "createdAt": "2026-10-10T04:58:11.678000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task a9582b99703e44dd9f3f19c58de46967)."
                 },
                 {
-                    "id": "25859a72-3516-473a-8caf-d0c5a92141fd",
-                    "createdAt": "2026-09-26T08:02:27.999000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8424590543884189407) has begun draining connections on 1 tasks."
+                    "id": "504348d6-a23a-49d7-837a-45b614c851a2",
+                    "createdAt": "2026-10-10T04:57:51.620000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4451799324355190394) has begun draining connections on 1 tasks."
                 },
                 {
-                    "id": "fcc04b2f-8084-4187-a83c-31b9e473e29c",
-                    "createdAt": "2026-09-26T08:02:27.994000+00:00",
+                    "id": "cfe89302-db23-4fb4-a4f9-7f6f427fd147",
+                    "createdAt": "2026-10-10T04:57:51.615000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "a1a525d0-00a4-4360-88f8-1210c0ad9c8f",
-                    "createdAt": "2026-09-26T08:02:17.774000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 943dd815987f4b8c96abf61758834523)."
+                    "id": "72ac1562-1d42-418d-b524-5f102e741c28",
+                    "createdAt": "2026-10-10T04:57:42.395000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 073390176f9b4762aaf79e6b2425ad04)."
                 },
                 {
-                    "id": "22173d19-7f5e-453b-8dec-e6ccde4f9801",
-                    "createdAt": "2026-09-26T08:01:48.111000+00:00",
+                    "id": "23b61bbe-077c-4a0b-aa05-35ac0c3dc62a",
+                    "createdAt": "2026-10-10T04:57:11.548000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "0cf76121-5cd0-4096-a7b2-c641c85bed8e",
-                    "createdAt": "2026-09-26T08:01:27.429000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 1a9e00e5d1b94f518c9361521473794a)."
+                    "id": "e0b25f72-441b-4db0-a818-2d15d2ab7e37",
+                    "createdAt": "2026-10-10T04:57:02.639000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 0c7a7a1738004de89b37af384e3c8cd0)."
                 },
                 {
-                    "id": "073daabf-1c96-4459-87c9-96566c4172f8",
-                    "createdAt": "2026-09-26T08:01:07.675000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task f2f7d2d63a8e4f988950122fd6c59313)."
+                    "id": "0956f69a-aaec-48e9-827a-22e778c9705f",
+                    "createdAt": "2026-10-10T04:56:32.322000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 716ba668f89f4d64a3a7f6625f5f9f02)."
                 },
                 {
-                    "id": "447b3735-6bf6-401a-a7a9-6c03366ad079",
-                    "createdAt": "2026-09-26T07:57:55.882000+00:00",
+                    "id": "875dc5c3-1cc6-47ea-a8e5-4193eb464a52",
+                    "createdAt": "2026-10-10T04:01:30.766000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "df76d2e6-863d-4342-a677-5ad17fcadfd9",
-                    "createdAt": "2026-09-26T07:57:55.881000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/8424590543884189407) deployment completed."
+                    "id": "d336b989-3797-4f96-be40-0916d030bf5f",
+                    "createdAt": "2026-10-10T04:01:30.765000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/4451799324355190394) deployment completed."
                 },
                 {
-                    "id": "f4829d4f-418f-4e1b-b3af-3dc72ff7283c",
-                    "createdAt": "2026-09-26T07:56:45.320000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4041890061626574865) has begun draining connections on 1 tasks."
+                    "id": "a4884bbd-64db-4732-a6d4-6d4f0de7e980",
+                    "createdAt": "2026-10-10T04:00:29.802000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/2350477821273687671) has begun draining connections on 1 tasks."
                 },
                 {
-                    "id": "0bc85bf0-5362-470e-8003-4d728d32751a",
-                    "createdAt": "2026-09-26T07:56:45.299000+00:00",
+                    "id": "c1eb98ae-5a43-4966-8aef-2d04a941d32c",
+                    "createdAt": "2026-10-10T04:00:29.796000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "4b6a854b-31c4-45a7-971a-e2bc6c9bb28d",
-                    "createdAt": "2026-09-26T07:56:35.590000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task e510ebdd33a148beac9f901297003ab4)."
+                    "id": "e4a60596-d56a-4e75-a5bd-530daf5089c8",
+                    "createdAt": "2026-10-10T04:00:20.405000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 82d9731660d44eda9623d714aaada404)."
                 },
                 {
-                    "id": "6ad3aec8-7e08-4d04-97c2-c262147b810c",
-                    "createdAt": "2026-09-26T07:56:15.531000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8717663082190436095) has begun draining connections on 1 tasks."
+                    "id": "69c9e046-3a48-482f-802a-ead47ff53b25",
+                    "createdAt": "2026-10-10T04:00:10.054000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/2350477821273687671) has begun draining connections on 1 tasks."
                 },
                 {
-                    "id": "8d313849-5347-42e0-a52c-70172867c87e",
-                    "createdAt": "2026-09-26T07:56:15.524000+00:00",
+                    "id": "8fa0cfc2-2a57-4c6f-89a5-ff1d039e47c4",
+                    "createdAt": "2026-10-10T04:00:10.048000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "3d8cb409-b788-46b7-b893-36b2ab8caaf8",
-                    "createdAt": "2026-09-26T07:56:05.177000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task b81b9c4dc3924d8f9c954b46db53a772)."
+                    "id": "f36e614f-fedf-4aa5-b2cf-99efec6fb48b",
+                    "createdAt": "2026-10-10T04:00:00.345000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task adcb0afc953c4cf5bc7237dcb6746dde)."
                 },
                 {
-                    "id": "5070a931-3d98-47c7-8635-ead14069fea1",
-                    "createdAt": "2026-09-26T07:55:34.636000+00:00",
+                    "id": "cff5e3aa-3fa1-419e-94f6-baa392798f29",
+                    "createdAt": "2026-10-10T03:59:30.396000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "59c82793-7b30-4bc8-aee1-909b487097fc",
-                    "createdAt": "2026-09-26T07:55:25.698000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 943dd815987f4b8c96abf61758834523)."
+                    "id": "f102b1d4-50a0-4cb3-855b-0dc4edd0046f",
+                    "createdAt": "2026-10-10T03:59:10.422000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 073390176f9b4762aaf79e6b2425ad04)."
                 },
                 {
-                    "id": "27fd1f8a-0480-4131-a18e-d646052815df",
-                    "createdAt": "2026-09-26T07:54:56.067000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 3a3e252474e2410689fb374d25a842ba)."
+                    "id": "5b912984-b25c-4b53-98de-a052701a0d29",
+                    "createdAt": "2026-10-10T03:58:50.810000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task a9582b99703e44dd9f3f19c58de46967)."
                 },
                 {
-                    "id": "af1c55b9-22ea-48b0-80ab-d9ac45356bc6",
-                    "createdAt": "2026-09-26T07:54:14.121000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8717663082190436095) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "aaee36e2-f596-4439-8bc5-19f1ffcaf3f7",
-                    "createdAt": "2026-09-26T07:54:14.116000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "a4316d2b-3f59-4966-b714-dc68fbdf8568",
-                    "createdAt": "2026-09-26T07:54:04.091000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 6166745bae0448ba98ee0efc215c5f86)."
-                },
-                {
-                    "id": "700d3fc4-1d69-4c05-a695-10f36f63191c",
-                    "createdAt": "2026-09-26T07:53:43.641000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/4041890061626574865) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "206f7e91-7f08-49ea-8e77-0046ccddbd5e",
-                    "createdAt": "2026-09-26T07:53:43.635000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "02e3b4f5-a7e7-4d5f-bdfd-5632f51d5db9",
-                    "createdAt": "2026-09-26T07:53:34.219000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 69ccf712dbc54f998b8c5458e2825257)."
-                },
-                {
-                    "id": "21fdb93f-d1c4-45e1-9578-9db0908c610f",
-                    "createdAt": "2026-09-26T07:53:34.086000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "f36fb872-4cc7-4f95-83e1-c0ab1a3d1e14",
-                    "createdAt": "2026-09-26T07:52:54.538000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 6166745bae0448ba98ee0efc215c5f86)."
-                },
-                {
-                    "id": "0dde281e-953d-4921-b10d-b8ec5d61b55c",
-                    "createdAt": "2026-09-26T07:52:53.997000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "4d16d8fc-40e9-4112-ba4b-f793d2b2f7a5",
-                    "createdAt": "2026-09-26T07:52:24.864000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task b81b9c4dc3924d8f9c954b46db53a772)."
-                },
-                {
-                    "id": "5cdf3678-ce8f-4cee-a293-ddae65aedb89",
-                    "createdAt": "2026-09-26T07:08:01.022000+00:00",
+                    "id": "e8c7b404-bb20-4df7-8694-3439ebdb80d0",
+                    "createdAt": "2026-10-09T22:23:40.400000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "56a7f83e-a291-4989-b04d-f38715657e5d",
-                    "createdAt": "2026-09-26T01:07:27.930000+00:00",
+                    "id": "3be45a14-3d84-47b4-a3d5-92a8b37006d4",
+                    "createdAt": "2026-10-09T16:23:17.026000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "71bdba84-1159-4fc7-a513-44c9d8d09da3",
-                    "createdAt": "2026-09-25T19:07:20.942000+00:00",
+                    "id": "ef490950-c69d-4257-b136-b67713745233",
+                    "createdAt": "2026-10-09T16:23:17.025000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/2350477821273687671) deployment completed."
+                },
+                {
+                    "id": "7d8f7f70-4e17-4320-bc00-1289c3a199da",
+                    "createdAt": "2026-10-09T16:22:25.786000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/7946910699042504415) has begun draining connections on 1 tasks."
+                },
+                {
+                    "id": "d6cce6c6-f4f9-49c1-b72d-9de4f1f1fda3",
+                    "createdAt": "2026-10-09T16:22:25.781000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                },
+                {
+                    "id": "ba69caa0-6639-4fc6-a6fe-46272a750e0c",
+                    "createdAt": "2026-10-09T16:22:15.485000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 5056e5da8599447f9bc1317c136a0830)."
+                },
+                {
+                    "id": "ea580405-6cba-488e-b199-cd053a9d69c1",
+                    "createdAt": "2026-10-09T16:21:56.019000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/7946910699042504415) has begun draining connections on 1 tasks."
+                },
+                {
+                    "id": "a4d435df-85aa-4afb-b5fe-cd91a6244b9a",
+                    "createdAt": "2026-10-09T16:21:56.015000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                },
+                {
+                    "id": "38d8ace2-9ae5-4200-9153-251dd0d75fc0",
+                    "createdAt": "2026-10-09T16:21:46.386000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 4c20050529134241806df127e9cc8e89)."
+                },
+                {
+                    "id": "1558cc89-5832-4c1f-8ac4-357dce64d8ad",
+                    "createdAt": "2026-10-09T16:21:16.541000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                },
+                {
+                    "id": "6870e76d-4b43-4eb7-9665-816e9665582a",
+                    "createdAt": "2026-10-09T16:21:06.351000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task adcb0afc953c4cf5bc7237dcb6746dde)."
+                },
+                {
+                    "id": "90978bdb-995e-4aea-8faf-350b82ea5ec2",
+                    "createdAt": "2026-10-09T16:20:36.465000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 82d9731660d44eda9623d714aaada404)."
+                },
+                {
+                    "id": "6b2a7426-15a3-4642-8618-49d22963285c",
+                    "createdAt": "2026-10-09T11:52:44.510000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "a82cf46a-4e41-4631-893e-0b661949fe4d",
-                    "createdAt": "2026-09-25T19:07:20.941000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/4041890061626574865) deployment completed."
+                    "id": "aab04a91-70c1-4254-9ea1-fb088f84893b",
+                    "createdAt": "2026-10-09T05:51:59.887000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "e29ffc99-05e2-4062-bbea-b43cda5fa247",
-                    "createdAt": "2026-09-25T19:06:20.136000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "593328e8-3f04-42ca-999f-3dc00981781d",
+                    "createdAt": "2026-10-08T23:51:43.635000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "9483be63-5915-44fe-bd81-708b5b49a9a0",
-                    "createdAt": "2026-09-25T19:06:10.741000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 69ccf712dbc54f998b8c5458e2825257)."
+                    "id": "df19a1bb-22d9-4e13-822d-7a321a8536a1",
+                    "createdAt": "2026-10-08T17:51:02.337000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "c570865e-9dae-4542-80a1-6f72280eceb4",
-                    "createdAt": "2026-09-25T19:05:40.259000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task e510ebdd33a148beac9f901297003ab4)."
+                    "id": "f4c6a10c-ece4-49a3-bdeb-ec7be9ab9b2c",
+                    "createdAt": "2026-10-08T11:50:20.500000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "3b505a95-93ff-440f-854e-367b1433196e",
-                    "createdAt": "2026-09-25T19:04:29.136000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "407d01ef-fbc0-440d-91fe-101cf105a3e4",
+                    "createdAt": "2026-10-08T05:49:42.469000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "158a69de-1b6c-4e98-a79d-0aeb0d3bb2b9",
-                    "createdAt": "2026-09-25T19:04:29.131000+00:00",
+                    "id": "6c67fc3a-3a4d-4f83-a3b3-b33508b30cd4",
+                    "createdAt": "2026-10-07T23:49:30.243000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "d972521e-9fda-4a83-8f47-030eb93ec912",
+                    "createdAt": "2026-10-07T17:48:53.074000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "0b25f5fa-e485-4af1-b9ee-3346532e62c9",
+                    "createdAt": "2026-10-07T11:48:50.824000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "bc461459-86d9-4e3d-8ab6-960c34bb12f2",
+                    "createdAt": "2026-10-07T11:48:50.805000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/7946910699042504415) has begun draining connections on 1 tasks."
+                },
+                {
+                    "id": "c9815836-362e-4766-9cbd-68c636e5908b",
+                    "createdAt": "2026-10-07T11:48:50.801000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "1cdcce6d-bebf-4765-9577-8647d4b69021",
-                    "createdAt": "2026-09-25T19:04:19.937000+00:00",
+                    "id": "342299c5-0a4f-4f40-811f-6276267150c9",
+                    "createdAt": "2026-10-07T11:48:41.969000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task e4498ec86ac6442f81796d094300dd72)."
+                },
+                {
+                    "id": "da0b8533-b5cc-4ef5-893c-fcb0074b2176",
+                    "createdAt": "2026-10-07T11:48:14.848000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "d57c3aeb-4971-497b-8204-a1b16e5f6e03",
-                    "createdAt": "2026-09-25T19:04:08.177000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "41345bce-2308-4ce7-a5d7-ad25a4ccac76",
+                    "createdAt": "2026-10-07T11:47:36.165000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 5056e5da8599447f9bc1317c136a0830)."
                 },
                 {
-                    "id": "b0eb4eca-ceec-4777-8de1-a68b09a25f26",
-                    "createdAt": "2026-09-25T19:04:08.172000+00:00",
+                    "id": "cefe3e3f-2ece-457f-b446-5d427de5f35a",
+                    "createdAt": "2026-10-07T07:49:25.042000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "51eb9f5b-306f-40b2-987a-2ad99baa362b",
+                    "createdAt": "2026-10-07T01:48:44.676000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "696de955-86b7-438e-bcc4-5edccffca2c4",
+                    "createdAt": "2026-10-06T19:48:42.176000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
+                },
+                {
+                    "id": "a02de413-c970-48b0-8177-38ba6afb16f6",
+                    "createdAt": "2026-10-06T19:48:42.158000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/7946910699042504415) has begun draining connections on 1 tasks."
+                },
+                {
+                    "id": "dda6b390-c45c-4e39-9241-4846501acc04",
+                    "createdAt": "2026-10-06T19:48:42.154000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "9cb6a9ca-2b93-4f50-ae7e-61a577e86c4b",
-                    "createdAt": "2026-09-25T19:03:51.845000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/8998389850083653714) deployment failed: tasks failed to start."
+                    "id": "aa36a7fb-1b7a-499c-b893-b4b22b0c9cf8",
+                    "createdAt": "2026-10-06T19:48:32.830000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has stopped 1 running tasks: (task 2ca5338669f04265b748d0a79ce52a06)."
                 },
                 {
-                    "id": "e21a300a-c3ab-4a1f-bfc9-883eb79f55d4",
-                    "createdAt": "2026-09-25T19:03:49.986000+00:00",
+                    "id": "0d0b3d24-8881-4b5c-a8b9-3d8a0cbcb4fc",
+                    "createdAt": "2026-10-06T19:48:05.715000+00:00",
                     "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
                 },
                 {
-                    "id": "3ad371a6-fe29-4869-aa68-d22302d0152a",
-                    "createdAt": "2026-09-25T19:03:38.941000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task af86417287de4ecf8cdeebdc793b1673)."
+                    "id": "08014b8e-36ef-4db9-a8be-9b6db53790b3",
+                    "createdAt": "2026-10-06T19:47:27.004000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 4c20050529134241806df127e9cc8e89)."
                 },
                 {
-                    "id": "6c8e9a25-be4f-4f70-b088-7b8120bbe3d8",
-                    "createdAt": "2026-09-25T19:03:38.406000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "0b9988ca-03b3-4ce1-ab07-96ad46d1442e",
+                    "createdAt": "2026-10-06T14:17:47.847000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "2f5ee7c9-6d42-491d-b4dc-7a5821f56609",
-                    "createdAt": "2026-09-25T19:03:38.401000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "f2648b73-d035-42d6-963b-6a72fabda23a",
+                    "createdAt": "2026-10-06T08:17:46.710000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "8daff65a-d290-4f85-95b6-87bc6f8bf85b",
-                    "createdAt": "2026-09-25T19:03:27.694000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "4492f81e-f16d-47aa-a90a-38bcdf85887d",
+                    "createdAt": "2026-10-06T02:17:33.358000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "28a4815f-5d54-4efb-9e71-3bf60c91758a",
-                    "createdAt": "2026-09-25T19:03:19.419000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 35220f41af6746a7a9f89ab098f12fd2)."
+                    "id": "111dc0f1-913c-4e15-916d-aa1595dcf385",
+                    "createdAt": "2026-10-05T20:16:49.905000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "90fa1854-0eee-4d78-9dc4-6080667f61a9",
-                    "createdAt": "2026-09-25T19:03:18.485000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "397ee195-e3e1-4480-ad61-9bbdf2664c63",
+                    "createdAt": "2026-10-05T14:16:40.932000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "e1b6cfd9-ee83-44e9-84b0-2631c02d27fc",
-                    "createdAt": "2026-09-25T19:03:18.475000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "716ef582-14dd-4c2a-91f8-30a22489b73b",
+                    "createdAt": "2026-10-05T08:16:10.424000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "f0067f2c-1a20-4eae-bbba-87835a2b9316",
-                    "createdAt": "2026-09-25T19:02:59.635000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "2406a8ee-1f25-400e-957f-6413951cdc8c",
+                    "createdAt": "2026-10-05T02:15:35.999000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "1bc2d48c-9a5b-49bc-b05f-e7394b41e166",
-                    "createdAt": "2026-09-25T19:02:48.919000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 4b5689cde236451c8dd39cde7d8d106f)."
+                    "id": "4926cca0-b89e-47be-84aa-01be073ff36a",
+                    "createdAt": "2026-10-04T20:15:26.314000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "f67e0e3b-bf86-492f-9515-f87e8b73393c",
-                    "createdAt": "2026-09-25T19:02:48.183000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "546df1e7-eda6-4057-9262-bd29f20608b8",
+                    "createdAt": "2026-10-04T14:15:13.195000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "d64c60f0-f1ce-49f0-84c0-52ae0c366aca",
-                    "createdAt": "2026-09-25T19:02:48.178000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "9d70a831-081c-4266-9d8e-f026d95af60d",
+                    "createdAt": "2026-10-04T08:14:58.967000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "051a3b8e-45b6-4099-ba07-e69288aba490",
-                    "createdAt": "2026-09-25T19:02:37.967000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "bab08291-dd6b-4c61-a361-20b2f2ee90a5",
+                    "createdAt": "2026-10-04T02:14:29.616000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "ba1e10e8-0139-47ce-a3da-fefa37c23ebb",
-                    "createdAt": "2026-09-25T19:02:28.900000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 0c8bd7eab0664e7c855f6ded42eeb9c9)."
+                    "id": "dcfe3bf6-33be-4b74-8b27-98a39a8d81fe",
+                    "createdAt": "2026-10-03T20:13:56.960000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "157d9598-36b3-4a05-ac1e-1a7e6db6575a",
-                    "createdAt": "2026-09-25T19:02:28.358000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "d90698e5-04d1-4214-9c54-ac0ee00431df",
+                    "createdAt": "2026-10-03T14:13:16.452000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "9cf46fd6-dfd7-41a9-8de0-6e318768bf4a",
-                    "createdAt": "2026-09-25T19:02:28.347000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "9e531a41-a9e1-4c0e-93d3-4ab4bec59277",
+                    "createdAt": "2026-10-03T08:12:58.955000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "38454dea-2152-4df2-941c-85f5a4a4d7c6",
-                    "createdAt": "2026-09-25T19:02:07.922000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "1a01c2dc-18f0-4a31-8747-63ae55df8e73",
+                    "createdAt": "2026-10-03T02:12:31.403000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "0138bb47-831d-4cdf-8632-5565b8857517",
-                    "createdAt": "2026-09-25T19:01:58.613000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 8ad206b9a97940f5baf1427e38a7c6b4)."
+                    "id": "ff51ec6c-b7b5-4ddb-93c0-63d6868d0700",
+                    "createdAt": "2026-10-02T20:11:48.253000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "7c095fd2-7c14-41a5-ba77-e965008bc926",
-                    "createdAt": "2026-09-25T19:01:57.889000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/8998389850083653714) has begun draining connections on 1 tasks."
+                    "id": "dff1499e-3586-416a-b6da-75c69f54081c",
+                    "createdAt": "2026-10-02T14:11:47.037000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "da4adc1d-6995-4edb-aff2-21d25bf065c2",
-                    "createdAt": "2026-09-25T19:01:57.868000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "1015ab35-caf8-4d6e-886b-aa4a5db15e1e",
+                    "createdAt": "2026-10-02T08:11:38.516000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "37afd8cf-86b9-466c-9cf5-839ee2a68485",
-                    "createdAt": "2026-09-25T19:01:48.447000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "d187f62d-abdb-4024-a620-de20b0df1e20",
+                    "createdAt": "2026-10-02T02:10:58.707000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "1c57a8e4-503b-4285-9498-855eb823209f",
-                    "createdAt": "2026-09-25T19:01:39.220000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 27363f76e20a497faeadc025fcfb3391)."
+                    "id": "0518ebdb-7980-466d-9767-1541ee57cd91",
+                    "createdAt": "2026-10-01T20:10:20.751000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "2bf5ee89-d7d7-47be-aec5-16c8da59a3b8",
-                    "createdAt": "2026-09-25T19:01:09.407000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task f61a9fb6797c48e6824f60dcd2f4d2fa)."
+                    "id": "86da8e9a-cb99-45bf-8b0f-81718ada0e88",
+                    "createdAt": "2026-10-01T14:10:01.681000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "71c40872-7449-4fdc-b68f-04bb697ecffd",
-                    "createdAt": "2026-09-25T18:55:25.669000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
+                    "id": "2a02c2a2-ac20-48d1-8579-e331951f2a59",
+                    "createdAt": "2026-10-01T08:09:18.912000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "55a43470-b022-487f-8016-bea50a951b31",
-                    "createdAt": "2026-09-25T18:55:25.664000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "845c2492-a81d-4be1-8a93-ab1670290e36",
+                    "createdAt": "2026-10-01T02:08:49.005000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "04699c26-34c4-45cc-80de-1543f1a897cd",
-                    "createdAt": "2026-09-25T18:55:06.262000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "4d696828-a97f-4897-a079-c1a1d0d6ce8d",
+                    "createdAt": "2026-09-30T20:08:33.010000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "3706d7b4-34a8-4c0d-94da-3071fdff7517",
-                    "createdAt": "2026-09-25T18:54:56.095000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
+                    "id": "6e699ca1-62a3-4f16-928d-874f7a6446ab",
+                    "createdAt": "2026-09-30T14:08:04.727000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "17a11e85-223c-456a-8246-d2b1dd33d09c",
-                    "createdAt": "2026-09-25T18:54:56.090000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "913375e3-001e-46e7-be00-813ed9fbdb61",
+                    "createdAt": "2026-09-30T08:07:40.465000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "4e03a44c-5bf4-4d4e-96f1-18c5fd605516",
-                    "createdAt": "2026-09-25T18:54:47.461000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) (deployment ecs-svc/1614029418400291281) deployment failed: tasks failed to start."
+                    "id": "3299faa0-8fd4-40a3-9f9a-1f6e6fc8b859",
+                    "createdAt": "2026-09-30T02:07:18.530000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "b31321c8-d543-40cd-8f09-9f4e294a2919",
-                    "createdAt": "2026-09-25T18:54:36.520000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 7cd51e690347429cbeeeb232476fc9b5)."
+                    "id": "66875b4a-692b-443e-9c17-0c7ba0d9d869",
+                    "createdAt": "2026-09-29T20:06:50.864000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "aed6c612-3a95-4d94-ace3-9d6ac69d3340",
-                    "createdAt": "2026-09-25T18:54:35.953000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
+                    "id": "a5faeefb-1b83-453c-ae1f-3c84e7ede822",
+                    "createdAt": "2026-09-29T14:06:08.351000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "3eb375b9-4bd4-4d17-a144-465cf128bb99",
-                    "createdAt": "2026-09-25T18:54:35.949000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "820c61b5-c034-4478-8ddc-8cdf698e0117",
+                    "createdAt": "2026-09-29T08:05:55.734000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "e85482e5-0a83-46eb-a3a9-427edadcc11f",
-                    "createdAt": "2026-09-25T18:54:26.452000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
+                    "id": "212fa406-3193-4dcc-b3ff-0371d7326df1",
+                    "createdAt": "2026-09-29T02:05:47.060000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "4c521d30-6079-48ac-9b90-2e8055c94302",
-                    "createdAt": "2026-09-25T18:54:04.905000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 42f8f4a9f319465bb268b70f360b2295)."
+                    "id": "a25e14f1-5a42-4ec1-b22d-42d78928d931",
+                    "createdAt": "2026-09-28T20:05:39.958000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 },
                 {
-                    "id": "0e58a112-8087-4f05-a5e5-fb334af2a051",
-                    "createdAt": "2026-09-25T18:54:04.282000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "fe97be8a-ce49-49a0-921d-886b7ac1e322",
-                    "createdAt": "2026-09-25T18:54:04.276000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "df4edf92-f7f6-4ab1-9076-a4ed676ad5c4",
-                    "createdAt": "2026-09-25T18:53:55.085000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "c4eeca4c-f4f7-4a24-951a-99f1f7696a20",
-                    "createdAt": "2026-09-25T18:53:45.813000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 464888cd965b4c5f85fb8ced85859d98)."
-                },
-                {
-                    "id": "ab6e953e-f6d3-47e2-a4c6-ff89a2ff04f8",
-                    "createdAt": "2026-09-25T18:53:45.245000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "09b932ce-0914-499a-a1f8-a02c36518dba",
-                    "createdAt": "2026-09-25T18:53:45.240000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "25d8500b-4d25-4a20-9a7b-7f497e9508fb",
-                    "createdAt": "2026-09-25T18:53:26.217000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "31542732-02f3-4d50-94b7-d1f1f3290122",
-                    "createdAt": "2026-09-25T18:53:15.609000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task e09f363c424047cabe42640c4e72a688)."
-                },
-                {
-                    "id": "1892e686-0c6b-40e3-ae4b-08591c928cc4",
-                    "createdAt": "2026-09-25T18:53:14.862000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "8ba6c375-8b46-41bf-99f0-9593235c26ad",
-                    "createdAt": "2026-09-25T18:53:14.856000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "5a4e221a-ca9b-4540-b990-7b9a73d91459",
-                    "createdAt": "2026-09-25T18:53:04.754000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "9169d91a-3e26-4612-9114-7ad176a0a7cf",
-                    "createdAt": "2026-09-25T18:52:55.376000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task a7ed3872b61b49b0b9df84b9135c4744)."
-                },
-                {
-                    "id": "3df11b07-f0f7-45aa-828a-1d1e9cf1c5ff",
-                    "createdAt": "2026-09-25T18:52:54.617000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi, taskSet ecs-svc/1614029418400291281) has begun draining connections on 1 tasks."
-                },
-                {
-                    "id": "2a2b6c6f-16bc-4d23-b04e-da5f8c777315",
-                    "createdAt": "2026-09-25T18:52:54.612000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "352c82ce-db68-4cd9-8880-65ae1ffca44b",
-                    "createdAt": "2026-09-25T18:52:45.599000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f)"
-                },
-                {
-                    "id": "e09bf91b-dac5-4eca-bad6-d691819dccbd",
-                    "createdAt": "2026-09-25T18:52:25.928000+00:00",
-                    "message": "(service fraud-review-service-s70gg4vi) has started 1 tasks: (task 42d05f92c5f94efc9badcd161f335642)."
+                    "id": "4f220732-4dad-45f4-91f6-b99ac318640e",
+                    "createdAt": "2026-09-28T14:05:31.012000+00:00",
+                    "message": "(service fraud-review-service-s70gg4vi) has reached a steady state."
                 }
             ],
             "createdAt": "2026-09-25T18:33:11.526000+00:00",
             "currentServiceRevisions": [
                 {
-                    "arn": "arn:aws:ecs:ap-southeast-1:<account-id>:service-revision/fraud-review/fraud-review-service-s70gg4vi/4743499658487969971",
+                    "arn": "arn:aws:ecs:ap-southeast-1:<account-id>:service-revision/fraud-review/fraud-review-service-s70gg4vi/6220849731772540866",
                     "requestedTaskCount": 2,
                     "runningTaskCount": 2,
                     "pendingTaskCount": 0

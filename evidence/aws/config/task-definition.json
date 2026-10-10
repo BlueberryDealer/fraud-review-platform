@@ -1,10 +1,10 @@
 {
     "taskDefinition": {
-        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:12",
+        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
         "containerDefinitions": [
             {
                 "name": "workspace",
-                "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:d1185eac0b65",
+                "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
                 "cpu": 0,
                 "portMappings": [
                     {
@@ -17,7 +17,7 @@
                 "environment": [
                     {
                         "name": "ALLOWED_ORIGINS",
-                        "value": "https://fraud-review-alb-<id>.ap-southeast-1.elb.amazonaws.com"
+                        "value": "https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com"
                     },
                     {
                         "name": "INVESTIGATION_QUEUE_URL",
@@ -29,7 +29,7 @@
                     },
                     {
                         "name": "ALLOWED_HOSTS",
-                        "value": "fraud-review-alb-<id>.ap-southeast-1.elb.amazonaws.com"
+                        "value": "fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com"
                     },
                     {
                         "name": "TRUST_PROXY",
@@ -99,7 +99,7 @@
         "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-web-task-role",
         "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
         "networkMode": "awsvpc",
-        "revision": 12,
+        "revision": 15,
         "volumes": [
             {
                 "name": "tmp",
@@ -155,8 +155,8 @@
         "placementConstraints": [],
         "compatibilities": [
             "EC2",
-            "FARGATE",
-            "MANAGED_INSTANCES"
+            "MANAGED_INSTANCES",
+            "FARGATE"
         ],
         "runtimePlatform": {
             "cpuArchitecture": "X86_64",
@@ -167,7 +167,7 @@
         ],
         "cpu": "512",
         "memory": "1024",
-        "registeredAt": "2026-10-09T16:18:04.859000+00:00",
+        "registeredAt": "2026-10-10T05:24:43.394000+00:00",
         "registeredBy": "arn:aws:iam::<account-id>:root"
     },
     "tags": []

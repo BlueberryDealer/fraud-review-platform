@@ -1,0 +1,138 @@
+{
+    "taskDefinition": {
+        "taskDefinitionArn": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:8",
+        "containerDefinitions": [
+            {
+                "name": "agent",
+                "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+                "cpu": 0,
+                "portMappings": [],
+                "essential": true,
+                "entryPoint": [
+                    "python",
+                    "src/run_agent_worker.py"
+                ],
+                "environment": [
+                    {
+                        "name": "INVESTIGATION_QUEUE_URL",
+                        "value": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations"
+                    },
+                    {
+                        "name": "RETRY_FAILED_INVESTIGATIONS",
+                        "value": "1"
+                    }
+                ],
+                "mountPoints": [
+                    {
+                        "sourceVolume": "tmp",
+                        "containerPath": "/tmp"
+                    },
+                    {
+                        "sourceVolume": "state",
+                        "containerPath": "/state"
+                    }
+                ],
+                "volumesFrom": [],
+                "linuxParameters": {
+                    "capabilities": {
+                        "add": [],
+                        "drop": [
+                            "ALL"
+                        ]
+                    },
+                    "initProcessEnabled": true
+                },
+                "secrets": [
+                    {
+                        "name": "DATABASE_URL",
+                        "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/database-url-OIOD9i"
+                    },
+                    {
+                        "name": "ANTHROPIC_API_KEY",
+                        "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/anthropic-api-key-JqFun5"
+                    }
+                ],
+                "user": "10001:10001",
+                "readonlyRootFilesystem": true,
+                "logConfiguration": {
+                    "logDriver": "awslogs",
+                    "options": {
+                        "awslogs-group": "/ecs/fraud-review",
+                        "awslogs-region": "ap-southeast-1",
+                        "awslogs-stream-prefix": "agent"
+                    }
+                },
+                "systemControls": []
+            }
+        ],
+        "family": "fraud-review-agent",
+        "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-agent-task-role",
+        "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
+        "networkMode": "awsvpc",
+        "revision": 8,
+        "volumes": [
+            {
+                "name": "tmp",
+                "host": {}
+            },
+            {
+                "name": "state",
+                "host": {}
+            }
+        ],
+        "status": "ACTIVE",
+        "requiresAttributes": [
+            {
+                "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+            },
+            {
+                "name": "ecs.capability.execution-role-awslogs"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.ecr-auth"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+            },
+            {
+                "name": "ecs.capability.secrets.asm.environment-variables"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.task-iam-role"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.25"
+            },
+            {
+                "name": "ecs.capability.execution-role-ecr-pull"
+            },
+            {
+                "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+            },
+            {
+                "name": "ecs.capability.task-eni"
+            }
+        ],
+        "placementConstraints": [],
+        "compatibilities": [
+            "EC2",
+            "MANAGED_INSTANCES",
+            "FARGATE"
+        ],
+        "runtimePlatform": {
+            "cpuArchitecture": "X86_64",
+            "operatingSystemFamily": "LINUX"
+        },
+        "requiresCompatibilities": [
+            "FARGATE"
+        ],
+        "cpu": "512",
+        "memory": "1024",
+        "registeredAt": "2026-10-10T05:24:57.734000+00:00",
+        "registeredBy": "arn:aws:iam::<account-id>:root"
+    },
+    "tags": []
+}
