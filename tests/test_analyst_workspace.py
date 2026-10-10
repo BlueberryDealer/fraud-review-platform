@@ -88,6 +88,22 @@ class WorkspaceTests(unittest.TestCase):
             history = c.get(f"/api/cases/{CASE}").json()["review"]["history"]
             self.assertEqual([h["revision"] for h in history], [2, 1])
 
+    def test_closed_case_only_accepts_a_reopen(self):
+        with self.client() as c:
+            h = self.headers(c)
+            post = lambda p: c.post(f"/api/cases/{CASE}/reviews", json=p, headers=h)
+            self.assertEqual(post(payload(status="closed_no_action", note="No fraud found.")).status_code, 200)
+            for status in ("closed_no_action", "escalated", "needs_information"):
+                refused = post(payload(1, status=status, note="Another note."))
+                self.assertEqual(refused.status_code, 409)
+                self.assertIn("closed", refused.json()["error"])
+            self.assertEqual(c.get(f"/api/cases/{CASE}").json()["review"]["revision"], 1)
+            reopened = post(payload(1, status="in_review", note="New evidence arrived."))
+            self.assertEqual(reopened.status_code, 200, reopened.text)
+            self.assertEqual(post(payload(2, status="escalated")).status_code, 200)
+            history = c.get(f"/api/cases/{CASE}").json()["review"]["history"]
+            self.assertEqual([r["status"] for r in history], ["escalated", "in_review", "closed_no_action"])
+
     def test_concurrent_reviews_cannot_overwrite_same_revision(self):
         with self.client() as c:
             h = self.headers(c)

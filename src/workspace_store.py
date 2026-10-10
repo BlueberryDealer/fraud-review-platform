@@ -7,7 +7,7 @@ import uuid
 import case_builder
 import database
 from investigation_tools import WINDOW
-from local_review_demo import canonical, hash_value, loads, require, utc, STATUSES, Conflict
+from local_review_demo import canonical, hash_value, loads, require, utc, STATUSES, CLOSED, Conflict
 
 ACTOR = "local-demo-analyst"
 
@@ -130,7 +130,7 @@ class WorkspaceStore:
         encoded = canonical(payload)
         with closing(self.connect()) as conn, conn:
             database.begin_write(conn)
-            row = conn.execute("SELECT revision FROM workspace_cases WHERE id=?", (identifier,)).fetchone()
+            row = conn.execute("SELECT revision, status FROM workspace_cases WHERE id=?", (identifier,)).fetchone()
             if row is None:
                 raise KeyError("Unknown case.")
             previous = conn.execute("SELECT request_json FROM workspace_reviews WHERE case_id=? AND request_id=?",
@@ -142,6 +142,8 @@ class WorkspaceStore:
             else:
                 if row[0] != payload["expected_revision"]:
                     raise Conflict("Another review was saved. Reload the case before submitting again.")
+                if row[1] == CLOSED and payload["status"] != "in_review":
+                    raise Conflict("This case is closed. Reopen it as In review, with a note, before changing it.")
                 revision = row[0] + 1
                 now = utc()
                 conn.execute("INSERT INTO workspace_reviews VALUES (?,?,?,?,?,?,?,?)",
