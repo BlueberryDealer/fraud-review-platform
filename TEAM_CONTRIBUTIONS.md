@@ -1,20 +1,22 @@
 # Team contributions
 
-| Member | Student ID | Role | Artefacts and commits | Test and evidence ownership |
-| --- | --- | --- | --- | --- |
-| Mowli | 2501922 | Fraud model, scoring, investigation agent, evaluation | `analytics/`, `src/fraud_scoring.py`, `src/fraud_scoring_native.py`, `src/models/`, `src/case_summary.py`, `src/investigation_tools.py`, `src/investigation.py`, `src/anthropic_agent.py`, `src/run_agent_worker.py`, `evidence/confusion-matrix-test.png` | `evidence/test-data-ai.md` and the analytics records it cites; `evidence/test-anthropic-agent.md` |
-| Derrick | 2501159 | Ingestion, database, case APIs, notes and status updates, manifest and reproducibility | `src/database.py`, `src/workspace_store.py`, `src/case_builder.py`, `src/analyst_workspace.py`, `data/DATABASE_SCHEMA.md`, `tests/scripts/replay_transactions.py`, `project_manifest.yaml` | `evidence/test-functional.md`, `evidence/test-review-storage-postgres.txt` |
-| Daryl | 2503047 | Analyst dashboard, monitoring, report assembly | `src/local_review_assets/`, `src/local_review_demo.py`, CloudWatch alarms and SNS alerts, `report.pdf` | `evidence/monitoring.md` |
-| Russell | 2500721 | Cloud deployment, security, scaling and resilience | `src/infra/`, `Dockerfile.workspace`, `compose.workspace.yaml`, `evidence/aws/config/`, `evidence/architecture.png` | `evidence/test-security.md`, `evidence/test-resilience.md`, `evidence/threat-control-map.md` |
+## 8.1 Contribution and evidence ownership
 
-Commit history per member is in the team's GitHub repository (`git log --author="<name>"`).
+#### *Table 16: Recorded team responsibilities and source mapping*
 
-## Reflections
+| **Member** | **Recorded responsibility** | **Relevant artefacts** |
+| --- | --- | --- |
+| Anandan Madhu Mowli | Model, agent and evaluation | `analytics/`; `evidence/test-data-ai.md`; `evidence/test-anthropic-agent.md` |
+| Derrick Ho Zong Xian | Ingestion, storage, API and reproducibility | `src/`; `evidence/test-functional.md`; `evidence/test-review-storage-postgres.txt` |
+| Daryl Lai Weng Hong | Analyst interface, monitoring and report | `src/analyst_workspace.py`; `evidence/monitoring.md`; report |
+| Chan Qing Yang Russell | AWS network, IAM, secrets and resilience | AWS configuration exports; `evidence/test-security.md`; `evidence/test-resilience.md` |
 
-**Mowli.**
+## 8.2 Individual reflections
 
-**Derrick.**
+**Anandan Madhu Mowli:** Model evaluation highlighted the precision-recall trade-off under a fixed review budget. I would extend chronological evaluation and mocked agent checks with live usefulness testing.
 
-**Daryl.**
+**Derrick Ho Zong Xian:** Ingestion and storage require recovery checks alongside successful requests. I would strengthen reproducibility and rerun the full workflow after authentication changes.
 
-**Russell.**
+**Daryl Lai Weng Hong:** Monitoring records show why alarm configuration and measured behaviour need separate evidence. I would improve dashboard clarity and traceability across screenshots, logs and tests.
+
+**Chan Qing Yang Russell:** Liveness checks preserved tasks during database outages, while single-AZ storage remained a limitation. I would strengthen resilience validation with scale-out and recovery tests.
