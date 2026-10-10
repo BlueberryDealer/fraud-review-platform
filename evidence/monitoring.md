@@ -161,13 +161,11 @@ deployment directly:
 ## Artefacts
 
 - `evidence/screenshots/2026-09-26-10a-alarm-email-insufficient-data.png`: the first alert, Test B
-- `evidence/screenshots/2026-09-26-10d-alarm-history.png`: the 5xx alarm's state history, Test C (OK → ALARM at 14:17:08, ALARM → OK at 14:24:08); the notification emails for Test C were not kept
-- `evidence/aws/config/alarm-history-5xx.json`: the same history, exported
-- `evidence/screenshots/2026-09-26-11-startup-log-tmp-error.png`: the `/tmp` failure in CloudWatch Logs
+- `evidence/aws/config/alarm-history-5xx.json`: the 5xx alarm's state history, Test C (OK → ALARM at 14:17:08, ALARM → OK at 14:24:08); the notification emails for Test C were not kept
 - `evidence/aws/2026-09-26-resilience-db-outage.csv`: the probe record for the outage
 - `evidence/screenshots/2026-10-10-11a-queue-backlog.png`: Test D, two investigations waiting, none in flight
 - `evidence/screenshots/2026-10-10-11b-backlog-alarm-email.png`: Test D, OK → ALARM
-- `evidence/screenshots/2026-10-10-11c-backlog-ok-email.png`: Test D, ALARM → OK
+- `evidence/screenshots/2026-10-10-11c-backlog-ok-email.jpeg`: Test D, ALARM → OK
 - `evidence/screenshots/2026-10-10-11d-alarm-history.png`: the backlog alarm's state history
 - `evidence/screenshots/2026-10-10-11e-alarms-overview.png`: all six alarms
 - `evidence/screenshots/2026-10-10-11f-alarms-by-service-during.png`: alarms by service during Test D

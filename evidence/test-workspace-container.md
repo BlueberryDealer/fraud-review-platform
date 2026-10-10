@@ -37,7 +37,7 @@ environment, so no image build or real container execution is claimed here.
 
 ## Windows Docker gate
 
-Follow `DOCKER_WORKSPACE.md`. A real run writes `evidence/workspace-container.json`.
+Follow the Docker steps in README.md (docker compose -f compose.workspace.yaml up --build). A real run writes `evidence/workspace-container.json`.
 Only that run may claim Docker parity and persistence PASS. Record the manual
 browser save/replacement/reopen check separately. The user's earlier Windows
 workspace tests and persistence check cover the non-container application only.

@@ -5,7 +5,7 @@ row links a record (what was tested and why) to its machine-generated artefacts 
 actually ran). Records written by the team are `.md`; files written by the code are
 `.json` and `.txt` and carry their own timestamps, hashes and environment.
 
-**In summary:** 330 automated tests in 31 files, all passing on SQLite and on a live
+**In summary:** 331 automated tests in 31 files, all passing on SQLite and on a live
 PostgreSQL server. The selected model reaches an average precision of 0.533 on 88,581
 held-out test transactions, fifteen times the constant-prior baseline. On AWS, eight
 attacks were each stopped by their control, losing a task caused no failed request, and
@@ -131,7 +131,7 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_case_summary.py` | 9 | Deterministic summaries |
 | `test_anthropic_agent.py` | 32 | Investigation agent: protocol, citations, API errors |
 | `test_local_review_demo.py` | 13 | Synthetic review workflow |
-| `test_analyst_workspace.py` | 12 | Analyst workspace |
+| `test_analyst_workspace.py` | 13 | Analyst workspace |
 | `test_functional_check.py` | 7 | The functional check against a real server, a deliberate failure, sign-in redirects and the session cookie |
 | `test_ingestion.py` | 12 | Received transactions: scoring, evidence, queue order, duplicates, validation, schema upgrade |
 | `test_replay_transactions.py` | 6 | Choosing test-period transactions and sending them in batches |
@@ -141,7 +141,7 @@ The repository is private, so the run is recorded here rather than linked.
 | `test_review_storage_postgres.py` | 14 | PostgreSQL storage, concurrent ingestion and schema upgrade; skipped without `TEST_DATABASE_URL` |
 | `test_cognito_presignup.py` | 7 | Sign-up limited to SIT addresses, including look-alike domains |
 | `test_investigation.py` | 13 | Worker: queueing High-risk cases, retries, operator retry, reports reaching the analyst, score never sent |
-| **Total** | **330** | |
+| **Total** | **331** | |
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.

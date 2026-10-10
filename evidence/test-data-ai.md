@@ -104,6 +104,13 @@ to choose among thirteen configurations.
 | Constant-prior baseline AP | 0.0343 | 0.0348 | | |
 | Constant-prior fraud in 886 alerts | | 24 | | |
 
+![Held-out test confusion matrices](confusion-matrix-test.png)
+
+At the review budget, 777 of 886 alerts are labelled fraud and 109 are false alarms;
+2,306 fraud cases fall outside the 1% reviewed. A 0.5 threshold catches more fraud
+(1,106) but raises 59% more alerts at lower precision. Drawn by
+`analytics/plot_confusion_matrix.py` from `test_metrics` in `test-evaluation.json`.
+
 All three expectations were met. The evaluation ran once (`"repeat": null`), and the
 bundle reproduced its validation metrics exactly before the test set was read.
 

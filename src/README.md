@@ -57,7 +57,7 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Analyst workspace
 
-The workspace holds a queue of cases, highest score first. Transactions arrive through
+The workspace holds a queue of cases, highest score first by default; the analyst can sort it by transaction ID, risk score or received time.
 `POST /api/transactions`; each is scored by the v3 model on arrival, given evidence built
 from the transactions received before it, and queued for an analyst. A synthetic demo
 case (`data/synthetic/local-review-case.json`) is always present, so the queue is never
@@ -79,6 +79,7 @@ A review has a status (`in_review`, `needs_information`, `escalated`, `closed_no
 and a note of up to 2,000 characters. Saves are versioned: each carries the revision it
 was based on, and a stale revision returns 409 rather than overwriting someone else's
 decision. Each save carries a request ID, so a retried request is not recorded twice.
+A closed case is final until it is reopened: the only save it accepts is in_review with a note, and anything else returns 409. Both decisions stay in the history.
 A decision never changes a score, the evidence, or a fraud label.
 
 Every save writes three things in one transaction: the history entry, the case's current

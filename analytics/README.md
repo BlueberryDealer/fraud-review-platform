@@ -212,3 +212,15 @@ Masked engineered fields may be useful predictors without having interpretable i
 Artifact hashes detect changed bytes relative to recorded references; they do not authenticate an untrusted artifact author. Scoring verification does not establish probability calibration, production latency, cloud readiness or investigation-agent usefulness.
 
 Final held-out test performance remains unevaluated.
+
+## Draw the test confusion matrices
+
+```powershell
+.\.venv\Scripts\python.exe analytics/plot_confusion_matrix.py
+```
+
+The script reads only `evidence/test-evaluation.json`, so it needs no data download and
+never reads labels itself. It writes `evidence/confusion-matrix-test.png`: the held-out
+test results under the review budget (top 1%, 886 alerts) and under a fixed 0.5
+threshold. Cells are shaded by the share of each actual class, because legitimate
+transactions outnumber fraud about 28 to 1. Rerunning it produces an identical file.
