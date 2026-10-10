@@ -28,6 +28,7 @@ import investigation_tools as evidence_tools
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path(__file__).with_name("local_review_assets")
 STATUSES = ("in_review", "needs_information", "escalated", "closed_no_action")
+CLOSED = "closed_no_action"  # final until reopened as in_review
 KIND = "local_review_demo"
 BANDS = {"kind": "illustrative_demo_bands", "medium_from": 0.30, "high_from": 0.70,
          "validated_operational_policy": False}
@@ -231,7 +232,7 @@ class ReviewStore:
         with closing(self.connect()) as connection:
             with connection:
                 connection.execute("BEGIN IMMEDIATE")
-                row = connection.execute("SELECT revision FROM cases WHERE id=?", (identifier,)).fetchone()
+                row = connection.execute("SELECT revision, status FROM cases WHERE id=?", (identifier,)).fetchone()
                 if row is None:
                     raise KeyError("Unknown case.")
                 previous = connection.execute("SELECT request_json FROM reviews WHERE case_id=? AND request_id=?", (identifier, payload["request_id"])).fetchone()
@@ -242,6 +243,8 @@ class ReviewStore:
                 else:
                     if row[0] != payload["expected_revision"]:
                         raise Conflict("Another review was saved. Reopen the case before submitting again.")
+                    if row[1] == CLOSED and payload["status"] != "in_review":
+                        raise Conflict("This case is closed. Reopen it as In review, with a note, before changing it.")
                     revision = row[0] + 1
                     connection.execute("INSERT INTO reviews(case_id,revision,status,note,actor,created_utc,request_id,request_json) VALUES (?,?,?,?,?,?,?,?)",
                                        (identifier, revision, payload["status"], note.strip(), "local-demo-analyst", utc(), payload["request_id"], encoded))
