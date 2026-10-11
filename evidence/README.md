@@ -169,3 +169,24 @@ The procedure is documented in
 [the analytics README](../analytics/README.md#reproduce-the-held-out-metrics).
 This was a reproduction of an already-used test period, not a new untouched
 test.
+
+## Investigation queue configuration — 11 October 2026
+
+Read-only exports record the deployed investigation queue and its
+dead-letter queue:
+
+- [Investigation queue](aws/config/sqs-investigations-2026-10-11.json)
+- [Dead-letter queue](aws/config/sqs-investigations-dlq-2026-10-11.json)
+
+The main queue has a 600-second visibility timeout, 20-second long polling,
+four-day retention and a redrive threshold of four receives. Its redrive
+target is `fraud-review-investigations-dlq`, which retains messages for
+fourteen days. Both queues have SQS-managed server-side encryption enabled.
+
+No explicit redrive allow policy was returned for the DLQ. Restricting
+its source queues to the investigation queue remains a possible improvement.
+
+These exports verify configuration, not a successful redrive or alarm
+notification. Caught terminal model failures are recorded in the database
+and their queue messages are deleted by the worker, as explained in
+[monitoring.md](monitoring.md).

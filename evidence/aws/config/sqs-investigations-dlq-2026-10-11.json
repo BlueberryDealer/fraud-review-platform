@@ -1,0 +1,43 @@
+{
+  "capture_started_utc": "2026-10-11T04:55:41.289185+00:00",
+  "capture_finished_utc": "2026-10-11T04:55:42.524344+00:00",
+  "capture_method": "Read-only AWS CLI SQS configuration export",
+  "redactions": {
+    "account_ids": "<account-id>",
+    "IPv4_addresses": "<ip-address>"
+  },
+  "queue_name": "fraud-review-investigations-dlq",
+  "queue_url": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations-dlq",
+  "attributes": {
+    "QueueArn": "arn:aws:sqs:ap-southeast-1:<account-id>:fraud-review-investigations-dlq",
+    "ApproximateNumberOfMessages": "0",
+    "ApproximateNumberOfMessagesNotVisible": "0",
+    "ApproximateNumberOfMessagesDelayed": "0",
+    "CreatedTimestamp": "1790502065",
+    "LastModifiedTimestamp": "1790502065",
+    "VisibilityTimeout": "30",
+    "MaximumMessageSize": "1048576",
+    "MessageRetentionPeriod": "1209600",
+    "DelaySeconds": "0",
+    "Policy": "{\"Version\":\"2012-10-17\",\"Id\":\"__default_policy_ID\",\"Statement\":[{\"Sid\":\"__owner_statement\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::<account-id>:root\"},\"Action\":\"SQS:*\",\"Resource\":\"arn:aws:sqs:ap-southeast-1:<account-id>:fraud-review-investigations-dlq\"}]}",
+    "ReceiveMessageWaitTimeSeconds": "0",
+    "SqsManagedSseEnabled": "true"
+  },
+  "decoded_policy_attributes": {
+    "Policy": {
+      "Version": "2012-10-17",
+      "Id": "__default_policy_ID",
+      "Statement": [
+        {
+          "Sid": "__owner_statement",
+          "Effect": "Allow",
+          "Principal": {
+            "AWS": "arn:aws:iam::<account-id>:root"
+          },
+          "Action": "SQS:*",
+          "Resource": "arn:aws:sqs:ap-southeast-1:<account-id>:fraud-review-investigations-dlq"
+        }
+      ]
+    }
+  }
+}
