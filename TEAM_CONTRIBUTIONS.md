@@ -13,7 +13,7 @@
 
 ## 8.2 Individual reflections
 
-**Anandan Madhu Mowli:** Model evaluation highlighted the precision-recall trade-off under a fixed review budget. I would extend chronological evaluation and mocked agent checks with live usefulness testing.
+**Anandan Madhu Mowli:** The model evaluation taught me that under a fixed review budget, precision and recall pull against each other. At 886 alerts, 87.7% were real fraud, but only 25.2% of all fraud was caught. I also learned that a validation score is optimistic: average precision fell from 0.604 to 0.533 on the held-out test period. The investigation agent’s citations are checked automatically, but whether its reports actually help an analyst is untested. Next time I would extend the chronological evaluation to later time periods and test the agent’s usefulness with real analysts, not just its correctness.
 
 **Derrick Ho Zong Xian:** Ingestion and storage require recovery checks alongside successful requests. I would strengthen reproducibility and rerun the full workflow after authentication changes.
 
