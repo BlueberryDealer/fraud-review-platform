@@ -32,8 +32,18 @@ STORAGE_UNAVAILABLE = (sqlite3.OperationalError,) + ((psycopg.OperationalError,)
 
 
 def database_url():
-    url = os.environ.get("DATABASE_URL", "").strip()
-    return url if url.startswith(("postgresql://", "postgres://")) else None
+    configured = os.environ.get("DATABASE_URL")
+    if configured is None:
+        return None
+
+    url = configured.strip()
+    if not url or not url.startswith(("postgresql://", "postgres://")):
+        raise ValueError(
+            "DATABASE_URL must be a non-empty PostgreSQL URL. "
+            "Unset DATABASE_URL to use local SQLite."
+        )
+
+    return url
 
 
 def dialect():

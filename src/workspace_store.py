@@ -167,20 +167,33 @@ class WorkspaceStore:
             require(versions == [SCHEMA_VERSION], "The workspace database is not at the expected version yet.")
         return store
 
-    def list_cases(self, limit=MAX_QUEUE):
-        """The review queue, highest score first."""
+    def list_cases(self, limit=MAX_QUEUE, offset=0, sort="score", direction="desc"):
+        """A bounded review queue page; the default keeps the original list shape."""
+        return self.list_case_page(limit, offset, sort, direction)["items"]
+
+    def list_case_page(self, limit=100, offset=0, sort="score", direction="desc"):
+        """Page and sort the complete queue, including closed cases for reopening."""
+        require(type(limit) is int and 1 <= limit <= MAX_QUEUE, "Invalid queue page size.")
+        require(type(offset) is int and offset >= 0, "Invalid queue offset.")
+        columns = {"score": "q.fraud_score", "received": "q.received_utc", "id": "q.case_id"}
+        require(isinstance(sort, str) and sort in columns, "Invalid queue sort.")
+        require(direction in ("asc", "desc"), "Invalid queue direction.")
+        # Only fixed column names and validated directions enter the SQL text.
+        order = columns[sort] + " " + direction.upper()
         with closing(self.connect()) as conn, conn:
             database.begin_read(conn)
+            total = conn.execute("SELECT COUNT(*) FROM workspace_queue").fetchone()[0]
             rows = conn.execute(
                 "SELECT q.case_id, q.fraud_score, q.risk_band, q.amount, q.identity_present, q.source, "
                 "q.received_utc, c.status, c.revision, i.status AS investigation FROM workspace_queue q "
                 "JOIN workspace_cases c ON c.id = q.case_id LEFT JOIN workspace_investigations i ON i.case_id = q.case_id "
-                "ORDER BY q.fraud_score DESC, q.received_utc DESC, q.case_id LIMIT ?",
-                (limit,)).fetchall()
-        return [{"transaction_id": r["case_id"], "fraud_score": r["fraud_score"], "risk_band": r["risk_band"],
+                "ORDER BY " + order + ", q.fraud_score DESC, q.received_utc DESC, q.case_id ASC LIMIT ? OFFSET ?",
+                (limit, offset)).fetchall()
+        items = [{"transaction_id": r["case_id"], "fraud_score": r["fraud_score"], "risk_band": r["risk_band"],
                  "review_status": r["status"], "revision": r["revision"], "amount": r["amount"],
                  "identity_present": bool(r["identity_present"]), "source": r["source"],
                  "received_utc": r["received_utc"], "investigation_status": r["investigation"]} for r in rows]
+        return {"items": items, "total": total, "offset": offset, "limit": limit}
 
     def ingest(self, items, investigate=False):
         """Store received transactions as cases, in transaction-time order.

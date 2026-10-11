@@ -5,8 +5,9 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
+from typing import Literal
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
@@ -15,7 +16,7 @@ import database
 import investigation
 import logging
 from local_review_demo import prepare_case, loads, require, Conflict, ASSETS, ROOT
-from workspace_store import WorkspaceStore, ACTOR
+from workspace_store import WorkspaceStore, ACTOR, MAX_QUEUE
 
 MAX_BODY = 8192
 MAX_INGEST_BODY = 2_000_000
@@ -157,8 +158,18 @@ def create_workspace_app(*, scoring="model", sample=None, bundle=None, database_
                 "Could not queue investigation for %s: %s", case_id, type(failure).__name__)
 
     @app.get("/api/cases")
-    def cases():
-        return app.state.store.list_cases()
+    def cases(limit: int = Query(MAX_QUEUE, ge=1, le=MAX_QUEUE),
+              offset: int = Query(0, ge=0),
+              sort: Literal["score", "received", "id"] = "score",
+              direction: Literal["asc", "desc"] = "desc"):
+        return app.state.store.list_cases(limit, offset, sort, direction)
+
+    @app.get("/api/cases/page")
+    def case_page(limit: int = Query(100, ge=1, le=MAX_QUEUE),
+                  offset: int = Query(0, ge=0),
+                  sort: Literal["score", "received", "id"] = "score",
+                  direction: Literal["asc", "desc"] = "desc"):
+        return app.state.store.list_case_page(limit, offset, sort, direction)
 
     def score_and_store(transactions):
         records = [case_builder.validate_record(record) for record in transactions]
