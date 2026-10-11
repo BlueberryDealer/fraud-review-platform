@@ -1,0 +1,53 @@
+{
+  "captured_utc": "2026-10-11T06:02:37.525848+00:00",
+  "capture_method": "Read-only deployed image index and ECS platform export",
+  "deployment_evidence": "ecr-deployed-image-scan-2026-10-11.json",
+  "repository": "fraud-review",
+  "deployed_index_digest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+  "manifest_digest_verified": true,
+  "manifest_media_type": "application/vnd.oci.image.index.v1+json",
+  "manifest": {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:75cc67ffcecdef4395bca70f4a9c53489fa20826acd8a04f9a24d749bb61aacc",
+        "size": 2762,
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      },
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:342da08a25a176af255788f04fc23d35cccf7b74a71f6a37ca6e9149414ce42e",
+        "size": 837,
+        "annotations": {
+          "vnd.docker.reference.digest": "sha256:75cc67ffcecdef4395bca70f4a9c53489fa20826acd8a04f9a24d749bb61aacc",
+          "vnd.docker.reference.type": "attestation-manifest"
+        },
+        "platform": {
+          "architecture": "unknown",
+          "os": "unknown"
+        }
+      }
+    ]
+  },
+  "task_platforms": [
+    {
+      "task_definition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:9",
+      "runtime_platform": {
+        "cpuArchitecture": "X86_64",
+        "operatingSystemFamily": "LINUX"
+      }
+    },
+    {
+      "task_definition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
+      "runtime_platform": {
+        "cpuArchitecture": "X86_64",
+        "operatingSystemFamily": "LINUX"
+      }
+    }
+  ]
+}

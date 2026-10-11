@@ -1,0 +1,231 @@
+{
+  "captured_utc": "2026-10-11T06:25:35.756250+00:00",
+  "action": "Registered image-update task definitions; services not updated",
+  "candidate_tag": "c06f943fbaf3",
+  "candidate_scan_evidence": "ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json",
+  "platform_image_digest": "sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+  "prepared_task_definitions": [
+    {
+      "service": "fraud-review-service-s70gg4vi",
+      "previous_task_definition": "fraud-review:15",
+      "registered_task_definition": "fraud-review:16",
+      "previous_image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+      "candidate_image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review@sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+      "registered_settings_match_payload": true,
+      "registration_payload": {
+        "containerDefinitions": [
+          {
+            "name": "workspace",
+            "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review@sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+            "cpu": 0,
+            "portMappings": [
+              {
+                "containerPort": 8765,
+                "hostPort": 8765,
+                "protocol": "tcp"
+              }
+            ],
+            "essential": true,
+            "environment": [
+              {
+                "name": "ALLOWED_ORIGINS",
+                "value": "https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com"
+              },
+              {
+                "name": "INVESTIGATION_QUEUE_URL",
+                "value": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations"
+              },
+              {
+                "name": "ACCESS_LOG",
+                "value": "1"
+              },
+              {
+                "name": "ALLOWED_HOSTS",
+                "value": "fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com"
+              },
+              {
+                "name": "TRUST_PROXY",
+                "value": "1"
+              }
+            ],
+            "mountPoints": [
+              {
+                "sourceVolume": "tmp",
+                "containerPath": "/tmp"
+              },
+              {
+                "sourceVolume": "state",
+                "containerPath": "/state"
+              }
+            ],
+            "volumesFrom": [],
+            "linuxParameters": {
+              "capabilities": {
+                "add": [],
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "initProcessEnabled": true
+            },
+            "secrets": [
+              {
+                "name": "DATABASE_URL",
+                "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/database-url-OIOD9i"
+              },
+              {
+                "name": "WORKSPACE_WRITE_TOKEN",
+                "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/write-token-QD7b7u"
+              },
+              {
+                "name": "INGEST_KEY",
+                "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/ingest-key-5eunGT"
+              }
+            ],
+            "user": "10001:10001",
+            "readonlyRootFilesystem": true,
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/ecs/fraud-review",
+                "awslogs-region": "ap-southeast-1",
+                "awslogs-stream-prefix": "workspace"
+              }
+            },
+            "healthCheck": {
+              "command": [
+                "CMD",
+                "python",
+                "-c",
+                "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/livez', timeout=3).close()"
+              ],
+              "interval": 15,
+              "timeout": 5,
+              "retries": 3,
+              "startPeriod": 60
+            },
+            "systemControls": []
+          }
+        ],
+        "family": "fraud-review",
+        "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-web-task-role",
+        "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
+        "networkMode": "awsvpc",
+        "volumes": [
+          {
+            "name": "tmp",
+            "host": {}
+          },
+          {
+            "name": "state",
+            "host": {}
+          }
+        ],
+        "placementConstraints": [],
+        "runtimePlatform": {
+          "cpuArchitecture": "X86_64",
+          "operatingSystemFamily": "LINUX"
+        },
+        "requiresCompatibilities": [
+          "FARGATE"
+        ],
+        "cpu": "512",
+        "memory": "1024"
+      }
+    },
+    {
+      "service": "fraud-review-agent-service",
+      "previous_task_definition": "fraud-review-agent:9",
+      "registered_task_definition": "fraud-review-agent:10",
+      "previous_image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+      "candidate_image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review@sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+      "registered_settings_match_payload": true,
+      "registration_payload": {
+        "containerDefinitions": [
+          {
+            "name": "agent",
+            "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review@sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+            "cpu": 0,
+            "portMappings": [],
+            "essential": true,
+            "entryPoint": [
+              "python",
+              "src/run_agent_worker.py"
+            ],
+            "environment": [
+              {
+                "name": "INVESTIGATION_QUEUE_URL",
+                "value": "https://sqs.ap-southeast-1.amazonaws.com/<account-id>/fraud-review-investigations"
+              }
+            ],
+            "mountPoints": [
+              {
+                "sourceVolume": "tmp",
+                "containerPath": "/tmp"
+              },
+              {
+                "sourceVolume": "state",
+                "containerPath": "/state"
+              }
+            ],
+            "volumesFrom": [],
+            "linuxParameters": {
+              "capabilities": {
+                "add": [],
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "initProcessEnabled": true
+            },
+            "secrets": [
+              {
+                "name": "DATABASE_URL",
+                "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/database-url-OIOD9i"
+              },
+              {
+                "name": "ANTHROPIC_API_KEY",
+                "valueFrom": "arn:aws:secretsmanager:ap-southeast-1:<account-id>:secret:fraud-review/anthropic-api-key-JqFun5"
+              }
+            ],
+            "user": "10001:10001",
+            "readonlyRootFilesystem": true,
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/ecs/fraud-review",
+                "awslogs-region": "ap-southeast-1",
+                "awslogs-stream-prefix": "agent"
+              }
+            },
+            "systemControls": []
+          }
+        ],
+        "family": "fraud-review-agent",
+        "taskRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-agent-task-role",
+        "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
+        "networkMode": "awsvpc",
+        "volumes": [
+          {
+            "name": "tmp",
+            "host": {}
+          },
+          {
+            "name": "state",
+            "host": {}
+          }
+        ],
+        "placementConstraints": [],
+        "runtimePlatform": {
+          "cpuArchitecture": "X86_64",
+          "operatingSystemFamily": "LINUX"
+        },
+        "requiresCompatibilities": [
+          "FARGATE"
+        ],
+        "cpu": "512",
+        "memory": "1024"
+      }
+    }
+  ]
+}

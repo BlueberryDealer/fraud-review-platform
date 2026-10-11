@@ -1,0 +1,102 @@
+{
+  "capture_started_utc": "2026-10-11T06:17:59.026762+00:00",
+  "capture_finished_utc": "2026-10-11T06:18:02.012734+00:00",
+  "capture_method": "Read-only ECR candidate image and scan export",
+  "scope": "Candidate image; deployment verification is separate",
+  "candidate_tag": "c06f943fbaf3",
+  "candidate_index_digest": "sha256:84332ae9ef5749abb82c41526861d3476c95206a5f522d51183527133f48f1da",
+  "manifest_digest_verified": true,
+  "candidate_manifest": {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+        "size": 2764,
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      },
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:61e614458c4389116fb3325a90396f484130dd82f5b9fad5ad9df4cf3fcb59fa",
+        "size": 837,
+        "annotations": {
+          "vnd.docker.reference.digest": "sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+          "vnd.docker.reference.type": "attestation-manifest"
+        },
+        "platform": {
+          "architecture": "unknown",
+          "os": "unknown"
+        }
+      }
+    ]
+  },
+  "platform": {
+    "architecture": "amd64",
+    "os": "linux"
+  },
+  "platform_image_digest": "sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6",
+  "image_metadata": {
+    "imageDetails": [
+      {
+        "registryId": "<account-id>",
+        "repositoryName": "fraud-review",
+        "imageDigest": "sha256:84332ae9ef5749abb82c41526861d3476c95206a5f522d51183527133f48f1da",
+        "imageTags": [
+          "c06f943fbaf3"
+        ],
+        "imageSizeInBytes": 610611687,
+        "imagePushedAt": "2026-10-11T14:14:59.922000+08:00",
+        "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+        "imageStatus": "ACTIVE"
+      }
+    ]
+  },
+  "scan_response": {
+    "imageScanFindings": {
+      "findings": [
+        {
+          "name": "CVE-2026-85091",
+          "description": "zlib versions 1.3.1.2 through 1.3.2 contain a heap buffer overflow vulnerability in the gz_vacate() function when processing non-blocking gzwrite() operations with stale external buffer pointers. Attackers can trigger the overflow by calling gzprintf() or gzvprintf() after a write stall, causing an unchecked memmove() to write beyond the internal input buffer boundary.",
+          "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-85091",
+          "severity": "HIGH",
+          "attributes": [
+            {
+              "key": "CVSS4_SCORE",
+              "value": "8.3"
+            },
+            {
+              "key": "CVSS4_VECTOR",
+              "value": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+            },
+            {
+              "key": "package_version",
+              "value": "1.3.dfsg+really1.3.1-1"
+            },
+            {
+              "key": "package_name",
+              "value": "zlib"
+            }
+          ]
+        }
+      ],
+      "imageScanCompletedAt": "2026-10-11T14:15:18+08:00",
+      "vulnerabilitySourceUpdatedAt": "2026-10-11T14:15:18+08:00",
+      "findingSeverityCounts": {
+        "HIGH": 1
+      }
+    },
+    "registryId": "<account-id>",
+    "repositoryName": "fraud-review",
+    "imageId": {
+      "imageDigest": "sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6"
+    },
+    "imageScanStatus": {
+      "status": "COMPLETE",
+      "description": "The scan was completed successfully."
+    }
+  }
+}

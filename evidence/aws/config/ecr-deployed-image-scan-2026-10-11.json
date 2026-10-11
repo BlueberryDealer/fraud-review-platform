@@ -1,0 +1,83 @@
+{
+  "capture_started_utc": "2026-10-11T05:57:02.997959+00:00",
+  "capture_finished_utc": "2026-10-11T05:57:07.588321+00:00",
+  "capture_method": "Read-only ECS running image and ECR scan export",
+  "account_id_redaction": "<account-id>",
+  "services": [
+    {
+      "serviceName": "fraud-review-service-s70gg4vi",
+      "status": "ACTIVE",
+      "desiredCount": 2,
+      "runningCount": 2,
+      "pendingCount": 0,
+      "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15"
+    },
+    {
+      "serviceName": "fraud-review-agent-service",
+      "status": "ACTIVE",
+      "desiredCount": 1,
+      "runningCount": 1,
+      "pendingCount": 0,
+      "taskDefinition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:9"
+    }
+  ],
+  "running_containers": [
+    {
+      "service": "fraud-review-service-s70gg4vi",
+      "task_arn": "arn:aws:ecs:ap-southeast-1:<account-id>:task/fraud-review/875294e5ff114b2685b7b9b13e252937",
+      "task_definition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
+      "availability_zone": "ap-southeast-1b",
+      "container": "workspace",
+      "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+      "image_digest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+      "container_status": "RUNNING"
+    },
+    {
+      "service": "fraud-review-service-s70gg4vi",
+      "task_arn": "arn:aws:ecs:ap-southeast-1:<account-id>:task/fraud-review/f64e754068f44e62aa9d136522ddc49a",
+      "task_definition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review:15",
+      "availability_zone": "ap-southeast-1a",
+      "container": "workspace",
+      "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+      "image_digest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+      "container_status": "RUNNING"
+    },
+    {
+      "service": "fraud-review-agent-service",
+      "task_arn": "arn:aws:ecs:ap-southeast-1:<account-id>:task/fraud-review/df7209537f514ff48eb2d1d9317db740",
+      "task_definition": "arn:aws:ecs:ap-southeast-1:<account-id>:task-definition/fraud-review-agent:9",
+      "availability_zone": "ap-southeast-1a",
+      "container": "agent",
+      "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:7b0e40c4a215",
+      "image_digest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+      "container_status": "RUNNING"
+    }
+  ],
+  "images": [
+    {
+      "repository": "fraud-review",
+      "running_image_digest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+      "image_metadata": {
+        "imageDetails": [
+          {
+            "registryId": "<account-id>",
+            "repositoryName": "fraud-review",
+            "imageDigest": "sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706",
+            "imageTags": [
+              "7b0e40c4a215"
+            ],
+            "imageSizeInBytes": 606792551,
+            "imagePushedAt": "2026-10-10T13:24:05.574000+08:00",
+            "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+            "lastRecordedPullTime": "2026-10-10T18:43:04.068000+08:00",
+            "imageStatus": "ACTIVE"
+          }
+        ]
+      },
+      "scan_response": {
+        "capture_status": "SCAN_NOT_FOUND",
+        "error": "aws: [ERROR]: An error occurred (ScanNotFoundException) when calling the DescribeImageScanFindings operation: Image scan does not exist for the image with '{imageDigest:'sha256:7ff7d2e560385a79f9454cd01d1771b10ff3d073519045b9dfe3ffd23a850706', imageTag:'null'}' in the repository with name 'fraud-review' in the registry with id '<account-id>'"
+      }
+    }
+  ]
+}
