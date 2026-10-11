@@ -1,0 +1,134 @@
+{
+  "capture_started_utc": "2026-10-11T08:04:53.099676+00:00",
+  "capture_finished_utc": "2026-10-11T08:04:56.347813+00:00",
+  "capture_method": "Read-only ECR manifest and scan capture",
+  "repository": "fraud-review",
+  "region": "ap-southeast-1",
+  "release_tag": "9d9e89edc763",
+  "expected_pushed_digest": "sha256:7903d6c66a950161db9be5af50492074675afb6c122fc7a1c1c46b192b71fef5",
+  "index_digest": "sha256:7903d6c66a950161db9be5af50492074675afb6c122fc7a1c1c46b192b71fef5",
+  "runnable_image_digest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a",
+  "checks": {
+    "tag_matches_pushed_digest": true,
+    "runnable_image_identified": true,
+    "scan_completed": true,
+    "scan_digest_matches_runnable": true
+  },
+  "status": "SCAN_CAPTURED",
+  "finding_severity_counts": {
+    "HIGH": 1
+  },
+  "observations": [
+    {
+      "captured_utc": "2026-10-11T08:04:55.726325+00:00",
+      "scan_status": "COMPLETE"
+    }
+  ],
+  "tag_image": {
+    "registryId": "<account-id>",
+    "repositoryName": "fraud-review",
+    "imageDigest": "sha256:7903d6c66a950161db9be5af50492074675afb6c122fc7a1c1c46b192b71fef5",
+    "imageTags": [
+      "9d9e89edc763"
+    ],
+    "imageSizeInBytes": 610612691,
+    "imagePushedAt": "2026-10-11T16:00:11.359000+08:00",
+    "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+    "imageStatus": "ACTIVE"
+  },
+  "final_tag_image": {
+    "registryId": "<account-id>",
+    "repositoryName": "fraud-review",
+    "imageDigest": "sha256:7903d6c66a950161db9be5af50492074675afb6c122fc7a1c1c46b192b71fef5",
+    "imageTags": [
+      "9d9e89edc763"
+    ],
+    "imageSizeInBytes": 610612691,
+    "imagePushedAt": "2026-10-11T16:00:11.359000+08:00",
+    "imageManifestMediaType": "application/vnd.oci.image.index.v1+json",
+    "imageStatus": "ACTIVE"
+  },
+  "index_manifest": {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a",
+        "size": 2764,
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      },
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:7c3d1dd0507cf61361765a7ba615e3585d810d86de702797c539db45fbac112f",
+        "size": 837,
+        "annotations": {
+          "vnd.docker.reference.digest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a",
+          "vnd.docker.reference.type": "attestation-manifest"
+        },
+        "platform": {
+          "architecture": "unknown",
+          "os": "unknown"
+        }
+      }
+    ]
+  },
+  "runnable_image": {
+    "registryId": "<account-id>",
+    "repositoryName": "fraud-review",
+    "imageDigest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a",
+    "imageSizeInBytes": 610612691,
+    "imagePushedAt": "2026-10-11T16:00:11.119000+08:00",
+    "imageManifestMediaType": "application/vnd.oci.image.manifest.v1+json",
+    "artifactMediaType": "application/vnd.oci.image.config.v1+json",
+    "imageStatus": "ACTIVE"
+  },
+  "scan": {
+    "imageScanFindings": {
+      "findings": [
+        {
+          "name": "CVE-2026-85091",
+          "description": "zlib versions 1.3.1.2 through 1.3.2 contain a heap buffer overflow vulnerability in the gz_vacate() function when processing non-blocking gzwrite() operations with stale external buffer pointers. Attackers can trigger the overflow by calling gzprintf() or gzvprintf() after a write stall, causing an unchecked memmove() to write beyond the internal input buffer boundary.",
+          "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-85091",
+          "severity": "HIGH",
+          "attributes": [
+            {
+              "key": "CVSS4_SCORE",
+              "value": "8.3"
+            },
+            {
+              "key": "CVSS4_VECTOR",
+              "value": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+            },
+            {
+              "key": "package_version",
+              "value": "1.3.dfsg+really1.3.1-1"
+            },
+            {
+              "key": "package_name",
+              "value": "zlib"
+            }
+          ]
+        }
+      ],
+      "imageScanCompletedAt": "2026-10-11T16:00:30+08:00",
+      "vulnerabilitySourceUpdatedAt": "2026-10-11T16:00:30+08:00",
+      "findingSeverityCounts": {
+        "HIGH": 1
+      }
+    },
+    "registryId": "<account-id>",
+    "repositoryName": "fraud-review",
+    "imageId": {
+      "imageDigest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a"
+    },
+    "imageScanStatus": {
+      "status": "COMPLETE",
+      "description": "The scan was completed successfully."
+    }
+  },
+  "scope": "Scan capture only; SCAN_CAPTURED is not a vulnerability-free verdict."
+}
