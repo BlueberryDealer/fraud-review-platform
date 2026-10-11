@@ -1,19 +1,20 @@
 # AWS deployment runbook
 
-This is how the fraud review platform was deployed between 25 September and 10 October
+This is how the fraud review platform was deployed between 25 September and 11 October
 2026: two Fargate web tasks in two availability zones behind an Application Load Balancer,
 PostgreSQL on RDS in a private subnet, an SQS queue feeding an investigation worker that
 calls Claude through Anthropic's API, HTTPS with Cognito sign-in for analysts, secrets in
 Secrets Manager, and logs and alarms in CloudWatch. Steps 0–14 build the core service;
 steps 15–18 add the investigation worker, HTTPS, sign-in and public access. Resources
 were created in the AWS console, except the four queue and database alarms (step 10,
-CLI) and the self-signed certificate (step 16, OpenSSL); the other commands are the image
-build and push, and read-only exports for evidence.
+CLI) and the self-signed certificate (step 16, OpenSSL). The 11 October security image
+rollout also used the AWS CLI. Commands below cover build/push, configuration and evidence;
+mutating commands should be run only for the deployment or test being performed.
 
 | | |
 | --- | --- |
 | Account | Personal AWS account on the free plan |
-| Region | `ap-southeast-1`, Singapore, chosen for proximity to its users and so transaction data stays in Singapore |
+| Region | `ap-southeast-1`, Singapore, chosen for proximity to its users and so stored transaction data remains in Singapore; evidence sent to Anthropic may be processed outside the region |
 | Time | About three hours for a first deployment, much of it waiting for the database |
 | Running cost | About USD 4.20–4.80 a day with the worker; about USD 1 a day paused. See [Pause and resume](#13-pause-and-resume) |
 
@@ -27,7 +28,7 @@ Each step ends with a check. Do not continue past a check that fails.
 | Secrets Manager | `fraud-review/database-url`, `fraud-review/write-token`, `fraud-review/ingest-key`, `fraud-review/anthropic-api-key` | Connection URL, shared write token, key for sending transactions, the worker's model API key |
 | ECR repository | `fraud-review` | Images, tagged with the git commit |
 | IAM | `fraud-review-task-execution-role`, `fraud-review-web-task-role`, `fraud-review-agent-task-role`, `fraud-review-image-pusher` | Least-privilege roles for ECS, each service, and pushing images |
-| SQS | `fraud-review-investigations`, `fraud-review-investigations-dlq` | High-risk cases waiting for the agent; repeated failures |
+| SQS | `fraud-review-investigations`, `fraud-review-investigations-dlq` | High-risk case delivery; DLQ fallback for undeleted messages exceeding the receive threshold |
 | Cognito and Lambda | `fraud-review-analysts-v2`, `fraud-review-presignup` | Sign-in by emailed code; sign-up for SIT email addresses only |
 | Load balancer, target group, certificate | `fraud-review-alb`, `fraud-review-tg`, self-signed certificate in ACM | Entry point, health checks, HTTPS |
 | ECS cluster and services | `fraud-review`, `fraud-review-service-s70gg4vi`, `fraud-review-agent-service` | Two web tasks; one investigation worker |
@@ -37,9 +38,10 @@ Each step ends with a check. Do not continue past a check that fails.
 
 ## 0. Account safety
 
-1. **Stay on the free plan.** Usage is covered by credits and never billed. Never accept an
-   "upgrade plan" prompt; the one consequence of staying is that RDS Multi-AZ is
-   unavailable (step 3).
+1. **Account plan and credits.** This deployment used the personal account's free plan
+   and credits. Check the current plan, remaining credits and billing before running
+   resources; do not treat credits as unlimited or make an unintended plan upgrade.
+   RDS Multi-AZ was unavailable in the recorded account configuration (step 3).
 2. **Budget alert.** Billing and Cost Management → Budgets → Create budget → **Customize
    (advanced)** → Cost budget, monthly, USD 70, named `fraud-review-budget`. Under Scope, choose **Filter specific AWS
    cost dimensions**, dimension **Charge type**, **Excludes**, value **Credit**, so the
@@ -256,7 +258,7 @@ Linux capabilities, so JSON is used:
   "executionRoleArn": "arn:aws:iam::<account-id>:role/fraud-review-task-execution-role",
   "containerDefinitions": [{
     "name": "workspace",
-    "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review:<tag>",
+    "image": "<account-id>.dkr.ecr.ap-southeast-1.amazonaws.com/fraud-review@sha256:<scanned-runnable-image-digest>",
     "essential": true,
     "user": "10001:10001",
     "readonlyRootFilesystem": true,
@@ -389,12 +391,56 @@ Remove-Item Env:INGEST_KEY
 1. Merge to `main` through a pull request with CI passing.
 2. Build and push from `main` (step 5). Tags are immutable, so each release has a new tag,
    and the previous tag remains available for rollback.
-3. Task definitions → the current revision → Create new revision with JSON → change only
-   the image tag.
-4. Service → Update service → the new revision → **Force new deployment**.
+3. Resolve the runnable image within the pushed image index and review its completed
+   ECR scan. Retain the scan result and unresolved findings.
+4. Create new web and worker task-definition revisions by changing only the image to
+   the scanned runnable digest (`repository@sha256:<digest>`). Preserve commands, roles,
+   environment, secrets, mounts and hardening settings.
+5. Update the web service first. Verify rollout completion, two running tasks using the
+   digest, and healthy current ALB targets before updating the worker.
+6. Update the worker with one desired task, `minimumHealthyPercent=0`,
+   `maximumPercent=100`, Availability Zone Rebalancing **DISABLED**, and the existing
+   deployment circuit breaker with rollback enabled. This permits a brief processing
+   pause and avoids starting a replacement alongside the old worker. Enabled AZ
+   rebalancing is incompatible with `maximumPercent=100`.
+7. Verify the worker rollout, running digest, settings and the same task's stability
+   for at least 60 seconds. Run one authenticated investigation smoke test and retain
+   the rollout, verification and manual-test evidence.
 
 Tasks read secrets only when they start, so after changing a secret, force a new
 deployment with the same revision.
+
+### Verified security release: 11 October 2026
+
+| Service | Task definition | Verified outcome |
+| --- | --- | --- |
+| `fraud-review-service-s70gg4vi` | `fraud-review:16` | Completed rollout; two running tasks; both current ALB targets healthy |
+| `fraud-review-agent-service` | `fraud-review-agent:10` | Completed rollout; one running task; same task stable for at least 60 seconds; rollback enabled |
+
+Both services ran the scanned runnable image digest:
+
+```text
+sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
+```
+
+The candidate tag was `c06f943fbaf3`; its scan retained one HIGH zlib finding.
+Deployment verification is not a zero-vulnerability result. The operator reported a
+successful authenticated workflow smoke test after rollout; retain the manual note
+and supporting screenshot. This does not replace the full functional/security suites.
+
+Evidence under `evidence/aws/config/`:
+
+- `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`
+- `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`
+- `ecs-web-security-update-c06f943fbaf3-2026-10-11.json`
+- `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`
+- `ecs-worker-security-update-c06f943fbaf3-2026-10-11-065828-177156.json`
+- `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`
+
+An earlier worker update request using `maximumPercent=100` with AZ rebalancing enabled
+was rejected. Its evidence records a failed or unconfirmed update request; it is not
+the successful rollout record. The corrected request disabled rebalancing and was
+accepted before the worker was verified.
 
 ## 13. Pause and resume
 
@@ -419,9 +465,11 @@ are billed separately by Anthropic.
 
 ## 14. Teardown
 
-After every piece of evidence is committed: delete both ECS services and the cluster;
-deregister the task definitions; delete the load balancer, then the target group, and the
-certificate in ACM; delete the database without a final snapshot; delete the subnet group,
+After marking is complete and evidence is committed, preserve any required database
+export/final snapshot and verify it before deleting resources. Keep the service available
+for any required live assessment. Then delete both ECS services and the cluster;
+deregister task definitions; delete the load balancer, target group and ACM certificate;
+delete the database after preserving the required data; delete the subnet group,
 secrets, ECR repository, both SQS queues, log group, alarms, SNS topic and budget; delete the
 Cognito user pool and the `fraud-review-presignup` Lambda function and its role; delete the
 IAM user's access key, the user, the policy, the execution role and both task roles; delete
@@ -465,13 +513,20 @@ capabilities, volumes and log group (stream prefix `agent`), task role
 `fraud-review-agent-task-role`, environment `INVESTIGATION_QUEUE_URL`, and secrets
 `DATABASE_URL` and `ANTHROPIC_API_KEY`. Create service `fraud-review-agent-service`: FARGATE,
 **1** task, public subnets, security group **`fraud-agent-sg` only**, public IP on, **no load
-balancer**, circuit breaker with rollback.
+balancer** and no ECS container health check. Use `minimumHealthyPercent=0`,
+`maximumPercent=100`, Availability Zone Rebalancing **DISABLED**, and a circuit breaker
+with rollback. These are the worker settings applied during the 11 October rollout;
+the two-task web service retains its separate rolling-deployment settings.
 
 **Check:** the worker's log stream starts with `{"event": "started", "route": "anthropic_api"}`,
 then one line per case with its status and token counts; High-risk cases show "· AI report".
 
-**Operator retry** — a case that fails three times is not retried. After fixing the cause,
-deploy the worker once with `RETRY_FAILED_INVESTIGATIONS=1`, then deploy again without it.
+**Operator retry** — after three automatic investigation attempts, a case is not
+automatically retried. After diagnosing and fixing the cause, an operator may deploy
+the worker once with `RETRY_FAILED_INVESTIGATIONS=1`, then deploy again without it.
+This startup flag resets **all failed investigations**, not just one selected case,
+and can incur additional model charges. Review affected cases before using it and
+keep the flag absent from normal deployments.
 
 **Inspect terminal failures** — run this read-only query against the
 review database:
@@ -566,3 +621,11 @@ Every entry below happened during this deployment.
 | Scripts fail with a certificate error over HTTPS | Python refuses the self-signed certificate | Add `--insecure`: traffic stays encrypted, the server is not verified |
 | Functional check reports `Sign-in required` | Requests without a session cookie are sent to Cognito | Set `FUNCTIONAL_CHECK_COOKIE` from a signed-in browser |
 | Sign-in by emailed code impossible on the first user pool | Created with username sign-in, no required email, self-registration off | A new pool with email sign-in (step 17) |
+| Worker update rejected: AZ rebalancing does not support `maximumPercent <= 100` | Rebalancing remained enabled while requesting a stop-before-start deployment | Explicitly set worker Availability Zone Rebalancing to `DISABLED` in the same request as `minimumHealthyPercent=0` and `maximumPercent=100`; preserve rollback and verify the deployment |
+
+## Technical references
+
+- [Monitoring Amazon SQS queues using CloudWatch](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/monitoring-using-cloudwatch.html).
+- [Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html).
+- [Balancing an Amazon ECS service across Availability Zones](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-rebalancing.html).
+- [AWS CLI: update-service](https://docs.aws.amazon.com/cli/latest/reference/ecs/update-service.html).

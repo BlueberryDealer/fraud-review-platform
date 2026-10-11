@@ -3,25 +3,26 @@
 Each threat to the deployed service is mapped to the control that addresses it, where
 that control is configured, how it was verified, and the risk that remains. Configuration
 references point to text exports in `evidence/aws/config/`, taken from the live AWS
-account between 26 September and 10 October 2026 and redacted. Test IDs refer to
+account between 26 September and 11 October 2026 and redacted. Test IDs refer to
 `evidence/test-security.md` (S), `evidence/test-resilience.md` (A–C) and
 `evidence/monitoring.md` (C, D).
 
-**Summary.** The service is reachable from the internet so it can be marked, but every
-page and API call requires Cognito sign-in over HTTPS, and only SIT email addresses can
-create an account. The machine ingestion endpoint is limited to the team's addresses and
-an ingest key. Behind that, the application checks hosts, origins and a write token; each
-service's IAM role allows one action on one queue; secrets live only in Secrets Manager;
-and the database is private. Every control that can be attacked from outside was attacked
-directly and held; the rest are verified in the exported configuration. The largest
-remaining risks are the self-signed certificate, the shared identity in the audit trail,
-and the single-AZ database.
+**Summary.** Analyst pages and case APIs require Cognito sign-in on the default
+HTTPS route; only the two configured SIT email domains can register. The machine
+ingestion endpoint is separately limited by source-address rules and an ingest key.
+The application checks hosts, write origins and a write token. Web and worker task
+roles have distinct, queue-scoped SQS permissions; secrets are injected from Secrets
+Manager; and the database is private. The named attacks in `evidence/test-security.md`
+were tested, while other controls are supported by configuration exports. These tests
+do not establish protection against every possible attack. Remaining risks include the
+self-signed certificate, shared review identity, single-AZ database, terminal failures
+without a dedicated alarm, and one HIGH image-scan finding retained at the latest rollout.
 
 ## Network
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Unknown parties use the service | Cognito authentication on the default HTTPS route, with eight-hour sessions. The pool allows password and email OTP sign-in. A pre sign-up Lambda limits registration to the two configured SIT domains. Machine ingestion has separate controls under N6 and P7 | `alb-listener-rules-2026-10-11.json`, `aws/config/cognito-presignup-2026-10-11.json`, `src/infra/cognito-presignup/` | Listener and Cognito configuration exports; deployed Lambda line contents and Python syntax match the repository; `tests/test_cognito_presignup.py` | An SIT email address does not establish membership of a fraud review team. MFA is disabled |
+| N1 | Unknown parties use the service | Cognito authentication on the default HTTPS route, with eight-hour sessions. The pool allows password and email OTP sign-in. A pre sign-up Lambda limits registration to the two configured SIT domains. Machine ingestion has separate controls under N6 and P7 | `alb-listener-rules-2026-10-11.json`, `cognito-presignup-2026-10-11.json`, `src/infra/cognito-presignup/` | Listener and Cognito configuration exports; deployed Lambda line contents and Python syntax match the repository; `tests/test_cognito_presignup.py` | An SIT email address does not establish membership of a fraud review team. MFA is disabled |
 | N2 | Load balancer bypassed to reach tasks directly | `fraud-task-sg` admits port 8765 only from `fraud-alb-sg` | `security-groups.json`, `ecs-service.json` | S2 | Tasks hold public IPs for outbound access, since there is no NAT gateway; inbound is still blocked |
 | N3 | Database reached from the internet | Private subnets with no internet route; public access disabled; `fraud-db-sg` admits 5432 only from `fraud-task-sg` and `fraud-agent-sg` | `rds.json`, `route-tables.json`, `rds-subnet-group.json`, `security-groups.json` | S3 | — |
 | N4 | Compromised database sends data out | `fraud-db-sg` has no outbound rules | `security-groups.json` | Configuration | — |
@@ -54,60 +55,71 @@ and the single-AZ database.
 | I5 | Database credentials intercepted in transit | TLS required on every database connection (`sslmode=require`) | `fraud-review/database-url` | Configuration | Server identity not verified; `verify-full` with the RDS certificate bundle would add it |
 | I6 | Exposed secret remains valid | Rotation on exposure | Secrets Manager, RDS | During setup the database URL and write token left the vault; both were replaced and the service redeployed | Rotation is manual |
 | I7 | Model API key misused | Held in Secrets Manager, injected only into the worker, which accepts no inbound connections; never given to the web service or the browser | `fraud-review/anthropic-api-key`, `fraud-agent-sg` | Configuration | Long-lived key outside AWS's control; Bedrock with IAM was the preferred design but the account was refused access to the model |
-| I8 | Sign-up function over-privileged | The Lambda role has AWSLambdaBasicExecutionRole, allowing logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents. The export records no inline policies or other attached managed policies | `aws/config/cognito-presignup-2026-10-11.json` | Read-only export of the role and its attached policy on 11 October 2026 | The logging policy uses Resource "*"; it is not restricted to this function's log group |
+| I8 | Sign-up function over-privileged | The Lambda role has AWSLambdaBasicExecutionRole, allowing logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents. The export records no inline policies or other attached managed policies | `cognito-presignup-2026-10-11.json` | Read-only export of the role and its attached policy on 11 October 2026 | The logging policy uses Resource "*"; it is not restricted to this function's log group |
 
 ## Container and supply chain
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Escalation inside the container | Non-root user, read-only root filesystem, all Linux capabilities dropped, init process | `task-definition.json`, `Dockerfile.workspace` | Configuration; CI container job | — |
+| C1 | Escalation inside the container | Non-root user `10001:10001`, read-only root filesystem, all Linux capabilities dropped, init process | `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`, `Dockerfile.workspace` | Task-definition export and worker preflight; CI container job covers its recorded image | These restrictions reduce privileges but do not remove package vulnerabilities |
 | C2 | Tampered or substituted model | Bundle verified by hash at image build; no pickle loading | `Dockerfile.workspace`, `src/fraud_scoring_native.py` | Build fails on mismatch; `tests/` | — |
-| C3 | Image replaced after deployment | Immutable tags; each image tagged with its git commit | `ecr-repository.json`, `ecr-images.json` | Configuration | — |
-| C4 | Known vulnerabilities in the image | Scan on push; base image moved to a supported OS release when the scan showed the old one had left support | `ecr-scan-1e119c1d9002.json`, `ecr-scan-a7535bde89df.json` | 28 findings reduced to 2, neither reachable; see below | Basic scanning covers operating-system packages, not Python dependencies; the recorded scans are of images `1e119c1d9002` and `a7535bde89df`, and later images are scanned on push |
+| C3 | Image replaced after deployment | Immutable commit tags; the current web and worker task definitions pin the scanned runnable image by digest | `ecr-repository.json`, `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json` | `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`, `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json` confirm the running digest | A new release still requires scan review and deployment verification |
+| C4 | Known vulnerabilities in the image | Scan on push; review the runnable image scan before deployment and retain the finding record | `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`, earlier `ecr-scan-*.json` | The 11 October candidate scan was recorded as COMPLETE with one HIGH zlib finding; both services were verified on that digest | The remaining finding is unresolved; exploitability has not been conclusively established. Basic OS-package scanning does not replace Python dependency review |
 | C5 | Unreviewed code reaches production | Pull requests with CI running every test on SQLite and PostgreSQL plus a container build | `.github/workflows/tests.yml` | CI runs on every push | CI starts the container only against SQLite |
-| C6 | Base operating system out of security support | Base image pinned by digest, and moved deliberately to Debian 13, the release with full security support | `Dockerfile.workspace` | Scan comparison below | A pinned image receives no fixes until the pin is updated; updates depend on someone acting on scan results |
+| C6 | Outdated or unreviewed base image | Base image pinned by digest; the project moved from Debian 12 to the Debian 13 image line and reviews scan results before release | `Dockerfile.workspace`, `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json` | Historical scan comparison and the current candidate scan | A pin receives no fixes until it is deliberately updated, rebuilt and rescanned |
 
-### Image scan: before and after
+### Image scans and the deployed digest
 
-The first scan of the deployed image found 28 vulnerabilities in operating-system
-packages. The base image was already pinned to the newest `python:3.13-slim-bookworm`, so
-no newer image of that line existed. The cause was the operating system itself: regular
-security support for Debian 12 ended on 12 July 2026, leaving only Long Term Support for
-selected packages. The base image was moved to `python:3.13-slim-trixie`, on Debian 13.
+Historical scan exports show the following package findings. They describe those
+specific images and are not a substitute for the latest candidate scan.
 
-| Severity | Debian 12, image `1e119c1d9002` | Debian 13, image `a7535bde89df` |
-| --- | ---: | ---: |
-| Critical | 4 | 0 |
-| High | 15 | 2 |
-| Medium | 8 | 0 |
-| Low | 1 | 0 |
+| Severity | Image `1e119c1d9002` | Image `a7535bde89df` | Candidate `c06f943fbaf3`, 11 October 2026 |
+| --- | ---: | ---: | ---: |
+| Critical | 4 | 0 | 0 |
+| High | 15 | 2 | 1 |
+| Medium | 8 | 0 | 0 |
+| Low | 1 | 0 | 0 |
 
-Even before the change, none of the four critical findings was reachable: they were in
-Perl, which nothing in the container runs, and in OpenSSL functions the service does not
-use. The util-linux findings required root or mount privileges, which the non-root
-container with every capability dropped does not have.
+The latest candidate scan was recorded as COMPLETE. The image tag points to an OCI
+image index; the scanned and deployed runnable image has this digest:
 
-Two findings remain, both accepted:
+```text
+sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
+```
 
-| Finding | Why it cannot be reached here |
+The registered task definitions were `fraud-review:16` and `fraud-review-agent:10`.
+The subsequent verification records confirm that both services ran this exact digest;
+the web had two running tasks with healthy ALB targets, and the worker had one stable
+running task. Scan status and deployment health are distinct checks.
+
+| Remaining finding | Treatment at the recorded rollout |
 | --- | --- |
-| zlib, CVE-2026-85091, high | The overflow is in `gz_vacate()`, reached only through zlib's gzFile write interface (`gzprintf` after a stalled non-blocking `gzwrite`). The service uses no compression, and Python's gzip support is built on zlib's streaming functions, not the gzFile interface. Every zlib release to 1.3.2 is affected, so no fixed package exists yet |
-| perl, CVE-2026-82560, high | Pod::Text loops forever formatting a maliciously nested document. Nothing in the container runs Perl, and the impact is availability only: at worst one task exhausts its 1 GB limit and ECS replaces it |
+| zlib, `CVE-2026-85091`, HIGH | Retained as an unresolved scan finding. The earlier claim that it is unreachable, and that every older zlib version is affected, is not established by the scan alone. Review the installed package and current upstream/Debian advisory before selecting a fix; do not downgrade solely to make a scanner result disappear |
 
-Both are re-checked each time a new image is scanned.
+The remaining finding prevents a zero-vulnerability claim. Non-root execution,
+read-only filesystems and dropped capabilities are additional controls, not proof that
+the finding cannot be exploited. Rebuild and rescan when a suitable fix is available.
+Historical Perl/OpenSSL reachability claims are not treated as verified security results.
+
+Evidence under `evidence/aws/config/`:
+
+- `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`
+- `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`
+- `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`
+- `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`
 
 ## Availability and operations
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| A1 | Task or zone failure | Two tasks in two zones, AZ rebalancing, connection draining | `ecs-service.json`, `target-group-attributes.json` | A: no failed requests | — |
+| A1 | Task or zone failure | Two web tasks across two zones, web Availability Zone Rebalancing and connection draining | `ecs-service.json`, `target-group-attributes.json`, `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json` | Test A: no failed requests during one web-task loss; latest web rollout: two healthy targets | This redundancy applies to the web service. The worker has one task and the database is single-AZ; a complete zone outage was not demonstrated |
 | A2 | Database outage takes the service down | Load balancer checks `/livez`, which never queries the database | `target-group.json` | C: `/livez` 100% through a 9-minute outage; B: one unrelated 502 in 420 requests, from a keep-alive mismatch since fixed; no task replaced in either | Reviews cannot be saved while the database is down |
 | A3 | Database loss | Automated backups, one-day retention; encryption at rest | `rds.json` | Configuration | **Single-AZ**: Multi-AZ is unavailable on the account's free plan |
-| A4 | Bad deployment | Deployment circuit breaker with automatic rollback | `ecs-service.json` | Stopped the failed first deployment | — |
+| A4 | Bad deployment | Deployment circuit breaker with automatic rollback on both services; worker uses stop-before-start replacement (`0% / 100%`, AZ rebalancing disabled) | `ecs-service.json`, `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`, `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json` | Earlier failed deployment rolled back; latest web and worker rollouts completed | Worker replacement may pause processing; the worker has no ECS container health check, so functional smoke testing is also needed |
 | A5 | Load exceeds capacity | Target-tracking auto scaling, 2 to 4 tasks on requests per target | `autoscaling-*.json` | Test E: 600 requests a minute scaled 2 → 4 tasks in about 6 minutes with no failed request, and back to 2 afterwards | Tested with light requests; capacity beyond four tasks and for database-heavy work not measured |
-| A6 | Failures go unnoticed | Six alarms emailed through SNS on both ALARM and OK: unhealthy web targets, web server errors, investigation backlog, dead-letter queue, database CPU and database storage | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json`, `screenshots/2026-10-10-11*` | Monitoring Tests C and D: alerts about 4 and 13 minutes after the failure began | A total outage with no registered tasks is not directly alarmed; the dead-letter, CPU and storage alarms have not fired in a test |
-| A7 | Runaway cost | Monthly budget of US$70 with email alerts, tracking spend before credits; 14-day log retention; AI investigations for High-risk cases only; free-plan credits cover continuous running for testing and marking, and tasks and the database can be paused between sessions (runbook step 13) | `log-group.json`, budget `fraud-review-budget`, `screenshots/2026-10-10-12a-budget.png` | Two budget thresholds exceeded by 2026-10-10, alerts sent | A budget alerts after money is spent; it does not stop spending |
-| A8 | Model calls fail or run up cost | High-risk cases only; at most four model requests per attempt and three investigation attempts. Failed jobs retain their latest error and attempt count in the database. Further attempts require an operator reset | `src/workspace_store.py`, `src/run_agent_worker.py`, `src/anthropic_agent.py`, `sqs-investigations-2026-10-11.json`, `sqs-investigations-dlq-2026-10-11.json` | `tests/test_investigation.py` checks failure recording, the attempt cap, terminal message deletion and operator reset. Read-only SQS exports confirm the configured DLQ and receive threshold | Caught terminal model failures do not enter the DLQ through the current handler. They require inspection in the database; no dedicated terminal-failure alarm is implemented. DLQ redrive and notification have not been demonstrated in a test |
+| A6 | Failures go unnoticed | Six alarms emailed through SNS on ALARM and OK: unhealthy web targets, web server errors, investigation backlog, DLQ, database CPU and storage | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json`, `screenshots/2026-10-10-11*` | Monitoring Tests C and D: alerts about 4 and 13 minutes after observed failures/backlog began | A total outage and deleted terminal investigation failures have no dedicated alarm; DLQ, CPU and storage alarms have not fired in a live test |
+| A7 | Runaway cost | Monthly US$70 budget with email alerts tracking spend before credits; 14-day log retention; High-risk investigations with capped attempts; documented pause procedure | `log-group.json`, budget `fraud-review-budget`, `screenshots/2026-10-10-12a-budget.png` | Two budget thresholds exceeded by 10 October 2026; notifications recorded | Budgets notify after usage and do not stop spending. Credits covered the recorded period, not guaranteed future usage; per-case caps do not cap the total number of jobs |
+| A8 | Model calls fail or run up cost | High-risk cases only; at most four model requests per attempt and three automatic investigation attempts per case before an operator reset. Failed jobs retain their latest error and attempt count in the database. Further attempts require an operator reset | `src/workspace_store.py`, `src/run_agent_worker.py`, `src/anthropic_agent.py`, `sqs-investigations-2026-10-11.json`, `sqs-investigations-dlq-2026-10-11.json` | `tests/test_investigation.py` checks failure recording, the attempt cap, terminal message deletion and operator reset. Read-only SQS exports confirm the configured DLQ and receive threshold | Caught terminal model failures do not enter the DLQ through the current handler. They require inspection in the database; no dedicated terminal-failure alarm is implemented. DLQ redrive and notification have not been demonstrated in a test |
 
 ## Data and AI
 
@@ -130,3 +142,9 @@ Both are re-checked each time a new image is scanned.
 3. **Single-AZ database.** The service degrades safely, but no review can be saved while
    the database is unavailable.
 4. **Long-lived keys.** The ingest key and the model API key are rotated by hand.
+
+5. **Unresolved image-scan finding.** The latest candidate retained one HIGH zlib finding.
+   Its application-level exploitability is not conclusively established; retain the scan,
+   review advisories and rebuild when a suitable fix is available.
+6. **Terminal investigation failures without an alarm.** Database records and logs retain
+   failure details, but deleted messages do not trigger the DLQ alarm. Inspection is manual.

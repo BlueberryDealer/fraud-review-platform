@@ -1,7 +1,7 @@
 # Monitoring: logs, metrics and alarms on the deployed service
 
-**Result: PASS.** Six alarms cover the web service, the AI agent worker and the database,
-and a monthly budget covers cost. In two live tests the right alarm fired and cleared:
+**Result: PASS for the recorded web-error and worker-backlog alarm tests.** Six alarms cover the web service, the AI agent worker and the database,
+and a monthly budget monitors cost. In two live tests the right alarm fired and cleared:
 during a nine-minute database outage the server-error alarm emailed the team about four
 minutes after errors began and again after they stopped (Test C); with the agent worker
 stopped, the investigation-backlog alarm emailed about thirteen minutes after two
@@ -24,7 +24,7 @@ reason was traced and corrected from its own notification.
 | Application logs | Startup, errors and one line per request | CloudWatch log group `/ecs/fraud-review`, 14-day retention |
 | Container Insights | CPU and memory per task and service | CloudWatch, `fraud-review` cluster |
 | Load balancer metrics | Requests, response codes, healthy and unhealthy targets | CloudWatch `AWS/ApplicationELB` |
-| Investigation queue | Messages waiting, age of the oldest, messages in the dead-letter queue | CloudWatch `AWS/SQS`, reported every five minutes |
+| Investigation queue | Messages waiting, age of the oldest, messages in the dead-letter queue | CloudWatch `AWS/SQS`, published at one-minute intervals; queue alarms use five-minute evaluation periods |
 | Database | PostgreSQL log and performance metrics | RDS log export to CloudWatch; Database Insights standard mode |
 | Service events | Task starts, stops, draining and deployments | ECS service events |
 | Alerts | State changes of the six alarms | SNS topic `fraud-review-alerts`, email subscription confirmed |
@@ -39,7 +39,7 @@ reason was traced and corrected from its own notification.
 | `fraud-review-investigation-backlog` | `ApproximateAgeOfOldestMessage`, main queue | Maximum | ≥ 600 s in 1 five-minute period | Treated as good | ALARM and OK |
 | `fraud-review-investigation-dlq` | `ApproximateNumberOfMessagesVisible`, dead-letter queue | Maximum | ≥ 1 in 1 five-minute period | Treated as good | ALARM and OK |
 | `fraud-review-db-cpu` | `CPUUtilization` | Average | ≥ 80% in 3 of 3 five-minute periods | Treated as good | ALARM and OK |
-| `fraud-review-db-storage` | `FreeStorageSpace` | Minimum | < 2 GB in 1 five-minute period | Treated as good | ALARM and OK |
+| `fraud-review-db-storage` | `FreeStorageSpace` | Minimum | < 2 GiB in 1 five-minute period | Treated as good | ALARM and OK |
 
 The console also lists two alarms that Application Auto Scaling created for the web
 service's target-tracking policy (`TargetTracking-…-AlarmHigh` and `-AlarmLow`). They
@@ -53,9 +53,9 @@ Each covers a different failure:
 - **Unhealthy targets:** a web task has stopped answering the load balancer's health check.
 - **Server errors:** the web service is failing requests while its tasks stay healthy,
   which is what happens when the database is unavailable.
-- **Investigation backlog:** a High-risk case has waited ten minutes for the AI agent,
-  meaning the worker is down, stuck or unable to keep up. Without it, cases would sit at
-  "AI investigation queued" with nobody told.
+- **Investigation backlog:** the oldest visible queue message is at least ten minutes
+  old. This can indicate that the worker is stopped, delayed or unable to keep up. The
+  metric is approximate and does not track every case or deleted terminal failure.
 - **Dead-letter queue:** detects messages moved there by SQS redrive.
   Caught model/API failures are handled separately: the worker records
   them in the database and deletes their queue messages at the terminal
@@ -107,7 +107,8 @@ aws ecs update-service --cluster fraud-review --service fraud-review-agent-servi
 ```
 
 **Expected:** `fraud-review-investigation-backlog` moves OK → ALARM within about 15 minutes
-of the upload (10-minute threshold plus SQS's five-minute reporting), emails the team, and
+of the upload (10-minute threshold plus the configured five-minute evaluation period),
+emails the team, and
 returns to OK once the restarted worker clears the queue; no other alarm changes state and
 nothing reaches the dead-letter queue.
 
@@ -121,7 +122,8 @@ nothing reaches the dead-letter queue.
 | **06:27:16** | **ALARM → OK**, email sent. The datapoint for 06:21 was 0 |
 
 **Detection took about thirteen minutes** from the upload: ten minutes is the threshold
-itself, and the rest is SQS's five-minute reporting. That suits a review queue, where an
+itself; the configured five-minute evaluation period and metric/evaluation timing
+contribute to the remaining delay. That suits a review queue, where an
 investigation delayed by a quarter of an hour costs little. The other five alarms stayed
 OK throughout, nothing reached the dead-letter queue, and the restarted worker completed
 both investigations on their first attempt. The sample scored exactly as it had on its
@@ -133,9 +135,9 @@ before the test and is not part of it.
 ## Cost control
 
 `fraud-review-budget` is a monthly cost budget of US$70 with email alerts on actual and
-forecast spend, the lowest at 10% of the budget. The account runs on free-plan credits,
-which bring the net bill to zero, so the budget is scoped to charge type and tracks spend
-before credits; otherwise it would never alert.
+forecast spend, the lowest at 10% of the budget. At the recorded test date, free-plan
+credits offset the account's usage charges. The budget excludes credits so it monitors
+usage before credits; credit coverage is not a guarantee of future cost.
 
 On 10 October the budget recorded US$55.04 of usage before credits for the month, 79% of
 the budget, and two of its alert thresholds had been exceeded; the 10% alert emailed the
@@ -145,14 +147,14 @@ resource in the account, including earlier setup work since deleted. In Cost Exp
 deployed system itself costs about US$4.20–4.80 a day: Fargate tasks about half, then the
 database, the load balancer and public IPv4 addresses about 15% each (breakdown in
 `src/infra/aws-deployment.md`, step 13). At that rate the month passes the US$70 budget;
-free-plan credits cover it, so the system was left running throughout for testing and
-marking.
+credits offset usage at the recorded date, and the system was left running for testing
+and marking. Check remaining credits and current billing before continuing to run it.
 
 Other cost controls are listed in the threat map (A7): 14-day log retention, AI
 investigations only for High-risk cases with capped attempts, and a documented pause
 procedure (runbook step 13). The largest saving available is the worker task, which could
-scale to zero between batches; it is kept running so uploads are investigated within a
-minute.
+scale to zero between batches; it is kept running to avoid worker startup delay.
+The recorded Test D recovery does not establish a one-minute investigation guarantee.
 
 ## Finding: an alarm that fired for the wrong reason
 
@@ -161,8 +163,10 @@ nine errors in a single minute should not meet a two-minute rule. The notificati
 recorded why. Its state change was `INSUFFICIENT_DATA → ALARM`, and its missing-data
 setting was `missing` rather than the intended "treat as good". Because the service had
 never produced a server error, the metric had no data, so the alarm sat in
-INSUFFICIENT_DATA. From that state CloudWatch does not require two breaching minutes, and
-one was enough.
+`INSUFFICIENT_DATA`. The recorded notification showed an alarm despite only one
+observed breaching minute. CloudWatch's treatment of sparse and missing datapoints must
+be considered; the starting alarm state alone does not explain or bypass the configured
+datapoint requirement.
 
 The setting was corrected, notifications were added for the return to OK, and Test C was
 run to confirm. Its notification records `OK → ALARM` on two consecutive minutes with
@@ -217,3 +221,36 @@ deployment directly:
 - `evidence/screenshots/2026-10-10-12a-budget.png`: the budget and its alert thresholds
 - `evidence/screenshots/2026-10-10-12b-budget-alert-email.png`: the budget's 10% alert email
 - `evidence/aws/config/alarms.json`: the six alarms' configuration
+
+## Deployment verification on 11 October 2026
+
+The later image rollout was verified separately from Tests C and D. The web service
+completed deployment of `fraud-review:16` with two running tasks and two healthy ALB
+targets. The worker completed deployment of `fraud-review-agent:10` with one running
+task; the same worker remained stable for at least 60 seconds. Both services matched
+the scanned runnable image digest:
+
+```text
+sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
+```
+
+The worker uses `minimumHealthyPercent=0`, `maximumPercent=100`, Availability Zone
+Rebalancing `DISABLED`, and a deployment circuit breaker with rollback enabled.
+This stop-before-start configuration permits a brief processing pause during worker
+replacement. The worker has no ECS container health check, so process stability does
+not by itself prove successful investigation processing.
+
+The operator also reported that the authenticated workflow worked after deployment:
+login, dashboard and case loading, investigation completion, and persistence after
+refresh. This is a manual smoke-test result. It does not establish that the full earlier
+functional/security suites or alarm fault-injection tests were rerun on these revisions.
+Keep the manual test note and supporting screenshot with the submission evidence.
+
+- `evidence/aws/config/ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`: web deployment, digest and ALB target verification.
+- `evidence/aws/config/ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`: worker deployment, digest, settings and process stability verification.
+
+## Technical references
+
+- [Monitoring Amazon SQS queues using CloudWatch](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/monitoring-using-cloudwatch.html): one-minute publication interval.
+- [Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html): receive threshold and redrive policy.
+- [Configuring how CloudWatch alarms treat missing data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html): sparse/missing datapoint evaluation.
