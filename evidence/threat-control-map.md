@@ -61,19 +61,19 @@ without a dedicated alarm, and one HIGH image-scan finding retained at the lates
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Escalation inside the container | Non-root user `10001:10001`, read-only root filesystem, all Linux capabilities dropped, init process | `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`, `Dockerfile.workspace` | Task-definition export and worker preflight; CI container job covers its recorded image | These restrictions reduce privileges but do not remove package vulnerabilities |
+| C1 | Escalation inside the container | Non-root user `10001:10001`, read-only root filesystem, all Linux capabilities dropped, init process | `ecs-release-task-definitions-9d9e89edc763-2026-10-11-081440-346990.json`, `Dockerfile.workspace` | Task-definition export and worker preflight; CI container job covers its recorded image | These restrictions reduce privileges but do not remove package vulnerabilities |
 | C2 | Tampered or substituted model | Bundle verified by hash at image build; no pickle loading | `Dockerfile.workspace`, `src/fraud_scoring_native.py` | Build fails on mismatch; `tests/` | — |
-| C3 | Image replaced after deployment | Immutable commit tags; the current web and worker task definitions pin the scanned runnable image by digest | `ecr-repository.json`, `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json` | `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`, `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json` confirm the running digest | A new release still requires scan review and deployment verification |
-| C4 | Known vulnerabilities in the image | Scan on push; review the runnable image scan before deployment and retain the finding record | `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`, earlier `ecr-scan-*.json` | The 11 October candidate scan was recorded as COMPLETE with one HIGH zlib finding; both services were verified on that digest | The remaining finding is unresolved; exploitability has not been conclusively established. Basic OS-package scanning does not replace Python dependency review |
+| C3 | Image replaced after deployment | Immutable commit tags; the current web and worker task definitions pin the scanned runnable image by digest | `ecr-repository.json`, `ecs-release-task-definitions-9d9e89edc763-2026-10-11-081440-346990.json` | `ecs-web-release-verification-9d9e89edc763-2026-10-11.json`, `ecs-worker-release-verification-9d9e89edc763-2026-10-11.json` confirm the running digest | A new release still requires scan review and deployment verification |
+| C4 | Known vulnerabilities in the image | Scan on push; review the runnable image scan before deployment and retain the finding record | `ecr-release-scan-9d9e89edc763-2026-10-11.json`, earlier `ecr-scan-*.json` | The 11 October candidate scan was recorded as COMPLETE with one HIGH zlib finding; both services were verified on that digest | The remaining finding is unresolved; exploitability has not been conclusively established. Basic OS-package scanning does not replace Python dependency review |
 | C5 | Unreviewed code reaches production | Pull requests with CI running every test on SQLite and PostgreSQL plus a container build | `.github/workflows/tests.yml` | CI runs on every push | CI starts the container only against SQLite |
-| C6 | Outdated or unreviewed base image | Base image pinned by digest; the project moved from Debian 12 to the Debian 13 image line and reviews scan results before release | `Dockerfile.workspace`, `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json` | Historical scan comparison and the current candidate scan | A pin receives no fixes until it is deliberately updated, rebuilt and rescanned |
+| C6 | Outdated or unreviewed base image | Base image pinned by digest; the project moved from Debian 12 to the Debian 13 image line and reviews scan results before release | `Dockerfile.workspace`, `ecr-release-scan-9d9e89edc763-2026-10-11.json` | Historical scan comparison and the current candidate scan | A pin receives no fixes until it is deliberately updated, rebuilt and rescanned |
 
 ### Image scans and the deployed digest
 
 Historical scan exports show the following package findings. They describe those
 specific images and are not a substitute for the latest candidate scan.
 
-| Severity | Image `1e119c1d9002` | Image `a7535bde89df` | Candidate `c06f943fbaf3`, 11 October 2026 |
+| Severity | Image `1e119c1d9002` | Image `a7535bde89df` | Release `9d9e89edc763`, 11 October 2026 |
 | --- | ---: | ---: | ---: |
 | Critical | 4 | 0 | 0 |
 | High | 15 | 2 | 1 |
@@ -84,13 +84,17 @@ The latest candidate scan was recorded as COMPLETE. The image tag points to an O
 image index; the scanned and deployed runnable image has this digest:
 
 ```text
-sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
+sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a
 ```
 
-The registered task definitions were `fraud-review:16` and `fraud-review-agent:10`.
+The registered task definitions were `fraud-review:17` and `fraud-review-agent:11`.
 The subsequent verification records confirm that both services ran this exact digest;
 the web had two running tasks with healthy ALB targets, and the worker had one stable
 running task. Scan status and deployment health are distinct checks.
+
+The deployed application release is from source commit `9d9e89edc763`.
+The project owner's authenticated workflow test is recorded in
+[the release verification note](release-verification-9d9e89edc763-2026-10-11.md).
 
 | Remaining finding | Treatment at the recorded rollout |
 | --- | --- |
@@ -103,19 +107,19 @@ Historical Perl/OpenSSL reachability claims are not treated as verified security
 
 Evidence under `evidence/aws/config/`:
 
-- `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`
-- `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`
-- `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`
-- `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`
+- `ecr-release-scan-9d9e89edc763-2026-10-11.json`
+- `ecs-release-task-definitions-9d9e89edc763-2026-10-11-081440-346990.json`
+- `ecs-web-release-verification-9d9e89edc763-2026-10-11.json`
+- `ecs-worker-release-verification-9d9e89edc763-2026-10-11.json`
 
 ## Availability and operations
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| A1 | Task or zone failure | Two web tasks across two zones, web Availability Zone Rebalancing and connection draining | `ecs-service.json`, `target-group-attributes.json`, `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json` | Test A: no failed requests during one web-task loss; latest web rollout: two healthy targets | This redundancy applies to the web service. The worker has one task and the database is single-AZ; a complete zone outage was not demonstrated |
+| A1 | Task or zone failure | Two web tasks across two zones, web Availability Zone Rebalancing and connection draining | `ecs-service.json`, `target-group-attributes.json`, `ecs-web-release-verification-9d9e89edc763-2026-10-11.json` | Test A: no failed requests during one web-task loss; latest web rollout: two healthy targets | This redundancy applies to the web service. The worker has one task and the database is single-AZ; a complete zone outage was not demonstrated |
 | A2 | Database outage takes the service down | Load balancer checks `/livez`, which never queries the database | `target-group.json` | C: `/livez` 100% through a 9-minute outage; B: one unrelated 502 in 420 requests, from a keep-alive mismatch since fixed; no task replaced in either | Reviews cannot be saved while the database is down |
 | A3 | Database loss | Automated backups, one-day retention; encryption at rest | `rds.json` | Configuration | **Single-AZ**: Multi-AZ is unavailable on the account's free plan |
-| A4 | Bad deployment | Deployment circuit breaker with automatic rollback on both services; worker uses stop-before-start replacement (`0% / 100%`, AZ rebalancing disabled) | `ecs-service.json`, `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`, `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json` | Earlier failed deployment rolled back; latest web and worker rollouts completed | Worker replacement may pause processing; the worker has no ECS container health check, so functional smoke testing is also needed |
+| A4 | Bad deployment | Deployment circuit breaker with automatic rollback on both services; worker uses stop-before-start replacement (`0% / 100%`, AZ rebalancing disabled) | `ecs-service.json`, `ecs-web-release-verification-9d9e89edc763-2026-10-11.json`, `ecs-worker-release-verification-9d9e89edc763-2026-10-11.json` | Earlier failed deployment rolled back; latest web and worker rollouts completed | Worker replacement may pause processing; the worker has no ECS container health check, so functional smoke testing is also needed |
 | A5 | Load exceeds capacity | Target-tracking auto scaling, 2 to 4 tasks on requests per target | `autoscaling-*.json` | Test E: 600 requests a minute scaled 2 → 4 tasks in about 6 minutes with no failed request, and back to 2 afterwards | Tested with light requests; capacity beyond four tasks and for database-heavy work not measured |
 | A6 | Failures go unnoticed | Six alarms emailed through SNS on ALARM and OK: unhealthy web targets, web server errors, investigation backlog, DLQ, database CPU and storage | `alarms.json`, `alarm-history-5xx.json`, `sns-subscriptions.json`, `screenshots/2026-10-10-11*` | Monitoring Tests C and D: alerts about 4 and 13 minutes after observed failures/backlog began | A total outage and deleted terminal investigation failures have no dedicated alarm; DLQ, CPU and storage alarms have not fired in a live test |
 | A7 | Runaway cost | Monthly US$70 budget with email alerts tracking spend before credits; 14-day log retention; High-risk investigations with capped attempts; documented pause procedure | `log-group.json`, budget `fraud-review-budget`, `screenshots/2026-10-10-12a-budget.png` | Two budget thresholds exceeded by 10 October 2026; notifications recorded | Budgets notify after usage and do not stop spending. Credits covered the recorded period, not guaranteed future usage; per-case caps do not cap the total number of jobs |

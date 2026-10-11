@@ -224,15 +224,14 @@ deployment directly:
 
 ## Deployment verification on 11 October 2026
 
-The later image rollout was verified separately from Tests C and D. The web service
-completed deployment of `fraud-review:16` with two running tasks and two healthy ALB
-targets. The worker completed deployment of `fraud-review-agent:10` with one running
-task; the same worker remained stable for at least 60 seconds. Both services matched
-the scanned runnable image digest:
+The application release from source commit `9d9e89edc763` was verified separately
+from Tests C and D. The web service completed deployment of `fraud-review:17` with
+two running tasks and two healthy current ALB targets. The worker completed
+deployment of `fraud-review-agent:11` with one running task; the same worker was
+observed unchanged for at least 60 seconds, sampled every 15 seconds. Both services
+matched the scanned runnable image digest:
 
-```text
-sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
-```
+`sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a`
 
 The worker uses `minimumHealthyPercent=0`, `maximumPercent=100`, Availability Zone
 Rebalancing `DISABLED`, and a deployment circuit breaker with rollback enabled.
@@ -240,14 +239,15 @@ This stop-before-start configuration permits a brief processing pause during wor
 replacement. The worker has no ECS container health check, so process stability does
 not by itself prove successful investigation processing.
 
-The operator also reported that the authenticated workflow worked after deployment:
-login, dashboard and case loading, investigation completion, and persistence after
-refresh. This is a manual smoke-test result. It does not establish that the full earlier
-functional/security suites or alarm fault-injection tests were rerun on these revisions.
-Keep the manual test note and supporting screenshot with the submission evidence.
+The project owner reported successful authenticated checks of sign-in, queue sorting
+and available pagination controls, analyst-note persistence after refresh, and a new
+synthetic transaction's completed investigation, report and persistence. These manual
+results are recorded in [the release verification note](release-verification-9d9e89edc763-2026-10-11.md).
+They do not establish that the earlier alarm fault-injection or full security tests
+were rerun on these revisions.
 
-- `evidence/aws/config/ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`: web deployment, digest and ALB target verification.
-- `evidence/aws/config/ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`: worker deployment, digest, settings and process stability verification.
+- `evidence/aws/config/ecs-web-release-verification-9d9e89edc763-2026-10-11.json`: web deployment, digest and ALB target verification.
+- `evidence/aws/config/ecs-worker-release-verification-9d9e89edc763-2026-10-11.json`: worker deployment, digest, settings, process stability and web rechecks.
 
 ## Technical references
 

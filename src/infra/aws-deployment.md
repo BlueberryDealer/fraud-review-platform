@@ -7,8 +7,8 @@ calls Claude through Anthropic's API, HTTPS with Cognito sign-in for analysts, s
 Secrets Manager, and logs and alarms in CloudWatch. Steps 0–14 build the core service;
 steps 15–18 add the investigation worker, HTTPS, sign-in and public access. Resources
 were created in the AWS console, except the four queue and database alarms (step 10,
-CLI) and the self-signed certificate (step 16, OpenSSL). The 11 October security image
-rollout also used the AWS CLI. Commands below cover build/push, configuration and evidence;
+CLI) and the self-signed certificate (step 16, OpenSSL). The 11 October security and application image
+rollouts also used the AWS CLI. Commands below cover build/push, configuration and evidence;
 mutating commands should be run only for the deployment or test being performed.
 
 | | |
@@ -410,37 +410,46 @@ Remove-Item Env:INGEST_KEY
 Tasks read secrets only when they start, so after changing a secret, force a new
 deployment with the same revision.
 
-### Verified security release: 11 October 2026
+### Verified application release: 11 October 2026
+
+Release source commit and image tag: `9d9e89edc763`. This release includes the
+fail-closed database configuration and queue pagination changes.
 
 | Service | Task definition | Verified outcome |
 | --- | --- | --- |
-| `fraud-review-service-s70gg4vi` | `fraud-review:16` | Completed rollout; two running tasks; both current ALB targets healthy |
-| `fraud-review-agent-service` | `fraud-review-agent:10` | Completed rollout; one running task; same task stable for at least 60 seconds; rollback enabled |
+| `fraud-review-service-s70gg4vi` | `fraud-review:17` | Completed rollout; two running tasks; both current ALB targets healthy |
+| `fraud-review-agent-service` | `fraud-review-agent:11` | Completed rollout; one running task; same task observed stable for at least 60 seconds; rollback enabled |
 
 Both services ran the scanned runnable image digest:
 
-```text
-sha256:eecb54a9c0df721bd093dc3629feeebcf7823dde2ee6984d07bdcce3b078b4f6
-```
+`sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a`
 
-The candidate tag was `c06f943fbaf3`; its scan retained one HIGH zlib finding.
-Deployment verification is not a zero-vulnerability result. The operator reported a
-successful authenticated workflow smoke test after rollout; retain the manual note
-and supporting screenshot. This does not replace the full functional/security suites.
+The completed release scan retained one HIGH finding: `CVE-2026-85091` in zlib
+`1.3.dfsg+really1.3.1-1`. It remains unresolved; deployment verification is not a
+zero-vulnerability result.
+
+The project owner reported successful authenticated sign-in, queue sorting and
+available pagination controls, analyst-note persistence, and a new synthetic
+transaction's investigation completion, report and persistence after refresh.
+See [the manual release verification note](../../evidence/release-verification-9d9e89edc763-2026-10-11.md).
+The worker has no ECS container health check; running stability and this smoke test
+do not replace the full functional/security suites.
 
 Evidence under `evidence/aws/config/`:
 
-- `ecr-security-candidate-scan-c06f943fbaf3-2026-10-11.json`
-- `ecs-security-task-definitions-c06f943fbaf3-2026-10-11.json`
-- `ecs-web-security-update-c06f943fbaf3-2026-10-11.json`
-- `ecs-web-security-verification-c06f943fbaf3-2026-10-11.json`
-- `ecs-worker-security-update-c06f943fbaf3-2026-10-11-065828-177156.json`
-- `ecs-worker-security-verification-c06f943fbaf3-2026-10-11.json`
+- `ecr-release-scan-9d9e89edc763-2026-10-11.json`
+- `ecs-release-task-definitions-9d9e89edc763-2026-10-11-081440-346990.json`
+- `ecs-web-release-update-9d9e89edc763-2026-10-11.json`
+- `ecs-web-release-verification-9d9e89edc763-2026-10-11.json`
+- `ecs-worker-release-update-9d9e89edc763-2026-10-11.json`
+- `ecs-worker-release-verification-9d9e89edc763-2026-10-11.json`
 
-An earlier worker update request using `maximumPercent=100` with AZ rebalancing enabled
-was rejected. Its evidence records a failed or unconfirmed update request; it is not
-the successful rollout record. The corrected request disabled rebalancing and was
-accepted before the worker was verified.
+During the earlier security release, a worker update using `maximumPercent=100`
+with AZ rebalancing enabled was rejected. The corrected update disabled rebalancing
+and succeeded. This application release preserved those corrected settings.
+The first application-release task-definition registration attempt was also rejected
+because an empty tags list was supplied; the successful registration evidence is
+the timestamped file listed above.
 
 ## 13. Pause and resume
 
