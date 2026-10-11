@@ -5,12 +5,20 @@ FROM ${PYTHON_IMAGE}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+
+# Apply Debian security updates before installing the runtime library.
+# Fail the build if the required OpenSSL or PCRE2 fixes are unavailable.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3t64)" ge "3.5.7-1~deb13u3" \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpcre2-8-0)" ge "10.46-1~deb13u3" \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 workspace \
     && useradd --uid 10001 --gid workspace --no-create-home workspace \
     && mkdir /state && chown workspace:workspace /state \
     && chmod 1777 /tmp
+
 COPY requirements.workspace.txt /app/requirements.workspace.txt
 RUN python -m pip install --no-cache-dir -r requirements.workspace.txt \
     && python -m pip check
@@ -22,11 +30,13 @@ COPY src/api.py src/database.py src/analyst_workspace.py src/workspace_store.py 
 COPY src/local_review_assets/ /app/src/local_review_assets/
 COPY src/models/scoring-model-v3/ /app/src/models/scoring-model-v3/
 COPY data/synthetic/local-review-case.json /app/data/synthetic/local-review-case.json
+
 USER 10001:10001
-# Fail the build if copied bytes, dependency versions or native libraries cannot
-# load the verified model. This performs inference only; it never retrains.
+
+# Verify that the packaged model loads and scores without retraining.
 RUN python src/fraud_scoring_native.py --bundle src/models/scoring-model-v3 \
     --input src/models/scoring-model-v3/synthetic-request.json
+
 VOLUME ["/tmp", "/state"]
 EXPOSE 8765
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
