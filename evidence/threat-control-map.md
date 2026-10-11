@@ -21,13 +21,13 @@ and the single-AZ database.
 
 | ID | Threat | Control | Configured in | Verified by | Residual risk |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Unknown parties use the service | Cognito sign-in on every HTTPS request, by emailed one-time code; sign-up limited to SIT domains by a pre sign-up Lambda; 8-hour sessions. Replaced the address allowlist on 2026-10-09 so markers can reach the service | Load balancer listener rules, user pool `fraud-review-analysts-v2`, `src/infra/cognito-presignup/` | S8, S9, S10, S13; `tests/test_cognito_presignup.py` | Anyone with an SIT address can sign up; sign-up proves the address, not membership of a fraud team |
+| N1 | Unknown parties use the service | Cognito sign-in on the default HTTPS route, with eight-hour sessions. Machine ingestion has separate controls under N6 and P7. Sign-up is limited to SIT domains by a pre sign-up Lambda | `alb-listener-rules-2026-10-11.json`, user pool `fraud-review-analysts-v2`, `src/infra/cognito-presignup/` | Listener export confirms authentication before forwarding on the default route; S8, S9, S10, S13; `tests/test_cognito_presignup.py` | Anyone with an SIT address can sign up; sign-up proves the address, not membership of a fraud team |
 | N2 | Load balancer bypassed to reach tasks directly | `fraud-task-sg` admits port 8765 only from `fraud-alb-sg` | `security-groups.json`, `ecs-service.json` | S2 | Tasks hold public IPs for outbound access, since there is no NAT gateway; inbound is still blocked |
 | N3 | Database reached from the internet | Private subnets with no internet route; public access disabled; `fraud-db-sg` admits 5432 only from `fraud-task-sg` and `fraud-agent-sg` | `rds.json`, `route-tables.json`, `rds-subnet-group.json`, `security-groups.json` | S3 | — |
 | N4 | Compromised database sends data out | `fraud-db-sg` has no outbound rules | `security-groups.json` | Configuration | — |
 | N5 | Malformed or smuggled HTTP headers | Load balancer drops invalid header fields | `load-balancer-attributes.json` | Configuration | — |
-| N6 | Transactions injected from the internet | Listener rules forward `/api/transactions` only from team addresses and return 403 to everyone else, before any sign-in or application code | HTTPS listener rules 1 and 2 | S11 | Team addresses can change; the rule is updated by hand |
-| N7 | Traffic read or altered in transit | HTTPS on 443; the HTTP listener only redirects | HTTPS and HTTP listeners | S12 | **Self-signed certificate**: encrypted, but browsers cannot verify the server |
+| N6 | Transactions injected from the internet | HTTPS priority 1 forwards `/api/transactions` only from two configured source addresses. Priority 2 returns 403 for other requests to that path, before authentication or application processing | `alb-listener-rules-2026-10-11.json`, HTTPS priorities 1 and 2 | Configuration export; S11 | Team addresses can change; the rule is updated by hand. Allowed callers still need the application ingest key |
+| N7 | Traffic read or altered in transit | HTTPS on port 443; the HTTP listener redirects to HTTPS with HTTP 301 | `alb-listener-rules-2026-10-11.json` | Configuration export; S12 | **Self-signed certificate**: encrypted, but browsers cannot verify the server |
 
 ## Application
 

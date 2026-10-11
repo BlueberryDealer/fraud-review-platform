@@ -1,0 +1,269 @@
+{
+  "capture_started_utc": "2026-10-11T05:29:16.312385+00:00",
+  "capture_finished_utc": "2026-10-11T05:29:18.815646+00:00",
+  "capture_method": "Read-only AWS CLI load balancer listener and rule export",
+  "redactions": {
+    "account_ids": "<account-id>",
+    "IPv4_addresses": "<ip-address>",
+    "email_addresses": "<email-address>",
+    "sensitive_fields": "<redacted>"
+  },
+  "load_balancer": {
+    "LoadBalancers": [
+      {
+        "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
+        "DNSName": "fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com",
+        "CanonicalHostedZoneId": "Z1LMS91P8CMLE5",
+        "CreatedTime": "2026-09-25T17:09:39.485000+00:00",
+        "LoadBalancerName": "fraud-review-alb",
+        "Scheme": "internet-facing",
+        "VpcId": "vpc-04044fcd70ed0c40a",
+        "State": {
+          "Code": "active"
+        },
+        "Type": "application",
+        "AvailabilityZones": [
+          {
+            "ZoneName": "ap-southeast-1b",
+            "SubnetId": "subnet-04cbbf3b74ea00024",
+            "LoadBalancerAddresses": []
+          },
+          {
+            "ZoneName": "ap-southeast-1a",
+            "SubnetId": "subnet-08ed3e8952aee3447",
+            "LoadBalancerAddresses": []
+          }
+        ],
+        "SecurityGroups": [
+          "sg-081c178555e517d9d"
+        ],
+        "IpAddressType": "ipv4",
+        "EnablePrefixForIpv6SourceNat": "off"
+      }
+    ]
+  },
+  "listeners": {
+    "Listeners": [
+      {
+        "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54",
+        "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
+        "Port": 443,
+        "Protocol": "HTTPS",
+        "Certificates": [
+          {
+            "CertificateArn": "arn:aws:acm:ap-southeast-1:<account-id>:certificate/173567f1-9dd6-4e77-8f27-5fdcb4ea9d36"
+          }
+        ],
+        "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06",
+        "DefaultActions": [
+          {
+            "Type": "authenticate-cognito",
+            "AuthenticateCognitoConfig": {
+              "UserPoolArn": "arn:aws:cognito-idp:ap-southeast-1:<account-id>:userpool/ap-southeast-1_eEyZIZVy0",
+              "UserPoolClientId": "506i968pav9g1nhih05h92ent1",
+              "UserPoolDomain": "ap-southeast-1eeyzizvy0",
+              "SessionCookieName": "AWSELBAuthSessionCookie",
+              "Scope": "openid email",
+              "SessionTimeout": 28800,
+              "OnUnauthenticatedRequest": "authenticate"
+            },
+            "Order": 1
+          },
+          {
+            "Type": "forward",
+            "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+            "Order": 2,
+            "ForwardConfig": {
+              "TargetGroups": [
+                {
+                  "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                  "Weight": 1
+                }
+              ],
+              "TargetGroupStickinessConfig": {
+                "Enabled": false
+              }
+            }
+          }
+        ],
+        "MutualAuthentication": {
+          "Mode": "off"
+        }
+      },
+      {
+        "ListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813",
+        "LoadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:loadbalancer/app/fraud-review-alb/059c23bf51a8a8a7",
+        "Port": 80,
+        "Protocol": "HTTP",
+        "DefaultActions": [
+          {
+            "Type": "redirect",
+            "RedirectConfig": {
+              "Protocol": "HTTPS",
+              "Port": "443",
+              "Host": "#{host}",
+              "Path": "/#{path}",
+              "Query": "#{query}",
+              "StatusCode": "HTTP_301"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "listener_rules": [
+    {
+      "listener_arn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813",
+      "port": 80,
+      "protocol": "HTTP",
+      "rules": {
+        "Rules": [
+          {
+            "RuleArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener-rule/app/fraud-review-alb/059c23bf51a8a8a7/e1975c66ddce6813/097ca42708ddf3aa",
+            "Priority": "default",
+            "Conditions": [],
+            "Actions": [
+              {
+                "Type": "redirect",
+                "RedirectConfig": {
+                  "Protocol": "HTTPS",
+                  "Port": "443",
+                  "Host": "#{host}",
+                  "Path": "/#{path}",
+                  "Query": "#{query}",
+                  "StatusCode": "HTTP_301"
+                }
+              }
+            ],
+            "IsDefault": true,
+            "Transforms": []
+          }
+        ]
+      }
+    },
+    {
+      "listener_arn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54",
+      "port": 443,
+      "protocol": "HTTPS",
+      "rules": {
+        "Rules": [
+          {
+            "RuleArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener-rule/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54/5fcf159500858913",
+            "Priority": "1",
+            "Conditions": [
+              {
+                "Field": "source-ip",
+                "SourceIpConfig": {
+                  "Values": [
+                    "<ip-address>/32",
+                    "<ip-address>/32"
+                  ]
+                }
+              },
+              {
+                "Field": "path-pattern",
+                "Values": [
+                  "/api/transactions"
+                ],
+                "PathPatternConfig": {
+                  "Values": [
+                    "/api/transactions"
+                  ]
+                }
+              }
+            ],
+            "Actions": [
+              {
+                "Type": "forward",
+                "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                "Order": 1,
+                "ForwardConfig": {
+                  "TargetGroups": [
+                    {
+                      "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                      "Weight": 1
+                    }
+                  ],
+                  "TargetGroupStickinessConfig": {
+                    "Enabled": false,
+                    "DurationSeconds": 3600
+                  }
+                }
+              }
+            ],
+            "IsDefault": false,
+            "Transforms": []
+          },
+          {
+            "RuleArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener-rule/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54/70083ec77c64d365",
+            "Priority": "2",
+            "Conditions": [
+              {
+                "Field": "path-pattern",
+                "Values": [
+                  "/api/transactions"
+                ],
+                "PathPatternConfig": {
+                  "Values": [
+                    "/api/transactions"
+                  ]
+                }
+              }
+            ],
+            "Actions": [
+              {
+                "Type": "fixed-response",
+                "Order": 1,
+                "FixedResponseConfig": {
+                  "MessageBody": "Ingestion is restricted",
+                  "StatusCode": "403",
+                  "ContentType": "text/plain"
+                }
+              }
+            ],
+            "IsDefault": false,
+            "Transforms": []
+          },
+          {
+            "RuleArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:listener-rule/app/fraud-review-alb/059c23bf51a8a8a7/9680872521814f54/13babd8de902b338",
+            "Priority": "default",
+            "Conditions": [],
+            "Actions": [
+              {
+                "Type": "authenticate-cognito",
+                "AuthenticateCognitoConfig": {
+                  "UserPoolArn": "arn:aws:cognito-idp:ap-southeast-1:<account-id>:userpool/ap-southeast-1_eEyZIZVy0",
+                  "UserPoolClientId": "506i968pav9g1nhih05h92ent1",
+                  "UserPoolDomain": "ap-southeast-1eeyzizvy0",
+                  "SessionCookieName": "AWSELBAuthSessionCookie",
+                  "Scope": "openid email",
+                  "SessionTimeout": 28800,
+                  "OnUnauthenticatedRequest": "authenticate"
+                },
+                "Order": 1
+              },
+              {
+                "Type": "forward",
+                "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                "Order": 2,
+                "ForwardConfig": {
+                  "TargetGroups": [
+                    {
+                      "TargetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-1:<account-id>:targetgroup/fraud-review-tg/57056bfe528e7e6f",
+                      "Weight": 1
+                    }
+                  ],
+                  "TargetGroupStickinessConfig": {
+                    "Enabled": false
+                  }
+                }
+              }
+            ],
+            "IsDefault": true,
+            "Transforms": []
+          }
+        ]
+      }
+    }
+  ]
+}

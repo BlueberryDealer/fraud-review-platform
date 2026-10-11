@@ -215,3 +215,21 @@ This records a single running worker in `ap-southeast-1a`, rather than
 simultaneous workers across two zones. No container health check is
 configured, and ECS reports its health as `UNKNOWN`. Successful
 investigation processing requires separate application-level evidence.
+
+## Load balancer listener rules — 11 October 2026
+
+[The listener export](aws/config/alb-listener-rules-2026-10-11.json)
+records both listeners, their default actions and all rule priorities.
+
+HTTP port 80 redirects to HTTPS port 443 with HTTP 301. On HTTPS,
+priority 1 forwards `/api/transactions` only when the source matches
+one of two configured IPv4 addresses. Priority 2 returns HTTP 403
+for other requests to that path.
+
+The default HTTPS rule authenticates through Cognito before forwarding
+to the application, with an eight-hour session timeout. Machine ingestion
+uses the address restriction and application ingest key instead of
+Cognito sign-in.
+
+This export verifies listener configuration. The associated request
+tests are recorded in [test-security.md](test-security.md).
