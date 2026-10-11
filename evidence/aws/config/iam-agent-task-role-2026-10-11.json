@@ -1,0 +1,65 @@
+{
+  "capture_started_utc": "2026-10-11T04:49:26.470026+00:00",
+  "capture_finished_utc": "2026-10-11T04:49:31.574972+00:00",
+  "capture_method": "Read-only AWS CLI IAM configuration export",
+  "account_id_redaction": "<account-id>",
+  "role": {
+    "Role": {
+      "Path": "/",
+      "RoleName": "fraud-review-agent-task-role",
+      "RoleId": "AROAQJGHKQVJGXKIPDFXE",
+      "Arn": "arn:aws:iam::<account-id>:role/fraud-review-agent-task-role",
+      "CreateDate": "2026-09-27T09:49:16+00:00",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ecs-tasks.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "Description": "Allows ECS tasks to call AWS services on your behalf.",
+      "MaxSessionDuration": 3600,
+      "RoleLastUsed": {
+        "LastUsedDate": "2026-10-11T04:27:52+00:00",
+        "Region": "ap-southeast-1"
+      }
+    }
+  },
+  "inline_policy_inventory": {
+    "PolicyNames": [
+      "investigate-cases"
+    ]
+  },
+  "inline_policies": [
+    {
+      "RoleName": "fraud-review-agent-task-role",
+      "PolicyName": "investigate-cases",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "TakeInvestigations",
+            "Effect": "Allow",
+            "Action": [
+              "sqs:ReceiveMessage",
+              "sqs:DeleteMessage",
+              "sqs:ChangeMessageVisibility"
+            ],
+            "Resource": "arn:aws:sqs:ap-southeast-1:<account-id>:fraud-review-investigations"
+          }
+        ]
+      }
+    }
+  ],
+  "attached_policy_inventory": {
+    "AttachedPolicies": []
+  },
+  "attached_managed_policies": [],
+  "permissions_boundary": null
+}

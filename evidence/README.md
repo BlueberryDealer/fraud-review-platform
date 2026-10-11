@@ -37,13 +37,21 @@ Run against the live service in `ap-southeast-1` between 25 September and 10 Oct
 | [`monitoring.md`](monitoring.md) | Six alarms, email alerts, cost budget and log-based diagnosis | ALARM about 4 minutes after errors began (Test C) and 13 minutes after the worker stopped (Test D); OK on recovery; budget alert at 10% | `aws/config/alarms.json`, `aws/config/alarm-history-5xx.json`, `screenshots/2026-10-10-11*`, `screenshots/2026-10-10-12*` |
 | [`threat-control-map.md`](threat-control-map.md) | Every threat traced to its control, configuration and test | Image scan reduced from 28 findings to 2, neither reachable (scans of images `1e119c1d9002` and `a7535bde89df`) | `aws/config/` |
 
-`aws/config/` holds 32 read-only exports of the live configuration, with the account ID,
-addresses and email redacted.
+`aws/config/` contains read-only exports of the deployed configuration.
+Account IDs, addresses and email addresses are redacted where applicable.
+
+The task-role exports captured on 11 October 2026 include trust policies,
+inline permissions and attached-policy inventories:
+
+- [Web task role](aws/config/iam-web-task-role-2026-10-11.json)
+- [Investigation worker task role](aws/config/iam-agent-task-role-2026-10-11.json)
 
 ## Cloud data and analytics/AI
 
-Model selection used the validation partition only. The test partition was read once,
-at the end.
+Model selection used the validation partition only. The initial held-out
+predictive evaluation took place after V3 selection. On 11 October 2026,
+we repeated the evaluation using the same frozen model to check
+reproducibility, without retraining or changing the model settings.
 
 | Record | What it establishes | Result | Run (UTC) | Artefacts |
 | --- | --- | --- | --- | --- |

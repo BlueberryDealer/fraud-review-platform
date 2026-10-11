@@ -1,0 +1,61 @@
+{
+  "capture_started_utc": "2026-10-11T04:49:21.245172+00:00",
+  "capture_finished_utc": "2026-10-11T04:49:26.469908+00:00",
+  "capture_method": "Read-only AWS CLI IAM configuration export",
+  "account_id_redaction": "<account-id>",
+  "role": {
+    "Role": {
+      "Path": "/",
+      "RoleName": "fraud-review-web-task-role",
+      "RoleId": "AROAQJGHKQVJB5TJX2WZQ",
+      "Arn": "arn:aws:iam::<account-id>:role/fraud-review-web-task-role",
+      "CreateDate": "2026-09-27T09:45:05+00:00",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ecs-tasks.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "Description": "Web service: may send to the investigation queue only",
+      "MaxSessionDuration": 3600,
+      "RoleLastUsed": {
+        "LastUsedDate": "2026-10-10T05:58:25+00:00",
+        "Region": "ap-southeast-1"
+      }
+    }
+  },
+  "inline_policy_inventory": {
+    "PolicyNames": [
+      "send-investigations"
+    ]
+  },
+  "inline_policies": [
+    {
+      "RoleName": "fraud-review-web-task-role",
+      "PolicyName": "send-investigations",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "QueueInvestigationsOnly",
+            "Effect": "Allow",
+            "Action": "sqs:SendMessage",
+            "Resource": "arn:aws:sqs:ap-southeast-1:<account-id>:fraud-review-investigations"
+          }
+        ]
+      }
+    }
+  ],
+  "attached_policy_inventory": {
+    "AttachedPolicies": []
+  },
+  "attached_managed_policies": [],
+  "permissions_boundary": null
+}
