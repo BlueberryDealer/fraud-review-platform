@@ -8,3 +8,5 @@
 *.ubj -text binary
 src/fraud_scoring.py -text
 src/fraud_scoring_native.py -text
+# Preserve exact analytics source bytes used by saved fingerprints.
+analytics/*.py -text
