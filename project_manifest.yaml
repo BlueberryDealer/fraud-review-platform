@@ -3,7 +3,7 @@ project:
   title: "Fraud review platform"
   problem_statement: "Card-not-present fraud is rare, about 3.5% of transactions in this data, so a fraud team cannot review everything and raw model accuracy says little. Analysts need a short ranked queue of the transactions most likely to be fraud, the evidence behind each case, and a place to record decisions. This service scores transactions with a gradient-boosted model trained on real anonymised payment data, fills a fixed review budget with the highest-risk cases, shows verifiable evidence for each, and keeps an auditable history of every analyst decision. The model advises; a person decides."
   cloud_provider: "AWS"
-  repository_commit: "main"
+  repository_commit: "9d9e89edc763"
 team:
   members:
     - name: "Mowli"
@@ -72,9 +72,9 @@ deployment:
   region: "ap-southeast-1"
   account: "Personal AWS account on the free plan"
   ecs_service: "fraud-review-service-s70gg4vi"
-  task_definition: "fraud-review:15"
-  agent_task_definition: "fraud-review-agent:9"
-  image_tag: "7b0e40c4a215"
+  task_definition: "fraud-review:17"
+  agent_task_definition: "fraud-review-agent:11"
+  image_tag: "9d9e89edc763"
   url: "https://fraud-review-alb-1291954329.ap-southeast-1.elb.amazonaws.com (Cognito sign-in with an SIT email address). New user sign up first."
   configuration_export: "evidence/aws/config"
 declarations:
