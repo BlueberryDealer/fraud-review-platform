@@ -222,18 +222,24 @@ agent is compared against: an LLM summary is only useful if it improves on this.
 
 ## Investigation agent
 
-`anthropic_agent.py` investigates one transaction with Anthropic's Messages API. In AWS
-it runs inside the worker (`run_agent_worker.py`), which reads each High-risk case's stored
-evidence, so the agent sees exactly what the analyst sees. The worker records every attempt
-and its trace, stores a report only when every check passes, and gives each case at most
-three attempts. It needs `DATABASE_URL`, `INVESTIGATION_QUEUE_URL` and `ANTHROPIC_API_KEY`;
-see `.env.example`.
+`anthropic_agent.py` investigates one transaction with Anthropic's Messages API.
+In AWS, it runs inside the worker (`run_agent_worker.py`), which reads the
+stored evidence for each High-risk case. The agent therefore uses the same
+case evidence shown to the analyst.
+
+The worker keeps the attempt count and the latest report, trace or error for
+each investigation. A report is displayed only when all required checks pass.
+Investigations are limited to three attempts unless an operator explicitly
+resets them.
+
+The worker needs `DATABASE_URL`, `INVESTIGATION_QUEUE_URL` and
+`ANTHROPIC_API_KEY`; see `.env.example`.
 
 | Setting | Value |
 | --- | --- |
 | Model | `claude-sonnet-5`; requested and returned identities must match |
 | Tools | Three read-only tools bound to the case, each called once |
-| Requests | At most four per case; no automatic retries |
+| Requests | At most four model requests per attempt. The three-attempt limit allows up to twelve requests before an operator reset. There are no automatic HTTP retries within an attempt. |
 | Output | JSON schema with 2 to 8 observations, an assessment, 1 to 5 uncertainties and 1 to 4 proposed checks |
 | Condition | `evidence_only`: the agent never sees the score, rank or label |
 | Versions | Prompt `anthropic_evidence_v4`, validation `citation_contract_v5` |

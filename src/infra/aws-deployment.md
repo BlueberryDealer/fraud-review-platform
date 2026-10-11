@@ -356,8 +356,9 @@ aws cloudwatch put-metric-alarm --region ap-southeast-1 --alarm-name fraud-revie
   --alarm-actions $TOPIC --ok-actions $TOPIC
 ```
 
-The other three follow the same pattern with the values in the table. SQS reports to
-CloudWatch every five minutes, so the queue alarms use five-minute periods.
+The other three follow the same pattern with the values in the table. SQS publishes metrics to CloudWatch at one-minute intervals. Our queue
+alarms use five-minute evaluation periods, which contributes to the
+delay before an alert is raised.
 
 **Check:** all six alarms show **OK**, not "Insufficient data".
 
@@ -432,8 +433,11 @@ Anthropic API key.
 **Queues** — SQS → Create queue, Standard, first `fraud-review-investigations-dlq` (retention
 14 days), then `fraud-review-investigations`: visibility timeout **10 minutes**, receive wait
 **20 seconds**, retention 4 days, dead-letter queue **enabled** → the DLQ, **maximum receives
-4**. Four is one more than the worker's three attempts, so the worker records its own failure
-first and the dead-letter queue catches only messages that crash it.
+4**. The SQS receive threshold and the investigation-attempt limit are separate
+controls. Caught terminal model failures remain in the database, and the
+worker deletes their queue messages. The DLQ handles undeleted messages
+that exceed the configured receive threshold; it does not receive every
+failed investigation.
 
 **Model API key** — create a key in the Anthropic Console for the worker alone and store it as
 `fraud-review/anthropic-api-key` (Other type of secret, Plaintext). Add its ARN to
@@ -468,6 +472,20 @@ then one line per case with its status and token counts; High-risk cases show "�
 
 **Operator retry** — a case that fails three times is not retried. After fixing the cause,
 deploy the worker once with `RETRY_FAILED_INVESTIGATIONS=1`, then deploy again without it.
+
+**Inspect terminal failures** — run this read-only query against the
+review database:
+
+```sql
+SELECT case_id, status, attempts, finished_utc, error
+FROM workspace_investigations
+WHERE status = 'failed' AND attempts >= 3
+ORDER BY finished_utc DESC;
+```
+
+Check the cause before resetting attempts. Keep
+`RETRY_FAILED_INVESTIGATIONS` absent from the normal worker deployment.
+This is a manual check; it does not provide automatic failure alerts.
 
 ## 16. HTTPS
 

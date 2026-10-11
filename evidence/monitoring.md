@@ -56,12 +56,15 @@ Each covers a different failure:
 - **Investigation backlog:** a High-risk case has waited ten minutes for the AI agent,
   meaning the worker is down, stuck or unable to keep up. Without it, cases would sit at
   "AI investigation queued" with nobody told.
-- **Dead-letter queue:** an investigation failed all its attempts, for example because the
-  model API key stopped working.
+- **Dead-letter queue:** detects messages moved there by SQS redrive.
+  Caught model/API failures are handled separately: the worker records
+  them in the database and deletes their queue messages at the terminal
+  limit. The DLQ alarm does not cover this failure path.
 - **Database CPU and storage:** the database is overloaded or about to run out of space.
 
-The queue alarms use five-minute periods because SQS sends its metrics to CloudWatch every
-five minutes; a shorter period would only see gaps.
+SQS publishes metrics to CloudWatch at one-minute intervals. Our queue
+alarms use five-minute evaluation periods, which contributes to the
+delay before an alert is raised.
 
 `UnHealthyHostCount` is a count sampled several times a minute, so **Maximum** asks
 whether any task was unhealthy during the minute; Sum would add samples together and
@@ -181,9 +184,14 @@ deployment directly:
 - **About four minutes to detect web failures and thirteen for the agent backlog.**
   Suitable for a review tool; a payment-critical service would need faster signals, such
   as shorter periods or log-based metrics.
-- **The dead-letter, CPU and storage alarms have not fired.** Triggering them would mean
-  breaking the API key, loading the database or filling its disk on the live service;
-  their configuration is in `alarms.json`.
+- **The dead-letter, CPU and storage alarms have not fired in a test.**
+  Their configurations are included in `alarms.json`. Breaking the model
+  API key would test the worker's caught-failure handling, not establish
+  DLQ redrive or notification.
+- **Terminal investigation failures have no dedicated alarm.**
+  Operators can inspect their latest errors in the database, but these
+  failures may not trigger the backlog or DLQ alarm once their queue
+  messages have been deleted.
 - **A total outage is not directly alarmed.** If no task is registered at all, the load
   balancer answers requests itself, which is counted as `HTTPCode_ELB_5XX_Count`, not the
   target metric. An alarm on `HealthyHostCount` below 1 would cover it, but would also
