@@ -1,0 +1,13 @@
+{
+  "capture_started_utc": "2026-10-11T08:11:04.481650+00:00",
+  "release_tag": "9d9e89edc763",
+  "runnable_image_digest": "sha256:4ed17cba0b3f33cc7c96aedc256ad4306d4e67ee086d31e70ff5954ad8b22b3a",
+  "scan_evidence": "ecr-release-scan-9d9e89edc763-2026-10-11.json",
+  "finding_severity_counts": {
+    "HIGH": 1
+  },
+  "status": "NOT_VERIFIED",
+  "registrations": [],
+  "scope": "Task definitions registered; ECS services are not updated by this script.",
+  "capture_finished_utc": "2026-10-11T08:11:05.113468+00:00"
+}
