@@ -147,3 +147,17 @@ The repository is private, so the run is recorded here rather than linked.
 
 Run them all with `python -m unittest discover -s tests -p "test_*.py"`. No data download,
 cloud account or API key is needed.
+
+## Held-out metric reproduction — 11 October 2026
+
+`test-evaluation-reproduction-2026-10-11.json` records a repeatability check
+using the frozen V3 model. The evaluation passed without fitting a model.
+
+Model identity, average precision, ROC-AUC, Brier score, log loss and the
+top-1% confusion matrix matched the original evaluation. The repeat reason
+was recorded, and the original report fingerprint was preserved.
+
+The procedure is documented in
+[the analytics README](../analytics/README.md#reproduce-the-held-out-metrics).
+This was a reproduction of an already-used test period, not a new untouched
+test.

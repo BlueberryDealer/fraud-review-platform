@@ -48,9 +48,11 @@ evidence:
   continuous_integration: ".github/workflows/tests.yml"
 data_ai:
   dataset: "data/README.md"
-  method: "XGBoost with native categorical handling over 430 audited source fields (755 model inputs), chosen from 13 configurations compared on a chronological validation partition; in AWS, an LLM investigation agent summarises each High-risk case's evidence with exact, verified citations"
-  evaluation: "Held-out test partition of 88,581 transactions, evaluated once after selection: average precision 0.533 (95% bootstrap interval 0.516 to 0.551) against a constant-prior baseline of 0.035; 777 labelled fraud among 886 alerts at the 1% review budget (precision 87.7%). See evidence/test-data-ai.md"
-  reproducible_command: "python -m unittest discover -s tests -p \"test_*.py\""
+  method: "XGBoost with native categorical handling over 430 source fields and 755 model inputs, selected from 13 configurations using chronological validation data. The investigation agent summarises High-risk cases using case-scoped evidence and checked citations."
+  evaluation: "Held-out evaluation on 88,581 transactions: average precision 0.533443 and ROC-AUC 0.904685. At the 1% review budget, 777 of 886 alerts were labelled fraud, giving 87.70% precision and 25.20% recall. A frozen-model reproduction on 11 October 2026 matched the original metrics and confusion matrix without retraining or model selection."
+  reproducible_command: '.\.venv\Scripts\python.exe analytics/evaluate_test.py --report evidence/test-evaluation-reproduction-local.json --repeat-reason "Frozen V3 reproducibility check; no retraining, tuning or model selection."'
+  reproduction_instructions: "analytics/README.md#reproduce-the-held-out-metrics"
+  reproducibility_evidence: "evidence/test-evaluation-reproduction-2026-10-11.json"
 security:
   threat_control_map: "evidence/threat-control-map.md"
   secrets_handling: "The database URL, write token, ingest key and Anthropic API key are stored in AWS Secrets Manager and injected into ECS tasks by ARN at start; the API key only into the worker. Values never appear in source, the image, the repository or the task definition. src/.env.example holds placeholders only."
