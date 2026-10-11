@@ -190,3 +190,28 @@ These exports verify configuration, not a successful redrive or alarm
 notification. Caught terminal model failures are recorded in the database
 and their queue messages are deleted by the worker, as explained in
 [monitoring.md](monitoring.md).
+
+## Investigation worker deployment — 11 October 2026
+
+[The ECS deployment export](aws/config/ecs-agent-deployment-2026-10-11.json)
+records the worker service, its running task and the referenced task
+definition.
+
+At capture time, the service had one desired task, one running task and
+no pending tasks. Both the service and running task referenced
+`fraud-review-agent:9`, using image tag `7b0e40c4a215`. The running task's
+image digest is included in the export.
+
+The task uses the investigation worker IAM role and the shared execution
+role. Its database URL and Anthropic API key are referenced through
+Secrets Manager. `RETRY_FAILED_INVESTIGATIONS` is absent from both the
+task definition and running-task overrides.
+
+The container runs as user `10001:10001`, has a read-only root filesystem
+and drops all Linux capabilities. Writable mounts remain available at
+`/tmp` and `/state`. Deployment rollback is enabled.
+
+This records a single running worker in `ap-southeast-1a`, rather than
+simultaneous workers across two zones. No container health check is
+configured, and ECS reports its health as `UNKNOWN`. Successful
+investigation processing requires separate application-level evidence.
