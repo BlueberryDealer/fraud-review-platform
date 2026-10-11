@@ -106,12 +106,17 @@ address.
 These are properties of the configuration rather than behaviours to attack, and are
 recorded in the exported configuration:
 
-- Each service holds only what it needs: the web service may send to the investigation
-  queue; the worker may read from it; neither can reach any other AWS resource. The
-  execution role used by ECS can read exactly four named secrets.
-- Sign-up is limited to `@sit.singaporetech.edu.sg` and `@singaporetech.edu.sg` addresses by
-  a Lambda function whose role can only write its own logs
-  (`tests/test_cognito_presignup.py`, 7 tests, including look-alike domains).
+- The web task role allows `sqs:SendMessage` to the investigation queue.
+  The worker task role allows `sqs:ReceiveMessage`, `sqs:DeleteMessage`
+  and `sqs:ChangeMessageVisibility` on that queue. The dated role exports
+  record these permissions. These IAM policies do not restrict database
+  access or outbound network requests.
+- The deployed pre sign-up Lambda checks the two configured SIT domains.
+  Its line contents and Python syntax tree match the repository source;
+  the file hashes differ because of line endings and the final newline.
+  Seven unit tests cover the repository handler, including look-alike
+  domains. Its role allows three CloudWatch Logs actions with
+  `Resource "*"`, rather than access limited to its own logs.
 - Secret values never appear in the image, repository or task definition, which holds
   only their ARNs.
 - The container runs as a non-root user with a read-only root filesystem and every Linux

@@ -1,0 +1,26 @@
+{
+  "captured_utc": "2026-10-11T05:51:19.877200+00:00",
+  "capture_method": "Read-only deployed source formatting and Python syntax comparison",
+  "original_check": "lambda-presignup-source-check-2026-10-11.json",
+  "function_name": "fraud-review-presignup",
+  "repository_source": "src/infra/cognito-presignup/lambda_function.py",
+  "deployed_source_sha256": "4393ca2e74e974db0d6e71b3fcf9554f708d01ae5c31d26bfd10b0e965254790",
+  "repository_source_sha256": "3e7d3211ec27e16709980524f2442a5ce4aa73644a2eeef0e4fa12917d6b8b50",
+  "deployed_format": {
+    "bytes": 1620,
+    "utf8_bom": false,
+    "crlf_count": 0,
+    "lf_without_cr_count": 38,
+    "ends_with_newline": false
+  },
+  "repository_format": {
+    "bytes": 1660,
+    "utf8_bom": false,
+    "crlf_count": 39,
+    "lf_without_cr_count": 0,
+    "ends_with_newline": true
+  },
+  "same_line_contents": true,
+  "same_python_syntax_tree": true,
+  "status": "PASS"
+}

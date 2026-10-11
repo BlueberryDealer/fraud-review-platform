@@ -233,3 +233,29 @@ Cognito sign-in.
 
 This export verifies listener configuration. The associated request
 tests are recorded in [test-security.md](test-security.md).
+
+## Cognito and pre sign-up Lambda — 11 October 2026
+
+[`cognito-presignup-2026-10-11.json`](aws/config/cognito-presignup-2026-10-11.json)
+records the deployed user pool, application client, pre sign-up Lambda and
+its permissions. The pool and client match the HTTPS listener configuration.
+The pool allows password and email OTP sign-in; MFA is disabled.
+
+The pre sign-up Lambda checks addresses against
+`sit.singaporetech.edu.sg` and `singaporetech.edu.sg`. Its invocation policy
+allows Cognito to invoke it from the recorded user pool. The client secret
+was removed from the export; only its presence was recorded.
+
+The [initial source comparison](aws/config/lambda-presignup-source-check-2026-10-11.json)
+found different file hashes. The
+[formatting check](aws/config/lambda-presignup-format-check-2026-10-11.json)
+confirmed identical line contents and Python syntax trees. The deployed
+file uses LF without a final newline; the repository copy uses CRLF with
+a final newline.
+
+The Lambda role uses AWSLambdaBasicExecutionRole. Its policy allows three
+CloudWatch Logs actions with Resource "*", so logging permissions are
+broader than the function's own log group.
+
+These records verify configuration and source correspondence. They do
+not establish that a fresh end-to-end sign-up or sign-in test passed.
